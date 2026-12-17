@@ -47,7 +47,7 @@
             "id": "56569000000131004",
             "project_type": "Live"
           },
-          "is_default": true,
+          "is_default": false,
           "action_required": false
         }
       ]

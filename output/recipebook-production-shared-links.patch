@@ -1,0 +1,96 @@
+--- production/frontend/src/App.jsx
++++ fixed/frontend/src/App.jsx
+@@ -1,4 +1,5 @@
+ import ReportBuilder from "./ReportBuilder";
++import { recipeIdFromUrl, rememberRecipeLink, pendingRecipeLink, clearPendingRecipeLink, recipeLinkPath } from "./recipeLinks";
+ import { useState, useMemo, useEffect, useLayoutEffect, useCallback, useRef } from "react";
+ import pfgLogo from "./assets/brands/PFG Pro Foods Group Logo_favicon.png";
+ import bakellLogo from "./assets/brands/__Bakell_Logo_Full Color.png";
+@@ -2715,6 +2716,7 @@
+   const savedStatusRef  = useRef(null);
+   const currentUserRef  = useRef(null);
+   const doLoadRef       = useRef(null);
++  const loadedRecipeRef = useRef(false);
+   const autosaveBlockedRef = useRef(false); // set when a version conflict is detected — stops silent autosave from clobbering a newer save
+ 
+   const [autoSaveStatus, setAutoSaveStatus] = useState(null); // null | "saving" | "saved"
+@@ -2833,9 +2835,11 @@
+   , []);
+ 
+   useEffect(()=>{
++    let cancelled = false;
+     (async()=>{
+       const h = window.location.hostname;
+       const isProd = h !== "localhost" && h !== "127.0.0.1";
++      const linkedRecipeId = recipeIdFromUrl(window.location.href) || pendingRecipeLink(window.sessionStorage);
+ 
+       // Auth check first — must succeed before loading any data
+       let user = null;
+@@ -2844,7 +2848,9 @@
+         if(rm.ok){ const d = await rm.json(); user = d.user || null; }
+       }catch(_){}
+ 
++      if(cancelled) return;
+       if(!user && isProd){
++        if(linkedRecipeId) rememberRecipeLink(window.sessionStorage, linkedRecipeId);
+         window.location.replace("/__catalyst/auth/login");
+         return;
+       }
+@@ -2869,8 +2875,16 @@
+         if(rf.ok) setFolders(await rf.json());
+       }catch(_){}
+ 
++      if(cancelled) return;
++      clearPendingRecipeLink(window.sessionStorage);
++      if(linkedRecipeId){
++        const loaded = await doLoadRef.current?.(linkedRecipeId, {push:false});
++        if(cancelled) return;
++        if(loaded) window.history.replaceState({page:"analysis",id:linkedRecipeId}, "", recipeLinkPath(linkedRecipeId));
++      }
+       setLoad(false);
+     })();
++    return ()=>{ cancelled = true; };
+   },[]);
+ 
+   // Cross-tab sign-out: when another tab signs out, reload this tab too
+@@ -2880,7 +2894,10 @@
+     return () => window.removeEventListener("storage", onStorage);
+   },[]);
+ 
+-  useEffect(()=>{ if(!loading){ setDirty(true); dirtyRef.current=true; } },[sachetQty,sachetUnit,anchorUtil,whatIfUnits,ings,specSheetState,recipeApproved,approvedDate,recipeStatus]);
++  useEffect(()=>{
++    if(loadedRecipeRef.current){ loadedRecipeRef.current=false; return; }
++    if(!loading){ setDirty(true); dirtyRef.current=true; }
++  },[sachetQty,sachetUnit,anchorUtil,whatIfUnits,ings,specSheetState,recipeApproved,approvedDate,recipeStatus]);
+ 
+   // Auto-save to backend 5 seconds after user stops making changes (existing analyses only)
+   const doAutoSave = useCallback(async()=>{
+@@ -3007,9 +3024,10 @@
+   const doLoad = useCallback(async(id, {push=true}={})=>{
+     await saveIfDirty();
+     try{
+-      const r=await fetch(`${API}/api/analyses/${id}`); if(!r.ok) throw new Error("Not found");
++      const r=await fetch(`${API}/api/analyses/${encodeURIComponent(id)}`); if(!r.ok) throw new Error("This recipe could not be opened. It may have been removed, or you may not have access.");
+       const body=await r.json();
+       const {data:d,name,folderId,version}=body;
++      loadedRecipeRef.current=true;
+       setSachetQty(d.sachetQty ?? d.sachetGrams);
+       setSachetUnit(d.sachetUnit || "g");
+       setAU(d.anchorUtil!=null?d.anchorUtil:d.dollarWt!=null?d.dollarWt*100:95);
+@@ -3031,8 +3049,9 @@
+       setVersionCounters(d.versionCounters || {A:0,T:0,R:0});
+       setCID(id); setActivePage("analysis"); setName(name||""); setCurrentFolderId(folderId ?? null); setCurrentVersion(version ?? null); setDirty(false); dirtyRef.current=false;
+       autosaveBlockedRef.current=false;
+-      if(push) window.history.pushState({page:"analysis",id}, "", `?id=${id}`);
+-    }catch(e){ showAlert("Load Failed", e.message); }
++      if(push) window.history.pushState({page:"analysis",id}, "", recipeLinkPath(id));
++      return true;
++    }catch(e){ showAlert("Load Failed", e.message); return false; }
+   },[saveIfDirty, showAlert]);
+   doLoadRef.current = doLoad;
+ 
+@@ -3970,4 +3989,4 @@
+       )}
+     </>
+   );
+-}+}

@@ -1,0 +1,1510 @@
+[
+  {
+    "id": "56569000000451006",
+    "name": "4oz White Snowflake Shakers_BKS812_1,000_60g_Aroma Joe's_2026-11-05_v1",
+    "quantity": 1000,
+    "processes": {
+      "rows": [
+        {
+          "totalUnits": 1050,
+          "totalWeightG": 63000,
+          "laborOur": 67.11647727272728,
+          "laborCust": 67.11647727272728,
+          "baselineOur": 63.92045454545454,
+          "margin": 0
+        },
+        {
+          "totalUnits": 1071,
+          "totalWeightG": 64260,
+          "laborOur": 27.383522727272727,
+          "laborCust": 27.383522727272727,
+          "baselineOur": 26.846590909090907,
+          "margin": 0
+        }
+      ],
+      "totals": {
+        "our": 94.5,
+        "selling": 94.5
+      }
+    },
+    "packagingLabor": [
+      {
+        "handlingHours": 1.5172500000000002,
+        "labelingHours": 0.91035,
+        "tabbingHours": 0,
+        "nominalHours": 2.4276,
+        "efficiencyHours": 0.6069000000000004,
+        "unitsReq": 1092.42,
+        "effRate": 6,
+        "perHr": 360,
+        "totalHrsReq": 3.0345000000000004,
+        "totalMinReq": 182.07000000000002,
+        "costPerMin": 0.43333333333333335,
+        "ourLaborCost": 78.897,
+        "customerLaborCost": 78.897,
+        "totalLabor": 78.897,
+        "costPerUnit": 0.07222222222222223,
+        "pkgWeight": 26775,
+        "leadTimeDays": 0.43350000000000005,
+        "leadTimeWeeks": 0.08670000000000001
+      },
+      {
+        "handlingHours": 0.0638509375,
+        "labelingHours": 0.15324225,
+        "tabbingHours": 0,
+        "nominalHours": 0.2170931875,
+        "efficiencyHours": 0.05427329687499999,
+        "unitsReq": 45.972675,
+        "effRate": 2.823529411764706,
+        "perHr": 169.41176470588238,
+        "totalHrsReq": 0.271366484375,
+        "totalMinReq": 16.2819890625,
+        "costPerMin": 0.43333333333333335,
+        "ourLaborCost": 7.05552859375,
+        "customerLaborCost": 7.05552859375,
+        "totalLabor": 7.05552859375,
+        "costPerUnit": 0.1534722222222222,
+        "pkgWeight": 10332.472500000002,
+        "leadTimeDays": 0.038766640625,
+        "leadTimeWeeks": 0.007753328125
+      }
+    ],
+    "summary": [
+      {
+        "label": "Setup / QA Fee",
+        "customerPrice": 598,
+        "ourCosts": 598
+      },
+      {
+        "label": "Materials",
+        "customerPrice": 1119.1759113917353,
+        "ourCosts": 1119.1759113917353
+      },
+      {
+        "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+        "customerPrice": 350,
+        "ourCosts": 350
+      },
+      {
+        "label": "4oz Shaker",
+        "customerPrice": 454.14327,
+        "ourCosts": 454.14327
+      },
+      {
+        "label": "11x8x6",
+        "customerPrice": 44.52325871875,
+        "ourCosts": 44.52325871875
+      },
+      {
+        "label": "Pallets & Fees",
+        "customerPrice": 595,
+        "ourCosts": 595
+      }
+    ],
+    "summaryTable": [
+      {
+        "label": "Setup / QA Fee",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 598,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": 598,
+        "totalPrice": 598
+      },
+      {
+        "label": "Materials",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 1.044982176836354,
+        "totalWeight": 64260,
+        "totalUnits": 1071,
+        "totalCost": 1119.1759113917353,
+        "totalPrice": 1119.1759113917353
+      },
+      {
+        "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": 350,
+        "totalPrice": 350
+      },
+      {
+        "label": "4oz Shaker",
+        "throughput": 360,
+        "leadTimeWeeks": 0.08670000000000001,
+        "costPerUnit": 0.4240366666666666,
+        "totalWeight": 26775,
+        "totalUnits": 1071,
+        "totalCost": 454.14327,
+        "totalPrice": 454.14327
+      },
+      {
+        "label": "11x8x6",
+        "throughput": 169.41176470588238,
+        "leadTimeWeeks": 0.007753328125,
+        "costPerUnit": 0.9781569444444443,
+        "totalWeight": 10332.472500000002,
+        "totalUnits": 45.517500000000005,
+        "totalCost": 44.52325871875,
+        "totalPrice": 44.52325871875
+      },
+      {
+        "label": "Pallets & Fees",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 595,
+        "totalWeight": null,
+        "totalUnits": 1,
+        "totalCost": 595,
+        "totalPrice": 595
+      },
+      {
+        "label": "Estimated Production Lead Time",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": 0.08670000000000001
+      },
+      {
+        "label": "Lead Time Buffer",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": -0.4
+      },
+      {
+        "label": "Estimated Total Lead Time",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": -0.3133
+      }
+    ],
+    "project": {
+      "rows": [
+        {
+          "id": "Setup / QA Fee",
+          "label": "Setup / QA Fee",
+          "baselineQty": 1,
+          "intakeQty": 1,
+          "deliverableQty": 1,
+          "sellingPrice": 598,
+          "sellingPpu": 0.598,
+          "ourCost": 598,
+          "baselineOurCost": 598,
+          "ourPpu": 0.598,
+          "marginPct": 0,
+          "marginDollars": 0
+        },
+        {
+          "id": "material-total",
+          "label": "Material - Total",
+          "baselineQty": 1000,
+          "intakeQty": 1104,
+          "deliverableQty": 1000,
+          "sellingPrice": 1485.0060239157656,
+          "sellingPpu": 1.4850060239157656,
+          "ourCost": 1485.0060239157656,
+          "baselineOurCost": 1434.4266212807986,
+          "ourPpu": 1.4850060239157656,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "breakdownRows": [
+            {
+              "id": "raw-material",
+              "label": "Raw Material",
+              "baselineQty": 1000,
+              "intakeQty": 1104,
+              "deliverableQty": 1000,
+              "sellingPrice": 540.0060239157657,
+              "sellingPpu": 0.5400060239157657,
+              "ourCost": 540.0060239157657,
+              "baselineOurCost": 489.4266212807986,
+              "ourPpu": 0.5400060239157657,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "inventory-handling",
+              "label": "Inventory Handling",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 595,
+              "sellingPpu": 0.595,
+              "ourCost": 595,
+              "baselineOurCost": 595,
+              "ourPpu": 0.595,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "testing-1789667871020",
+              "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 350,
+              "sellingPpu": 0.35,
+              "ourCost": 350,
+              "baselineOurCost": 350,
+              "ourPpu": 0.35,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "4oz Shaker",
+          "label": "4oz Shaker",
+          "baselineQty": 1000,
+          "intakeQty": 1092.42,
+          "deliverableQty": 1000,
+          "sellingPrice": 965.7432699999999,
+          "sellingPpu": 0.9657432699999999,
+          "ourCost": 965.7432699999999,
+          "baselineOurCost": 923.5892676767678,
+          "ourPpu": 0.9657432699999999,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": true,
+          "breakdownRows": [
+            {
+              "id": "4oz Shaker-packaging",
+              "label": "4oz Shaker Packaging Cost",
+              "baselineQty": 1000,
+              "intakeQty": 1092.42,
+              "deliverableQty": 1000,
+              "sellingPrice": 454.14327,
+              "sellingPpu": 0.45414327,
+              "ourCost": 454.14327,
+              "baselineOurCost": 832.8222222222223,
+              "ourPpu": 0.45414327,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "manual-1789667871018-1789668111662",
+              "label": "Manual Charge - 3-Day Shipping",
+              "baselineQty": 1000,
+              "intakeQty": 1000,
+              "deliverableQty": 1000,
+              "sellingPrice": 417.1,
+              "sellingPpu": 0.4171,
+              "ourCost": 417.1,
+              "baselineOurCost": 417.1,
+              "ourPpu": 0.4171,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "1789667871021",
+              "label": "Manual FIlling",
+              "baselineQty": 1000,
+              "intakeQty": 1050,
+              "deliverableQty": 1000,
+              "sellingPrice": 67.11647727272728,
+              "sellingPpu": 0.06711647727272728,
+              "ourCost": 67.11647727272728,
+              "baselineOurCost": 63.92045454545454,
+              "ourPpu": 0.06711647727272728,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "1789667871022",
+              "label": "Capping",
+              "baselineQty": 1050,
+              "intakeQty": 1071,
+              "deliverableQty": 1050,
+              "sellingPrice": 27.383522727272727,
+              "sellingPpu": 0.027383522727272725,
+              "ourCost": 27.383522727272727,
+              "baselineOurCost": 26.846590909090907,
+              "ourPpu": 0.027383522727272725,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "11x8x6",
+          "label": "11x8x6",
+          "baselineQty": 42,
+          "intakeQty": 45.972675,
+          "deliverableQty": 42,
+          "sellingPrice": 44.52325871875,
+          "sellingPpu": 0.04452325871875,
+          "ourCost": 44.52325871875,
+          "baselineOurCost": 58.19403333333334,
+          "ourPpu": 0.04452325871875,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": false,
+          "breakdownRows": [
+            {
+              "id": "11x8x6-packaging",
+              "label": "11x8x6 Packaging Cost",
+              "baselineQty": 42,
+              "intakeQty": 45.972675,
+              "deliverableQty": 42,
+              "sellingPrice": 44.52325871875,
+              "sellingPpu": 0.04452325871875,
+              "ourCost": 44.52325871875,
+              "baselineOurCost": 58.19403333333334,
+              "ourPpu": 0.04452325871875,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "Pallets & Fees",
+          "label": "Pallets & Fees",
+          "baselineQty": 1,
+          "intakeQty": 1,
+          "deliverableQty": 1,
+          "sellingPrice": 595,
+          "sellingPpu": 0.595,
+          "ourCost": 595,
+          "baselineOurCost": 595,
+          "ourPpu": 0.595,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": false,
+          "breakdownRows": [
+            {
+              "id": "Pallets & Fees-packaging",
+              "label": "Pallets & Fees Packaging Cost",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 595,
+              "sellingPpu": 0.595,
+              "ourCost": 595,
+              "baselineOurCost": 595,
+              "ourPpu": 0.595,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "sellingPrice": 3688.2725526345157,
+        "ourCost": 3688.2725526345157
+      },
+      "totalPpuDenom": 1000
+    },
+    "schedule": {
+      "rows": [
+        {
+          "label": "Production/Manufacturing",
+          "days": 0.49999999999999994,
+          "weeks": 0.09999999999999999
+        },
+        {
+          "label": "Packout",
+          "days": 0.43350000000000005,
+          "weeks": 0.08670000000000001
+        },
+        {
+          "label": "Original Lead Time",
+          "days": 0.9335,
+          "weeks": 0.1867,
+          "kind": "original"
+        },
+        {
+          "label": "Buffer",
+          "days": -2,
+          "weeks": -0.4,
+          "kind": "buffer"
+        }
+      ],
+      "originalDays": 0.9335,
+      "originalWeeks": 0.1867,
+      "bufferDays": -2,
+      "finalDays": 0,
+      "finalWeeks": 0
+    }
+  },
+  {
+    "id": "56569000000521001",
+    "name": "4oz White Snowflake Shakers_BKS812_2,500_60g_Aroma Joe's_2026-11-05_v1",
+    "quantity": 2500,
+    "processes": {
+      "rows": [
+        {
+          "totalUnits": 2625,
+          "totalWeightG": 157500,
+          "laborOur": 167.7911931818182,
+          "laborCust": 167.7911931818182,
+          "baselineOur": 159.80113636363637,
+          "margin": 0
+        },
+        {
+          "totalUnits": 2677.5,
+          "totalWeightG": 160650,
+          "laborOur": 68.45880681818183,
+          "laborCust": 68.45880681818183,
+          "baselineOur": 67.11647727272727,
+          "margin": 0
+        }
+      ],
+      "totals": {
+        "our": 236.25,
+        "selling": 236.25
+      }
+    },
+    "packagingLabor": [
+      {
+        "handlingHours": 3.7931250000000003,
+        "labelingHours": 2.275875,
+        "tabbingHours": 0,
+        "nominalHours": 6.069000000000001,
+        "efficiencyHours": 1.5172499999999998,
+        "unitsReq": 2731.05,
+        "effRate": 6,
+        "perHr": 360,
+        "totalHrsReq": 7.586250000000001,
+        "totalMinReq": 455.175,
+        "costPerMin": 0.43333333333333335,
+        "ourLaborCost": 197.2425,
+        "customerLaborCost": 197.2425,
+        "totalLabor": 197.2425,
+        "costPerUnit": 0.07222222222222222,
+        "pkgWeight": 66937.5,
+        "leadTimeDays": 1.08375,
+        "leadTimeWeeks": 0.21675
+      },
+      {
+        "handlingHours": 0.15962734375,
+        "labelingHours": 0.383105625,
+        "tabbingHours": 0,
+        "nominalHours": 0.54273296875,
+        "efficiencyHours": 0.13568324218750005,
+        "unitsReq": 114.93168750000001,
+        "effRate": 2.823529411764706,
+        "perHr": 169.41176470588238,
+        "totalHrsReq": 0.6784162109375,
+        "totalMinReq": 40.70497265625,
+        "costPerMin": 0.43333333333333335,
+        "ourLaborCost": 17.638821484375,
+        "customerLaborCost": 17.638821484375,
+        "totalLabor": 17.638821484375,
+        "costPerUnit": 0.1534722222222222,
+        "pkgWeight": 25831.18125,
+        "leadTimeDays": 0.09691660156250001,
+        "leadTimeWeeks": 0.0193833203125
+      }
+    ],
+    "summary": [
+      {
+        "label": "Setup / QA Fee",
+        "customerPrice": 598,
+        "ourCosts": 598
+      },
+      {
+        "label": "Materials",
+        "customerPrice": 1905.4397784793382,
+        "ourCosts": 1905.4397784793382
+      },
+      {
+        "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+        "customerPrice": 350,
+        "ourCosts": 350
+      },
+      {
+        "label": "4oz Shaker",
+        "customerPrice": 1135.358175,
+        "ourCosts": 1135.358175
+      },
+      {
+        "label": "11x8x6",
+        "customerPrice": 111.30814679687502,
+        "ourCosts": 111.30814679687502
+      },
+      {
+        "label": "Pallets & Fees",
+        "customerPrice": 595,
+        "ourCosts": 595
+      }
+    ],
+    "summaryTable": [
+      {
+        "label": "Setup / QA Fee",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 598,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": 598,
+        "totalPrice": 598
+      },
+      {
+        "label": "Materials",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 0.7116488435030208,
+        "totalWeight": 160650,
+        "totalUnits": 2677.5,
+        "totalCost": 1905.4397784793382,
+        "totalPrice": 1905.4397784793382
+      },
+      {
+        "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": 350,
+        "totalPrice": 350
+      },
+      {
+        "label": "4oz Shaker",
+        "throughput": 360,
+        "leadTimeWeeks": 0.21675,
+        "costPerUnit": 0.4240366666666667,
+        "totalWeight": 66937.5,
+        "totalUnits": 2677.5,
+        "totalCost": 1135.358175,
+        "totalPrice": 1135.358175
+      },
+      {
+        "label": "11x8x6",
+        "throughput": 169.41176470588238,
+        "leadTimeWeeks": 0.0193833203125,
+        "costPerUnit": 0.9781569444444446,
+        "totalWeight": 25831.18125,
+        "totalUnits": 113.79375,
+        "totalCost": 111.30814679687502,
+        "totalPrice": 111.30814679687502
+      },
+      {
+        "label": "Pallets & Fees",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 595,
+        "totalWeight": null,
+        "totalUnits": 1,
+        "totalCost": 595,
+        "totalPrice": 595
+      },
+      {
+        "label": "Estimated Production Lead Time",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": 0.21675
+      },
+      {
+        "label": "Lead Time Buffer",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": -0.4
+      },
+      {
+        "label": "Estimated Total Lead Time",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": -0.18325000000000002
+      }
+    ],
+    "project": {
+      "rows": [
+        {
+          "id": "Setup / QA Fee",
+          "label": "Setup / QA Fee",
+          "baselineQty": 1,
+          "intakeQty": 1,
+          "deliverableQty": 1,
+          "sellingPrice": 598,
+          "sellingPpu": 0.2392,
+          "ourCost": 598,
+          "baselineOurCost": 598,
+          "ourPpu": 0.2392,
+          "marginPct": 0,
+          "marginDollars": 0
+        },
+        {
+          "id": "material-total",
+          "label": "Material - Total",
+          "baselineQty": 2500,
+          "intakeQty": 2759,
+          "deliverableQty": 2500,
+          "sellingPrice": 2295.0150597894144,
+          "sellingPpu": 0.9180060239157658,
+          "ourCost": 2295.0150597894144,
+          "baselineOurCost": 2168.5665532019966,
+          "ourPpu": 0.9180060239157658,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "breakdownRows": [
+            {
+              "id": "raw-material",
+              "label": "Raw Material",
+              "baselineQty": 2500,
+              "intakeQty": 2759,
+              "deliverableQty": 2500,
+              "sellingPrice": 1350.0150597894144,
+              "sellingPpu": 0.5400060239157658,
+              "ourCost": 1350.0150597894144,
+              "baselineOurCost": 1223.5665532019966,
+              "ourPpu": 0.5400060239157658,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "inventory-handling",
+              "label": "Inventory Handling",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 595,
+              "sellingPpu": 0.238,
+              "ourCost": 595,
+              "baselineOurCost": 595,
+              "ourPpu": 0.238,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "testing-1789667871020",
+              "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 350,
+              "sellingPpu": 0.14,
+              "ourCost": 350,
+              "baselineOurCost": 350,
+              "ourPpu": 0.14,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "4oz Shaker",
+          "label": "4oz Shaker",
+          "baselineQty": 2500,
+          "intakeQty": 2731.05,
+          "deliverableQty": 2500,
+          "sellingPrice": 2414.3581750000003,
+          "sellingPpu": 0.9657432700000002,
+          "ourCost": 2414.3581750000003,
+          "baselineOurCost": 2308.973169191919,
+          "ourPpu": 0.9657432700000002,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": true,
+          "breakdownRows": [
+            {
+              "id": "4oz Shaker-packaging",
+              "label": "4oz Shaker Packaging Cost",
+              "baselineQty": 2500,
+              "intakeQty": 2731.05,
+              "deliverableQty": 2500,
+              "sellingPrice": 1135.358175,
+              "sellingPpu": 0.45414327000000004,
+              "ourCost": 1135.358175,
+              "baselineOurCost": 2082.0555555555557,
+              "ourPpu": 0.45414327000000004,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "manual-1789667871018-1789668111662",
+              "label": "Manual Charge - 3-Day Shipping",
+              "baselineQty": 2500,
+              "intakeQty": 2500,
+              "deliverableQty": 2500,
+              "sellingPrice": 1042.75,
+              "sellingPpu": 0.4171,
+              "ourCost": 1042.75,
+              "baselineOurCost": 1042.75,
+              "ourPpu": 0.4171,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "1789667871021",
+              "label": "Manual FIlling",
+              "baselineQty": 2500,
+              "intakeQty": 2625,
+              "deliverableQty": 2500,
+              "sellingPrice": 167.7911931818182,
+              "sellingPpu": 0.06711647727272728,
+              "ourCost": 167.7911931818182,
+              "baselineOurCost": 159.80113636363637,
+              "ourPpu": 0.06711647727272728,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "1789667871022",
+              "label": "Capping",
+              "baselineQty": 2625,
+              "intakeQty": 2677.5,
+              "deliverableQty": 2625,
+              "sellingPrice": 68.45880681818183,
+              "sellingPpu": 0.027383522727272732,
+              "ourCost": 68.45880681818183,
+              "baselineOurCost": 67.11647727272727,
+              "ourPpu": 0.027383522727272732,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "11x8x6",
+          "label": "11x8x6",
+          "baselineQty": 105,
+          "intakeQty": 114.93168750000001,
+          "deliverableQty": 105,
+          "sellingPrice": 111.30814679687502,
+          "sellingPpu": 0.04452325871875001,
+          "ourCost": 111.30814679687502,
+          "baselineOurCost": 145.48508333333334,
+          "ourPpu": 0.04452325871875001,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": false,
+          "breakdownRows": [
+            {
+              "id": "11x8x6-packaging",
+              "label": "11x8x6 Packaging Cost",
+              "baselineQty": 105,
+              "intakeQty": 114.93168750000001,
+              "deliverableQty": 105,
+              "sellingPrice": 111.30814679687502,
+              "sellingPpu": 0.04452325871875001,
+              "ourCost": 111.30814679687502,
+              "baselineOurCost": 145.48508333333334,
+              "ourPpu": 0.04452325871875001,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "Pallets & Fees",
+          "label": "Pallets & Fees",
+          "baselineQty": 1,
+          "intakeQty": 1,
+          "deliverableQty": 1,
+          "sellingPrice": 595,
+          "sellingPpu": 0.238,
+          "ourCost": 595,
+          "baselineOurCost": 595,
+          "ourPpu": 0.238,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": false,
+          "breakdownRows": [
+            {
+              "id": "Pallets & Fees-packaging",
+              "label": "Pallets & Fees Packaging Cost",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 595,
+              "sellingPpu": 0.238,
+              "ourCost": 595,
+              "baselineOurCost": 595,
+              "ourPpu": 0.238,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "sellingPrice": 6013.68138158629,
+        "ourCost": 6013.68138158629
+      },
+      "totalPpuDenom": 2500
+    },
+    "schedule": {
+      "rows": [
+        {
+          "label": "Production/Manufacturing",
+          "days": 1.25,
+          "weeks": 0.25
+        },
+        {
+          "label": "Packout",
+          "days": 1.08375,
+          "weeks": 0.21675
+        },
+        {
+          "label": "Original Lead Time",
+          "days": 2.33375,
+          "weeks": 0.46675,
+          "kind": "original"
+        },
+        {
+          "label": "Buffer",
+          "days": -2,
+          "weeks": -0.4,
+          "kind": "buffer"
+        },
+        {
+          "label": "Final Lead Time",
+          "days": 0.3337500000000002,
+          "weeks": 0.06675000000000005,
+          "kind": "total"
+        }
+      ],
+      "originalDays": 2.33375,
+      "originalWeeks": 0.46675,
+      "bufferDays": -2,
+      "finalDays": 0.3337500000000002,
+      "finalWeeks": 0.06675000000000005
+    }
+  },
+  {
+    "id": "56569000000523001",
+    "name": "4oz White Snowflake Shakers_BKS812_5,000_60g_Aroma Joe's_2026-11-05_v1",
+    "quantity": 5000,
+    "processes": {
+      "rows": [
+        {
+          "totalUnits": 5250,
+          "totalWeightG": 315000,
+          "laborOur": 335.5823863636364,
+          "laborCust": 335.5823863636364,
+          "baselineOur": 319.60227272727275,
+          "margin": 0
+        },
+        {
+          "totalUnits": 5355,
+          "totalWeightG": 321300,
+          "laborOur": 136.91761363636365,
+          "laborCust": 136.91761363636365,
+          "baselineOur": 134.23295454545453,
+          "margin": 0
+        }
+      ],
+      "totals": {
+        "our": 472.5,
+        "selling": 472.5
+      }
+    },
+    "packagingLabor": [
+      {
+        "handlingHours": 7.586250000000001,
+        "labelingHours": 4.55175,
+        "tabbingHours": 0,
+        "nominalHours": 12.138000000000002,
+        "efficiencyHours": 3.0344999999999995,
+        "unitsReq": 5462.1,
+        "effRate": 6,
+        "perHr": 360,
+        "totalHrsReq": 15.172500000000001,
+        "totalMinReq": 910.35,
+        "costPerMin": 0.43333333333333335,
+        "ourLaborCost": 394.485,
+        "customerLaborCost": 394.485,
+        "totalLabor": 394.485,
+        "costPerUnit": 0.07222222222222222,
+        "pkgWeight": 133875,
+        "leadTimeDays": 2.1675,
+        "leadTimeWeeks": 0.4335
+      },
+      {
+        "handlingHours": 0.3192546875,
+        "labelingHours": 0.76621125,
+        "tabbingHours": 0,
+        "nominalHours": 1.0854659375,
+        "efficiencyHours": 0.2713664843750001,
+        "unitsReq": 229.86337500000002,
+        "effRate": 2.823529411764706,
+        "perHr": 169.41176470588238,
+        "totalHrsReq": 1.356832421875,
+        "totalMinReq": 81.4099453125,
+        "costPerMin": 0.43333333333333335,
+        "ourLaborCost": 35.27764296875,
+        "customerLaborCost": 35.27764296875,
+        "totalLabor": 35.27764296875,
+        "costPerUnit": 0.1534722222222222,
+        "pkgWeight": 51662.3625,
+        "leadTimeDays": 0.19383320312500002,
+        "leadTimeWeeks": 0.038766640625
+      }
+    ],
+    "summary": [
+      {
+        "label": "Setup / QA Fee",
+        "customerPrice": 598,
+        "ourCosts": 598
+      },
+      {
+        "label": "Materials",
+        "customerPrice": 3215.8795569586764,
+        "ourCosts": 3215.8795569586764
+      },
+      {
+        "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+        "customerPrice": 350,
+        "ourCosts": 350
+      },
+      {
+        "label": "4oz Shaker",
+        "customerPrice": 2270.71635,
+        "ourCosts": 2270.71635
+      },
+      {
+        "label": "11x8x6",
+        "customerPrice": 222.61629359375004,
+        "ourCosts": 222.61629359375004
+      },
+      {
+        "label": "Pallets & Fees",
+        "customerPrice": 595,
+        "ourCosts": 595
+      }
+    ],
+    "summaryTable": [
+      {
+        "label": "Setup / QA Fee",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 598,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": 598,
+        "totalPrice": 598
+      },
+      {
+        "label": "Materials",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 0.6005377323919097,
+        "totalWeight": 321300,
+        "totalUnits": 5355,
+        "totalCost": 3215.8795569586764,
+        "totalPrice": 3215.8795569586764
+      },
+      {
+        "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": 350,
+        "totalPrice": 350
+      },
+      {
+        "label": "4oz Shaker",
+        "throughput": 360,
+        "leadTimeWeeks": 0.4335,
+        "costPerUnit": 0.4240366666666667,
+        "totalWeight": 133875,
+        "totalUnits": 5355,
+        "totalCost": 2270.71635,
+        "totalPrice": 2270.71635
+      },
+      {
+        "label": "11x8x6",
+        "throughput": 169.41176470588238,
+        "leadTimeWeeks": 0.038766640625,
+        "costPerUnit": 0.9781569444444446,
+        "totalWeight": 51662.3625,
+        "totalUnits": 227.5875,
+        "totalCost": 222.61629359375004,
+        "totalPrice": 222.61629359375004
+      },
+      {
+        "label": "Pallets & Fees",
+        "throughput": null,
+        "leadTimeWeeks": null,
+        "costPerUnit": 595,
+        "totalWeight": null,
+        "totalUnits": 1,
+        "totalCost": 595,
+        "totalPrice": 595
+      },
+      {
+        "label": "Estimated Production Lead Time",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": 0.4335
+      },
+      {
+        "label": "Lead Time Buffer",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": -0.4
+      },
+      {
+        "label": "Estimated Total Lead Time",
+        "isLeadTimeSummary": true,
+        "throughput": null,
+        "costPerUnit": null,
+        "totalWeight": null,
+        "totalUnits": null,
+        "totalCost": null,
+        "totalPrice": null,
+        "leadTimeWeeks": 0.033499999999999974
+      }
+    ],
+    "project": {
+      "rows": [
+        {
+          "id": "Setup / QA Fee",
+          "label": "Setup / QA Fee",
+          "baselineQty": 1,
+          "intakeQty": 1,
+          "deliverableQty": 1,
+          "sellingPrice": 598,
+          "sellingPpu": 0.1196,
+          "ourCost": 598,
+          "baselineOurCost": 598,
+          "ourPpu": 0.1196,
+          "marginPct": 0,
+          "marginDollars": 0
+        },
+        {
+          "id": "material-total",
+          "label": "Material - Total",
+          "baselineQty": 5000,
+          "intakeQty": 5517,
+          "deliverableQty": 5000,
+          "sellingPrice": 3645.030119578829,
+          "sellingPpu": 0.7290060239157657,
+          "ourCost": 3645.030119578829,
+          "baselineOurCost": 3392.133106403993,
+          "ourPpu": 0.7290060239157657,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "breakdownRows": [
+            {
+              "id": "raw-material",
+              "label": "Raw Material",
+              "baselineQty": 5000,
+              "intakeQty": 5517,
+              "deliverableQty": 5000,
+              "sellingPrice": 2700.030119578829,
+              "sellingPpu": 0.5400060239157658,
+              "ourCost": 2700.030119578829,
+              "baselineOurCost": 2447.133106403993,
+              "ourPpu": 0.5400060239157658,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "inventory-handling",
+              "label": "Inventory Handling",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 595,
+              "sellingPpu": 0.119,
+              "ourCost": 595,
+              "baselineOurCost": 595,
+              "ourPpu": 0.119,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "testing-1789667871020",
+              "label": "Testing - FSQ, Administration, and Testing Documents - Raw Material",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 350,
+              "sellingPpu": 0.07,
+              "ourCost": 350,
+              "baselineOurCost": 350,
+              "ourPpu": 0.07,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "4oz Shaker",
+          "label": "4oz Shaker",
+          "baselineQty": 5000,
+          "intakeQty": 5462.1,
+          "deliverableQty": 5000,
+          "sellingPrice": 4828.716350000001,
+          "sellingPpu": 0.9657432700000002,
+          "ourCost": 4828.716350000001,
+          "baselineOurCost": 4617.946338383838,
+          "ourPpu": 0.9657432700000002,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": true,
+          "breakdownRows": [
+            {
+              "id": "4oz Shaker-packaging",
+              "label": "4oz Shaker Packaging Cost",
+              "baselineQty": 5000,
+              "intakeQty": 5462.1,
+              "deliverableQty": 5000,
+              "sellingPrice": 2270.71635,
+              "sellingPpu": 0.45414327000000004,
+              "ourCost": 2270.71635,
+              "baselineOurCost": 4164.111111111111,
+              "ourPpu": 0.45414327000000004,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "manual-1789667871018-1789668111662",
+              "label": "Manual Charge - 3-Day Shipping",
+              "baselineQty": 5000,
+              "intakeQty": 5000,
+              "deliverableQty": 5000,
+              "sellingPrice": 2085.5,
+              "sellingPpu": 0.4171,
+              "ourCost": 2085.5,
+              "baselineOurCost": 2085.5,
+              "ourPpu": 0.4171,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "1789667871021",
+              "label": "Manual FIlling",
+              "baselineQty": 5000,
+              "intakeQty": 5250,
+              "deliverableQty": 5000,
+              "sellingPrice": 335.5823863636364,
+              "sellingPpu": 0.06711647727272728,
+              "ourCost": 335.5823863636364,
+              "baselineOurCost": 319.60227272727275,
+              "ourPpu": 0.06711647727272728,
+              "marginPct": 0,
+              "marginDollars": 0
+            },
+            {
+              "id": "1789667871022",
+              "label": "Capping",
+              "baselineQty": 5250,
+              "intakeQty": 5355,
+              "deliverableQty": 5250,
+              "sellingPrice": 136.91761363636365,
+              "sellingPpu": 0.027383522727272732,
+              "ourCost": 136.91761363636365,
+              "baselineOurCost": 134.23295454545453,
+              "ourPpu": 0.027383522727272732,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "11x8x6",
+          "label": "11x8x6",
+          "baselineQty": 209,
+          "intakeQty": 229.86337500000002,
+          "deliverableQty": 209,
+          "sellingPrice": 222.61629359375004,
+          "sellingPpu": 0.04452325871875001,
+          "ourCost": 222.61629359375004,
+          "baselineOurCost": 289.58459444444446,
+          "ourPpu": 0.04452325871875001,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": false,
+          "breakdownRows": [
+            {
+              "id": "11x8x6-packaging",
+              "label": "11x8x6 Packaging Cost",
+              "baselineQty": 209,
+              "intakeQty": 229.86337500000002,
+              "deliverableQty": 209,
+              "sellingPrice": 222.61629359375004,
+              "sellingPpu": 0.04452325871875001,
+              "ourCost": 222.61629359375004,
+              "baselineOurCost": 289.58459444444446,
+              "ourPpu": 0.04452325871875001,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        },
+        {
+          "id": "Pallets & Fees",
+          "label": "Pallets & Fees",
+          "baselineQty": 1,
+          "intakeQty": 1,
+          "deliverableQty": 1,
+          "sellingPrice": 595,
+          "sellingPpu": 0.119,
+          "ourCost": 595,
+          "baselineOurCost": 595,
+          "ourPpu": 0.119,
+          "marginPct": 0,
+          "marginDollars": 0,
+          "isFirstPackaging": false,
+          "breakdownRows": [
+            {
+              "id": "Pallets & Fees-packaging",
+              "label": "Pallets & Fees Packaging Cost",
+              "baselineQty": 1,
+              "intakeQty": 1,
+              "deliverableQty": 1,
+              "sellingPrice": 595,
+              "sellingPpu": 0.119,
+              "ourCost": 595,
+              "baselineOurCost": 595,
+              "ourPpu": 0.119,
+              "marginPct": 0,
+              "marginDollars": 0
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "sellingPrice": 9889.36276317258,
+        "ourCost": 9889.36276317258
+      },
+      "totalPpuDenom": 5000
+    },
+    "schedule": {
+      "rows": [
+        {
+          "label": "Production/Manufacturing",
+          "days": 2.5,
+          "weeks": 0.5
+        },
+        {
+          "label": "Packout",
+          "days": 2.1675,
+          "weeks": 0.4335
+        },
+        {
+          "label": "Original Lead Time",
+          "days": 4.6675,
+          "weeks": 0.9335,
+          "kind": "original"
+        },
+        {
+          "label": "Buffer",
+          "days": -2,
+          "weeks": -0.4,
+          "kind": "buffer"
+        },
+        {
+          "label": "Final Lead Time",
+          "days": 2.6675000000000004,
+          "weeks": 0.5335000000000001,
+          "kind": "total"
+        }
+      ],
+      "originalDays": 4.6675,
+      "originalWeeks": 0.9335,
+      "bufferDays": -2,
+      "finalDays": 2.6675000000000004,
+      "finalWeeks": 0.5335000000000001
+    }
+  },
+  {
+    "id": "56569000000509010",
+    "bulk": [
+      {
+        "errors": [],
+        "valid": true,
+        "quantity": 140,
+        "margin": 48.197596795727634,
+        "format": {
+          "id": "644c871f-4f05-4335-a3f0-7f21f6e98123",
+          "name": "9x5x5 Shippers",
+          "pounds": "1",
+          "incrementPackages": "10"
+        },
+        "suggestedQuantity": 140,
+        "packages": 140,
+        "landedTotal": 518,
+        "charges": 25.2,
+        "chargeDetails": [
+          {
+            "charge": {
+              "id": "bulk-bag-1e845a01-b66d-4209-944e-332f0fdf5771",
+              "description": "1 lb bag",
+              "basis": "per_unit",
+              "amount": "0.13",
+              "unitWeightLb": "1",
+              "unitsPerItem": "1",
+              "enabled": true
+            },
+            "count": 140,
+            "items": 140,
+            "total": 18.2,
+            "error": ""
+          },
+          {
+            "charge": {
+              "id": "bulk-label-0882350b-b0eb-4ba2-8b92-7137cf043060",
+              "description": "Label (one per 1 lb bag)",
+              "basis": "per_unit",
+              "amount": "0.05",
+              "unitWeightLb": "1",
+              "unitsPerItem": "1",
+              "enabled": true
+            },
+            "count": 140,
+            "items": 140,
+            "total": 7,
+            "error": ""
+          }
+        ],
+        "totalCost": 543.2,
+        "revenue": 1048.6000000000001,
+        "sellPerLb": 7.490000000000001,
+        "profit": 505.4000000000001
+      },
+      {
+        "errors": [],
+        "valid": true,
+        "quantity": 250,
+        "margin": 44.33285509325681,
+        "format": {
+          "id": "644c871f-4f05-4335-a3f0-7f21f6e98123",
+          "name": "9x5x5 Shippers",
+          "pounds": "1",
+          "incrementPackages": "10"
+        },
+        "suggestedQuantity": 250,
+        "packages": 250,
+        "landedTotal": 925,
+        "charges": 45,
+        "chargeDetails": [
+          {
+            "charge": {
+              "id": "bulk-bag-1e845a01-b66d-4209-944e-332f0fdf5771",
+              "description": "1 lb bag",
+              "basis": "per_unit",
+              "amount": "0.13",
+              "unitWeightLb": "1",
+              "unitsPerItem": "1",
+              "enabled": true
+            },
+            "count": 250,
+            "items": 250,
+            "total": 32.5,
+            "error": ""
+          },
+          {
+            "charge": {
+              "id": "bulk-label-0882350b-b0eb-4ba2-8b92-7137cf043060",
+              "description": "Label (one per 1 lb bag)",
+              "basis": "per_unit",
+              "amount": "0.05",
+              "unitWeightLb": "1",
+              "unitsPerItem": "1",
+              "enabled": true
+            },
+            "count": 250,
+            "items": 250,
+            "total": 12.5,
+            "error": ""
+          }
+        ],
+        "totalCost": 970,
+        "revenue": 1742.5,
+        "sellPerLb": 6.97,
+        "profit": 772.5
+      },
+      {
+        "errors": [],
+        "valid": true,
+        "quantity": 1000,
+        "margin": 40.21571648690293,
+        "format": {
+          "id": "644c871f-4f05-4335-a3f0-7f21f6e98123",
+          "name": "9x5x5 Shippers",
+          "pounds": "1",
+          "incrementPackages": "10"
+        },
+        "suggestedQuantity": 1000,
+        "packages": 1000,
+        "landedTotal": 3700,
+        "charges": 180,
+        "chargeDetails": [
+          {
+            "charge": {
+              "id": "bulk-bag-1e845a01-b66d-4209-944e-332f0fdf5771",
+              "description": "1 lb bag",
+              "basis": "per_unit",
+              "amount": "0.13",
+              "unitWeightLb": "1",
+              "unitsPerItem": "1",
+              "enabled": true
+            },
+            "count": 1000,
+            "items": 1000,
+            "total": 130,
+            "error": ""
+          },
+          {
+            "charge": {
+              "id": "bulk-label-0882350b-b0eb-4ba2-8b92-7137cf043060",
+              "description": "Label (one per 1 lb bag)",
+              "basis": "per_unit",
+              "amount": "0.05",
+              "unitWeightLb": "1",
+              "unitsPerItem": "1",
+              "enabled": true
+            },
+            "count": 1000,
+            "items": 1000,
+            "total": 50,
+            "error": ""
+          }
+        ],
+        "totalCost": 3880,
+        "revenue": 6490,
+        "sellPerLb": 6.49,
+        "profit": 2610
+      }
+    ]
+  }
+]

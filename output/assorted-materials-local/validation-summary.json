@@ -1,0 +1,12 @@
+{
+  "localOnly": true,
+  "focusedTestsPassed": 118,
+  "fullSuitePassed": 361,
+  "fullSuiteFailed": 15,
+  "preChangeCalculationFailuresReproduced": 10,
+  "unchangedBulkTestFailures": 5,
+  "changedSourceFiles": 27,
+  "liveQuoteWrites": 0,
+  "deployments": 0,
+  "commits": 0
+}

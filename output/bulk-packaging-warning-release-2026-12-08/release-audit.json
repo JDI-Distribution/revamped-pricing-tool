@@ -1,0 +1,96 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "production-verified",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmxf79fn7.js",
+          "sha256": "a0353846354e5e3d4a34118e826e1aceecac48cc9820430354dcd86260774daf"
+        },
+        {
+          "path": "/app/assets/indexmxf79fn7.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "ccb5d558d233efc51b30baa957e07283a90c1582ac187d39f87db19a33b348b9",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        },
+        "crmDealAssociation.js": {
+          "sha256": "2609b046d57423386beef163156d4f6ea2633c5008fa50e97ca09a04a55c3fbf",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmxf1rfqh.js",
+          "sha256": "b658ec922d8e3f3d28e76ee76870a33054a952ba1fcfca6725d8abba45c97526"
+        },
+        {
+          "path": "/app/assets/indexmxf1rfqh.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "ccb5d558d233efc51b30baa957e07283a90c1582ac187d39f87db19a33b348b9",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        },
+        "crmDealAssociation.js": {
+          "sha256": "2609b046d57423386beef163156d4f6ea2633c5008fa50e97ca09a04a55c3fbf",
+          "matchesLocal": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": false,
+  "productionPromotionAuthorized": true,
+  "requiredPromotion": {
+    "CloudScale": [
+      "Web Client Hosting"
+    ],
+    "exclude": [
+      "Serverless",
+      "DevOps",
+      "Settings"
+    ]
+  },
+  "liveDevelopmentChecks": {
+    "exactCustomerQuantity": 36650,
+    "roundedShippers": 1833,
+    "crmSavePassedWithMocks": true
+  },
+  "verifiedAt": "2026-12-08T21:23:51.603Z",
+  "productionLiveAssetChecks": {
+    "exactCustomerQuantity": 36650,
+    "roundedShippers": 1833,
+    "crmSaveAndPdfPassed": true,
+    "repeatedSaveRetainsIdentity": true,
+    "crmCallsMocked": true,
+    "realCrmWrites": 0
+  }
+}

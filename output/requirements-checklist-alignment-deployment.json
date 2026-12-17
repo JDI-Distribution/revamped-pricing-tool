@@ -1,0 +1,24 @@
+{
+  "environment": "Development",
+  "verifiedAt": "2026-12-11T22:41:34.327Z",
+  "verified": true,
+  "assets": [
+    {
+      "path": "/app/assets/indexmxjkjkzl.js",
+      "sha256": "a848973c147158da8cb1683a66aaf5947e423c791ce66d458c1dce08eca7072c"
+    },
+    {
+      "path": "/app/assets/indexmxjkjkzl.css",
+      "sha256": "35d79b7ce1e81ea678b29bfb0fc027c6af9a976a1e543a1c20fe58b941738769"
+    }
+  ],
+  "changes": [
+    "Dedicated Completion column between Input and Owner email",
+    "Aligned owner/value/date controls"
+  ],
+  "tests": {
+    "build": true,
+    "desktopModes": 4
+  },
+  "mailerConfigured": false
+}

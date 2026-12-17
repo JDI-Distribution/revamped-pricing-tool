@@ -1,0 +1,67 @@
+string standalone.BackfillNativeQuoteToolLinks(String firstPage, String mode)
+{
+ startPage = firstPage.toLong();
+ if(startPage < 1 || startPage > 20)
+ {
+  return "Use a first page between 1 and 20.";
+ }
+ scanned = 0;
+ missing = 0;
+ updated = 0;
+ failures = List();
+ nextPage = 0;
+ query = Map();
+ query.put("sort_by","id");
+ query.put("sort_order","asc");
+ query.put("fields","id,Link");
+ options = Map();
+ options.put("trigger",List());
+ offsets = {0,1,2,3,4,5,6,7,8,9};
+ for each offset in offsets
+ {
+  pageNo = startPage + offset;
+  quotes = zoho.crm.getRecords("Quotes",pageNo,100,query);
+  updates = List();
+  for each quote in quotes
+  {
+   scanned = scanned + 1;
+   if(ifnull(quote.get("Link"),"") == "")
+   {
+    missing = missing + 1;
+    fields = Map();
+    fields.put("id",quote.get("id"));
+    fields.put("Link","https://jdi-pricing-tool-914416811.catalystserverless.com/app/#/?source=crm&mode=edit&crmQuoteId=" + quote.get("id"));
+    updates.add(fields);
+   }
+  }
+  if(mode == "APPLY" && updates.size() > 0)
+  {
+   results = zoho.crm.bulkUpdate("Quotes",updates,options);
+   for each result in results
+   {
+    if(result.get("status") == "success")
+    {
+     updated = updated + 1;
+    }
+    else
+    {
+     failures.add(result);
+    }
+   }
+  }
+  nextPage = pageNo + 1;
+  if(quotes.size() < 100)
+  {
+   nextPage = 0;
+   break;
+  }
+ }
+ report = Map();
+ report.put("mode",mode);
+ report.put("scanned",scanned);
+ report.put("missing",missing);
+ report.put("updated",updated);
+ report.put("failures",failures);
+ report.put("nextPage",nextPage);
+ return report.toString();
+}

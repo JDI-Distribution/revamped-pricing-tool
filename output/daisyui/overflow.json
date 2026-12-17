@@ -1,0 +1,27 @@
+{
+  "width": 1280,
+  "scroll": 1325,
+  "nodes": [
+    {
+      "tag": "BUTTON",
+      "cls": "d-btn d-btn-sm pricing-action      flex items-center gap-2 bg-[#e8473f] hover:bg-[#d43f37] text-white text-sm font-medium px-5 h-9 rounded-lg transition-colors ",
+      "right": 1325.34375,
+      "w": 93.796875,
+      "text": "Next"
+    },
+    {
+      "tag": "svg",
+      "cls": "[object SVGAnimatedString]",
+      "right": 1304.34375,
+      "w": 15,
+      "text": ""
+    },
+    {
+      "tag": "path",
+      "cls": "[object SVGAnimatedString]",
+      "right": 1298.71875,
+      "w": 3.75,
+      "text": ""
+    }
+  ]
+}

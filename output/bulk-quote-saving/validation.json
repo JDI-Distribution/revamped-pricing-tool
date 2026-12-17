@@ -1,0 +1,21 @@
+{
+  "noCatalogUiOrRequests": true,
+  "firstSaveNamesQuote": true,
+  "saveUpdatesSameId": true,
+  "saveNewCopiesAllSkusAndTiers": true,
+  "renamePreservesUnsavedCosts": true,
+  "originalAuthorAndHistoryPreserved": true,
+  "newCopyIndependent": true,
+  "duplicateNamesAndServerConflicts": true,
+  "doubleSubmitBlocked": true,
+  "saveReload": true,
+  "customerStateUnchanged": true,
+  "responsiveWidths": [
+    1536,
+    1280,
+    768,
+    390,
+    360
+  ],
+  "errors": []
+}

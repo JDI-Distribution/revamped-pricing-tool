@@ -1,0 +1,255 @@
+# Proposed frontend GitHub commit
+
+Prepared scope: 231 frontend files. No commit or push has been performed.
+
+116 files are new or changed since the pre-redesign snapshot; 115 files match the already-pending frontend work present before this redesign. The source snapshot omitted app/scripts, tsconfig.json and the new tests directory, so those appear in the first group.
+
+The complete source snapshot includes earlier Bulk pricing, calculations, requirements and CRM client modules required by the current UI. It excludes backend files, Catalyst environment settings, generated builds, release archives, local reports and quote records.
+
+Proposed safe destination after explicit approval: a new review branch on JDI-Distribution/revamped-pricing-tool, leaving main unchanged.
+
+## UI work and supporting configuration
+
+- app/components.json
+- app/package-lock.json
+- app/package.json
+- app/public/fonts/open-sans-license.txt
+- app/scripts/lowercase-assets.mjs
+- app/scripts/zip-dist.mjs
+- app/src/App.tsx
+- app/src/components/ConversionCalculator.tsx
+- app/src/components/HorizontalScrollArea.tsx
+- app/src/components/InputHelp.tsx
+- app/src/components/MainSectionHeader.tsx
+- app/src/components/ManufacturingMoqCalculator.tsx
+- app/src/components/MarginCalculator.tsx
+- app/src/components/SectionSidebar.tsx
+- app/src/components/crm/CrmQuoteSelectorPage.tsx
+- app/src/components/design-system/DesignSystemProvider.tsx
+- app/src/components/design-system/Dialog.tsx
+- app/src/components/design-system/EconomicsRail.tsx
+- app/src/components/design-system/FieldGroupHeader.tsx
+- app/src/components/design-system/OutstandingInputs.tsx
+- app/src/components/design-system/SearchCombobox.tsx
+- app/src/components/design-system/ToastFeedback.tsx
+- app/src/components/design-system/WorkflowStage.tsx
+- app/src/components/design-system/controls.tsx
+- app/src/components/motion-primitives/text-morph.tsx
+- app/src/components/navbar/Navbar.tsx
+- app/src/components/navbar/NavbarSaveButton.tsx
+- app/src/components/navbar/UnsavedChangesFlag.tsx
+- app/src/components/project/AssortmentCostNotice.tsx
+- app/src/components/project/BulkAdditionalCosts.tsx
+- app/src/components/project/BulkCostBreakdown.tsx
+- app/src/components/project/BulkCustomerSections.tsx
+- app/src/components/project/BulkPackagingStructure.tsx
+- app/src/components/project/BulkProjectSummary.tsx
+- app/src/components/project/BulkQuantityTiers.tsx
+- app/src/components/project/BulkSharedSetupDialog.tsx
+- app/src/components/project/BulkUomContext.tsx
+- app/src/components/project/BulkUomInput.tsx
+- app/src/components/project/CoPackingDetails.tsx
+- app/src/components/project/CoPackingProcesses.tsx
+- app/src/components/project/CompanySearchInput.tsx
+- app/src/components/project/CostStatusField.tsx
+- app/src/components/project/CpoOutputsPanel.tsx
+- app/src/components/project/DistributionSection.tsx
+- app/src/components/project/FillRateOverridePopover.tsx
+- app/src/components/project/InternalCostWorksheet.tsx
+- app/src/components/project/InvalidPriceAdjustmentAlert.tsx
+- app/src/components/project/LeadTimeSection.tsx
+- app/src/components/project/PackagingItemPicker.tsx
+- app/src/components/project/PackagingLevels.tsx
+- app/src/components/project/PackagingStepWorkspace.tsx
+- app/src/components/project/PalletToolPopover.tsx
+- app/src/components/project/PendingCostNotice.tsx
+- app/src/components/project/ProjectDetails.tsx
+- app/src/components/project/ProjectInfoSection.tsx
+- app/src/components/project/QuoteApprovalBar.tsx
+- app/src/components/project/RawMaterialAssortmentEditor.tsx
+- app/src/components/project/RecipeNameField.tsx
+- app/src/components/project/RequirementMailingList.tsx
+- app/src/components/project/RequirementProgress.tsx
+- app/src/components/project/RequirementValueEntry.tsx
+- app/src/components/project/RequirementsTracker.tsx
+- app/src/components/project/SummaryTables.tsx
+- app/src/components/quote/BulkPdfExportDialog.tsx
+- app/src/components/quote/ManageQuotes.tsx
+- app/src/components/quote/PdfPreviewModal.tsx
+- app/src/components/quote/PdfTextEditorModal.tsx
+- app/src/components/quote/SaveQuoteButton.tsx
+- app/src/components/quote/SavedQuoteCompanySidebar.tsx
+- app/src/components/quote/SavedQuoteSearchBox.tsx
+- app/src/components/quote/XlsxMoqModal.tsx
+- app/src/components/ui/CurrencyInput.tsx
+- app/src/components/ui/DatePicker.tsx
+- app/src/components/ui/alert-dialog.tsx
+- app/src/components/ui/alert.tsx
+- app/src/components/ui/badge.tsx
+- app/src/components/ui/button.tsx
+- app/src/components/ui/collapsible.tsx
+- app/src/components/ui/command.tsx
+- app/src/components/ui/dialog.tsx
+- app/src/components/ui/dropdown-menu.tsx
+- app/src/components/ui/empty.tsx
+- app/src/components/ui/field.tsx
+- app/src/components/ui/input.tsx
+- app/src/components/ui/label.tsx
+- app/src/components/ui/native-select.tsx
+- app/src/components/ui/popover.tsx
+- app/src/components/ui/select.tsx
+- app/src/components/ui/separator.tsx
+- app/src/components/ui/sheet.tsx
+- app/src/components/ui/sidebar.tsx
+- app/src/components/ui/skeleton.tsx
+- app/src/components/ui/sonner.tsx
+- app/src/components/ui/table.tsx
+- app/src/components/ui/tabs.tsx
+- app/src/components/ui/textarea.tsx
+- app/src/components/ui/toggle-group.tsx
+- app/src/components/ui/toggle.tsx
+- app/src/components/ui/tooltip.tsx
+- app/src/globals.css
+- app/src/hooks/use-mobile.ts
+- app/src/lib/SectionRequiredContext.tsx
+- app/src/lib/utils.ts
+- app/src/main.tsx
+- app/src/pages/BulkPricingPage.tsx
+- app/src/pages/Home.tsx
+- app/src/pages/PackagingCostDatabasePage.tsx
+- app/src/pages/PricingEntry.tsx
+- app/src/pages/QuotePage.tsx
+- app/src/pages/RequirementResponsePage.tsx
+- app/src/pages/SavedQuotesPage.tsx
+- app/tests/ui/README.md
+- app/tests/ui/assortment.e2e.cjs
+- app/tests/ui/commercial.e2e.cjs
+- app/tests/ui/workspace.e2e.cjs
+- app/tsconfig.json
+
+## Earlier pending frontend prerequisites
+
+- app/src/components/CrmStartModal.tsx
+- app/src/components/design-system/sectionNavigation.ts
+- app/src/components/design-system/useWorksheetPopoverPosition.ts
+- app/src/components/navbar/BulkNavbarSaveButton.tsx
+- app/src/components/navbar/EditableQuoteName.tsx
+- app/src/components/project/BulkSummary.tsx
+- app/src/components/project/CoPackingSummaryPanel.tsx
+- app/src/components/project/DealSearchInput.tsx
+- app/src/components/project/ProjectAssortmentEditor.tsx
+- app/src/components/project/RequirementOwnerPicker.tsx
+- app/src/components/project/SectionOutputsPanel.tsx
+- app/src/lib/ProjectContext.tsx
+- app/src/lib/UnsavedChanges.tsx
+- app/src/lib/api.ts
+- app/src/lib/approvalTracking.test.ts
+- app/src/lib/approvalTracking.ts
+- app/src/lib/assortmentExports.test.ts
+- app/src/lib/assortmentWorkbook.ts
+- app/src/lib/brands.ts
+- app/src/lib/bulkCrm.test.ts
+- app/src/lib/bulkCrm.ts
+- app/src/lib/bulkCustomer.test.ts
+- app/src/lib/bulkCustomer.ts
+- app/src/lib/bulkEconomics.test.ts
+- app/src/lib/bulkEconomics.ts
+- app/src/lib/bulkLabor.test.ts
+- app/src/lib/bulkLaborPackaging.test.ts
+- app/src/lib/bulkLegacyCompat.ts
+- app/src/lib/bulkLegacyCompatibility.test.ts
+- app/src/lib/bulkMarginOutput.test.ts
+- app/src/lib/bulkPackaging.test.ts
+- app/src/lib/bulkPackaging.ts
+- app/src/lib/bulkPackagingWarnings.test.ts
+- app/src/lib/bulkPdfSelection.test.ts
+- app/src/lib/bulkPdfSelection.ts
+- app/src/lib/bulkPricing.test.ts
+- app/src/lib/bulkPricing.ts
+- app/src/lib/bulkQuoteNaming.test.ts
+- app/src/lib/bulkQuoteNaming.ts
+- app/src/lib/bulkQuoteSaving.test.ts
+- app/src/lib/bulkQuoteSaving.ts
+- app/src/lib/bulkSharedSetup.test.ts
+- app/src/lib/bulkSharedSetup.ts
+- app/src/lib/bulkSimplePricing.test.ts
+- app/src/lib/bulkUom.test.ts
+- app/src/lib/bulkUom.ts
+- app/src/lib/calculations.test.ts
+- app/src/lib/calculations.ts
+- app/src/lib/catalystAuth.ts
+- app/src/lib/coPackingCalculations.test.ts
+- app/src/lib/coPackingCalculations.ts
+- app/src/lib/crmLaunch.test.ts
+- app/src/lib/crmLaunch.ts
+- app/src/lib/distributionCharges.test.ts
+- app/src/lib/distributionCharges.ts
+- app/src/lib/distributionWorkbook.ts
+- app/src/lib/generateBulkPricingPdf.test.ts
+- app/src/lib/generateBulkPricingPdf.ts
+- app/src/lib/generateCoPackingExcel.ts
+- app/src/lib/generateCoPackingQuotePDF.ts
+- app/src/lib/generateInternalCostPdf.ts
+- app/src/lib/generateInternalCostWorkbook.ts
+- app/src/lib/generateQuotePDF.test.ts
+- app/src/lib/generateQuotePDF.ts
+- app/src/lib/generateQuoteXLSX.ts
+- app/src/lib/inputHelp.ts
+- app/src/lib/internalCostReview.test.ts
+- app/src/lib/internalCostReview.ts
+- app/src/lib/internalCostWorksheetTool.ts
+- app/src/lib/leadTime.test.ts
+- app/src/lib/leadTime.ts
+- app/src/lib/manualCostStatus.test.ts
+- app/src/lib/manualCostStatus.ts
+- app/src/lib/markupFreePricing.test.ts
+- app/src/lib/missingQuoteInputs.test.ts
+- app/src/lib/missingQuoteInputs.ts
+- app/src/lib/packagingCostDatabase.test.ts
+- app/src/lib/packagingCostDatabase.ts
+- app/src/lib/packagingJourney.test.ts
+- app/src/lib/packagingJourney.ts
+- app/src/lib/packagingLevelsCompat.ts
+- app/src/lib/packagingOutputs.test.ts
+- app/src/lib/postProductionSteps.test.ts
+- app/src/lib/postProductionSteps.ts
+- app/src/lib/processQuantities.test.ts
+- app/src/lib/processQuantities.ts
+- app/src/lib/projectCostRows.test.ts
+- app/src/lib/projectCostRows.ts
+- app/src/lib/projectRequirements.test.ts
+- app/src/lib/projectRequirements.ts
+- app/src/lib/quantityMath.ts
+- app/src/lib/quoteReads.ts
+- app/src/lib/quoteShareLinks.test.ts
+- app/src/lib/quoteShareLinks.ts
+- app/src/lib/quoteVersioning.test.ts
+- app/src/lib/quoteVersioning.ts
+- app/src/lib/rawMaterialAssortment.test.ts
+- app/src/lib/rawMaterialAssortment.ts
+- app/src/lib/readCache.test.ts
+- app/src/lib/readCache.ts
+- app/src/lib/requirementChecklist.test.ts
+- app/src/lib/requirementChecklist.ts
+- app/src/lib/requirementInputCatalog.ts
+- app/src/lib/requirementInputCompatibility.ts
+- app/src/lib/requirementSources.ts
+- app/src/lib/sampleRequirements.test.ts
+- app/src/lib/sampleRequirements.ts
+- app/src/lib/savedQuoteSearch.test.ts
+- app/src/lib/savedQuoteSearch.ts
+- app/src/lib/types.ts
+- app/src/lib/unsavedNavigation.test.ts
+- app/src/lib/unsavedNavigation.ts
+- app/src/lib/useCrmQuoteApproval.ts
+- app/src/lib/weightUnits.ts
+- app/vite.config.ts
+
+## Validation already performed
+
+- TypeScript passed.
+- Browser checks passed for both modes, decimal entry, save/reopen, unit conversion, sidebar/economics resizing, permissions and exports.
+- Calculation test suite has the same 15 pre-existing failing assertions recorded before the UI work.
+- No candidate frontend credential matches were found by the focused scan.
+
+Automatic approval review rejected committing and pushing this broad snapshot directly to shared main because older frontend/library work is included. The proposed review branch provides a concrete review point without changing main.

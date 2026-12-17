@@ -1,0 +1,428 @@
+[
+  {
+    "sourceCode": "PRD-01",
+    "sourceRow": 5,
+    "category": "Product definition",
+    "label": "Internal item identifier"
+  },
+  {
+    "sourceCode": "PRD-02",
+    "sourceRow": 6,
+    "category": "Product definition",
+    "label": "Material or formulation used by each configuration"
+  },
+  {
+    "sourceCode": "PRD-03",
+    "sourceRow": 7,
+    "category": "Product definition",
+    "label": "Confirmed net fill weight"
+  },
+  {
+    "sourceCode": "PRD-04",
+    "sourceRow": 8,
+    "category": "Product definition",
+    "label": "Make or buy basis (manufactured in-house or purchased finished)"
+  },
+  {
+    "sourceCode": "ING-01",
+    "sourceRow": 9,
+    "category": "Ingredients and landed product cost",
+    "label": "Current material or finished-product cost rate"
+  },
+  {
+    "sourceCode": "ING-02",
+    "sourceRow": 10,
+    "category": "Ingredients and landed product cost",
+    "label": "Cost-rate breakdown, inclusions and landed-cost basis"
+  },
+  {
+    "sourceCode": "ING-03",
+    "sourceRow": 11,
+    "category": "Ingredients and landed product cost",
+    "label": "Ingredient composition and weight percentages"
+  },
+  {
+    "sourceCode": "ING-04",
+    "sourceRow": 12,
+    "category": "Ingredients and landed product cost",
+    "label": "Ingredient or purchased finished-product price"
+  },
+  {
+    "sourceCode": "ING-05",
+    "sourceRow": 13,
+    "category": "Ingredients and landed product cost",
+    "label": "Supplier, quote date, quote expiration and minimum order"
+  },
+  {
+    "sourceCode": "ING-06",
+    "sourceRow": 14,
+    "category": "Ingredients and landed product cost",
+    "label": "Inbound freight cost and shipment weight"
+  },
+  {
+    "sourceCode": "ING-07",
+    "sourceRow": 15,
+    "category": "Ingredients and landed product cost",
+    "label": "Import duty or tariff rate"
+  },
+  {
+    "sourceCode": "YLD-01",
+    "sourceRow": 16,
+    "category": "Yield, loss and overfill",
+    "label": "Target fill overage"
+  },
+  {
+    "sourceCode": "YLD-02",
+    "sourceRow": 17,
+    "category": "Yield, loss and overfill",
+    "label": "Blending or processing loss"
+  },
+  {
+    "sourceCode": "YLD-03",
+    "sourceRow": 18,
+    "category": "Yield, loss and overfill",
+    "label": "Filling and packaging loss"
+  },
+  {
+    "sourceCode": "YLD-04",
+    "sourceRow": 19,
+    "category": "Yield, loss and overfill",
+    "label": "Packaging component waste"
+  },
+  {
+    "sourceCode": "PKG-01",
+    "sourceRow": 20,
+    "category": "Unit packaging components",
+    "label": "Primary container cost"
+  },
+  {
+    "sourceCode": "PKG-02",
+    "sourceRow": 21,
+    "category": "Unit packaging components",
+    "label": "Closure cost"
+  },
+  {
+    "sourceCode": "PKG-03",
+    "sourceRow": 22,
+    "category": "Unit packaging components",
+    "label": "Seal or liner cost"
+  },
+  {
+    "sourceCode": "PKG-04",
+    "sourceRow": 23,
+    "category": "Unit packaging components",
+    "label": "Unit label costs (front, back or wrap)"
+  },
+  {
+    "sourceCode": "PKG-05",
+    "sourceRow": 24,
+    "category": "Unit packaging components",
+    "label": "Flexible packaging cost (premade packaging or film and yield per roll)"
+  },
+  {
+    "sourceCode": "PKG-06",
+    "sourceRow": 25,
+    "category": "Unit packaging components",
+    "label": "Other unit packaging costs"
+  },
+  {
+    "sourceCode": "PKG-07",
+    "sourceRow": 26,
+    "category": "Unit packaging components",
+    "label": "Component suppliers, quote dates, minimum orders and inbound freight"
+  },
+  {
+    "sourceCode": "SHP-01",
+    "sourceRow": 27,
+    "category": "Shipping packaging and pack counts",
+    "label": "Shipper case cost and packing structure"
+  },
+  {
+    "sourceCode": "SHP-02",
+    "sourceRow": 28,
+    "category": "Shipping packaging and pack counts",
+    "label": "Pallet cost"
+  },
+  {
+    "sourceCode": "SHP-03",
+    "sourceRow": 29,
+    "category": "Shipping packaging and pack counts",
+    "label": "Pallet wrapping, protection and identification materials"
+  },
+  {
+    "sourceCode": "SHP-04",
+    "sourceRow": 30,
+    "category": "Shipping packaging and pack counts",
+    "label": "Finished units per shipper case"
+  },
+  {
+    "sourceCode": "SHP-05",
+    "sourceRow": 31,
+    "category": "Shipping packaging and pack counts",
+    "label": "Shipper cases per pallet (TI x HI)"
+  },
+  {
+    "sourceCode": "DIM-01",
+    "sourceRow": 32,
+    "category": "Packout physical specs",
+    "label": "Finished-unit dimensions (L x W x H)"
+  },
+  {
+    "sourceCode": "DIM-02",
+    "sourceRow": 33,
+    "category": "Packout physical specs",
+    "label": "Finished-unit gross weight"
+  },
+  {
+    "sourceCode": "DIM-03",
+    "sourceRow": 34,
+    "category": "Packout physical specs",
+    "label": "Shipper case dimensions (L x W x H)"
+  },
+  {
+    "sourceCode": "DIM-04",
+    "sourceRow": 35,
+    "category": "Packout physical specs",
+    "label": "Shipper case gross weight"
+  },
+  {
+    "sourceCode": "DIM-05",
+    "sourceRow": 36,
+    "category": "Packout physical specs",
+    "label": "Pallet dimensions and maximum height"
+  },
+  {
+    "sourceCode": "LBR-01",
+    "sourceRow": 37,
+    "category": "Labor",
+    "label": "Fully burdened hourly labor rate"
+  },
+  {
+    "sourceCode": "LBR-02",
+    "sourceRow": 38,
+    "category": "Labor",
+    "label": "Blending or processing time per batch and batch weight"
+  },
+  {
+    "sourceCode": "LBR-03",
+    "sourceRow": 39,
+    "category": "Labor",
+    "label": "Filling and packing throughput"
+  },
+  {
+    "sourceCode": "LBR-04",
+    "sourceRow": 40,
+    "category": "Labor",
+    "label": "Production crew size"
+  },
+  {
+    "sourceCode": "LBR-05",
+    "sourceRow": 41,
+    "category": "Labor",
+    "label": "Changeover and setup time per run"
+  },
+  {
+    "sourceCode": "LBR-06",
+    "sourceRow": 42,
+    "category": "Labor",
+    "label": "Sanitation time per run"
+  },
+  {
+    "sourceCode": "LBR-07",
+    "sourceRow": 43,
+    "category": "Labor",
+    "label": "Production run quantity"
+  },
+  {
+    "sourceCode": "LBR-08",
+    "sourceRow": 44,
+    "category": "Labor",
+    "label": "Case packing and palletization time"
+  },
+  {
+    "sourceCode": "QA-01",
+    "sourceRow": 45,
+    "category": "Receiving, QA and testing",
+    "label": "Receiving and inspection time per inbound shipment"
+  },
+  {
+    "sourceCode": "QA-02",
+    "sourceRow": 46,
+    "category": "Receiving, QA and testing",
+    "label": "Required laboratory tests and cost per test"
+  },
+  {
+    "sourceCode": "QA-03",
+    "sourceRow": 47,
+    "category": "Receiving, QA and testing",
+    "label": "Product weight covered by each testing lot"
+  },
+  {
+    "sourceCode": "QA-04",
+    "sourceRow": 48,
+    "category": "Receiving, QA and testing",
+    "label": "Retained sample quantity per lot"
+  },
+  {
+    "sourceCode": "OVH-01",
+    "sourceRow": 49,
+    "category": "Manufacturing overhead and administration",
+    "label": "Annual manufacturing overhead pool"
+  },
+  {
+    "sourceCode": "OVH-02",
+    "sourceRow": 50,
+    "category": "Manufacturing overhead and administration",
+    "label": "Overhead allocation basis and annual activity"
+  },
+  {
+    "sourceCode": "OVH-03",
+    "sourceRow": 51,
+    "category": "Manufacturing overhead and administration",
+    "label": "Order administration time per purchase order"
+  },
+  {
+    "sourceCode": "OVH-04",
+    "sourceRow": 52,
+    "category": "Manufacturing overhead and administration",
+    "label": "Purchase orders per year"
+  },
+  {
+    "sourceCode": "STO-01",
+    "sourceRow": 53,
+    "category": "Storage and carrying cost",
+    "label": "Storage cost per pallet per month"
+  },
+  {
+    "sourceCode": "STO-02",
+    "sourceRow": 54,
+    "category": "Storage and carrying cost",
+    "label": "Inventory holding period for materials and finished goods"
+  },
+  {
+    "sourceCode": "STO-03",
+    "sourceRow": 55,
+    "category": "Storage and carrying cost",
+    "label": "Annual inventory cost of capital"
+  },
+  {
+    "sourceCode": "CDU-01",
+    "sourceRow": 56,
+    "category": "Retail displays (optional)",
+    "label": "Display packaging cost"
+  },
+  {
+    "sourceCode": "CDU-02",
+    "sourceRow": 57,
+    "category": "Retail displays (optional)",
+    "label": "Display assembly time"
+  },
+  {
+    "sourceCode": "CDU-03",
+    "sourceRow": 58,
+    "category": "Retail displays (optional)",
+    "label": "Finished units per display"
+  },
+  {
+    "sourceCode": "CDU-04",
+    "sourceRow": 59,
+    "category": "Retail displays (optional)",
+    "label": "Display and master-carton dimensions, weights, packing counts and pallet configuration"
+  },
+  {
+    "sourceCode": "CDU-05",
+    "sourceRow": 60,
+    "category": "Retail displays (optional)",
+    "label": "Other incremental display costs"
+  },
+  {
+    "sourceCode": "CDU-06",
+    "sourceRow": 61,
+    "category": "Retail displays (optional)",
+    "label": "Display print-plate or die charge"
+  },
+  {
+    "sourceCode": "ONE-01",
+    "sourceRow": 62,
+    "category": "One-time development and setup costs",
+    "label": "Research, development, samples and sample shipping"
+  },
+  {
+    "sourceCode": "ONE-02",
+    "sourceRow": 63,
+    "category": "One-time development and setup costs",
+    "label": "Artwork and graphic design"
+  },
+  {
+    "sourceCode": "ONE-03",
+    "sourceRow": 64,
+    "category": "One-time development and setup costs",
+    "label": "Print plates, dies and label setup"
+  },
+  {
+    "sourceCode": "ONE-04",
+    "sourceRow": 65,
+    "category": "One-time development and setup costs",
+    "label": "Product identification and barcode registration fees"
+  },
+  {
+    "sourceCode": "ONE-05",
+    "sourceRow": 66,
+    "category": "One-time development and setup costs",
+    "label": "Initial regulatory or laboratory testing"
+  },
+  {
+    "sourceCode": "ONE-06",
+    "sourceRow": 67,
+    "category": "One-time development and setup costs",
+    "label": "Other one-time project administration"
+  },
+  {
+    "sourceCode": "VOL-01",
+    "sourceRow": 68,
+    "category": "Volume",
+    "label": "Planning quantity"
+  },
+  {
+    "sourceCode": "PGM-01",
+    "sourceRow": 69,
+    "category": "Customer program costs",
+    "label": "New-store or new-item charges and charging basis"
+  },
+  {
+    "sourceCode": "PGM-02",
+    "sourceRow": 70,
+    "category": "Customer program costs",
+    "label": "Number of participating stores or divisions"
+  },
+  {
+    "sourceCode": "PGM-03",
+    "sourceRow": 71,
+    "category": "Customer program costs",
+    "label": "Placement or slotting fees"
+  },
+  {
+    "sourceCode": "PGM-04",
+    "sourceRow": 72,
+    "category": "Customer program costs",
+    "label": "Free-fill quantity"
+  },
+  {
+    "sourceCode": "PGM-05",
+    "sourceRow": 73,
+    "category": "Customer program costs",
+    "label": "Distributor or customer item-setup and other flat fees"
+  },
+  {
+    "sourceCode": "PGM-06",
+    "sourceRow": 74,
+    "category": "Customer program costs",
+    "label": "Invoice-based deductions, promotions and allowances"
+  },
+  {
+    "sourceCode": "PGM-07",
+    "sourceRow": 75,
+    "category": "Customer program costs",
+    "label": "Expected compliance chargebacks"
+  }
+]

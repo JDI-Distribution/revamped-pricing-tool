@@ -1,0 +1,8 @@
+Button and section styling refinement
+- Reviewed official Ant Design Button docs and browser reference.
+- Shared button supports Ant shape, size, icon, loading, color/variant and dashed tone.
+- Small 4px corners, flat gray sections, reduced shadows, dashed Bulk add actions.
+- Shared Customer/Bulk PDF preview uses primary round Download with icon; secondary Download All is also round.
+- TypeScript and Development build passed.
+- Built browser regression passed: gray surface computed style, dashed border, pill radius, PDF generation/download/back workflow, decimal buffers, UOM conversion without repricing, disabled fields, approvals, calendar confirmation, save dialogs, and mobile/desktop overflow at 360/390/768/1280/1536 widths.
+- Pricing model, quote data, PDF content and persistence logic unchanged.

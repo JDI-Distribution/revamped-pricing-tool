@@ -1,0 +1,10 @@
+Second full-workspace design pass
+- Re-ran exact requested frontend-design command. Complete output read from output/frontend-design-second-pass.txt; supporting path C:\Users\JDIDEM~1\AppData\Local\Temp\skills-use-Au0Yv9\frontend-design. No additional relative supporting files required.
+- Plan and brief critique: second-pass-plan.txt.
+- Removed legacy dark matrix headers and decorative red number markers in Customer and Bulk packaging, production, tiers and charges. Retained neutral sequence numbering where meaningful; removed repeated decorative SKU badges.
+- Neutralized blue financial table skins, department cards, yellow/orange legacy fields and recipe popovers. Margin figures and calculated results no longer use pill/card decoration. Semantic warnings, errors, statuses and recipe ingredient color keys remain.
+- Borderless disclosures, quiet required-section controls with aria-pressed state, flat expanded cost detail rows, gray PDF editor chrome with red apply/download controls and sentence-case form labels.
+- Added shared viewport-bound placement for recipe/conversion popovers with internal scrolling, resize/scroll updates and Escape dismissal.
+- TypeScript and Development build passed. Populated full-section desktop/mobile audit passed across all 13 main sections, neutral headers, recipe bounds, disclosure borders, required toggles, unchanged economics and zero server writes.
+- Save regression, labor/labels/pending-zero/save-reload regression, numeric/UOM/approval/calendar/mobile checks and both-mode PDF preview/download checks passed.
+- Reviewed screenshots of Customer/Bulk production, packaging, tiers, charges, distribution, economics, recipe editor and Customer PDF editor.

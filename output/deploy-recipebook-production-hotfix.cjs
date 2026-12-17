@@ -1,0 +1,24 @@
+const fs=require('fs'),crypto=require('crypto'),assert=require('node:assert/strict');
+const root='C:/Users/JDID Employee/AppData/Roaming/npm/node_modules/zcatalyst-cli/lib';require(root+'/command_needs/auth').default();const AppSail=require(root+'/endpoints/lib/appsail').default;
+const audit=require('./recipebook-production-release-audit.json');const archive='output/recipebook-production-shared-links.zip';
+const digest=value=>crypto.createHash('sha256').update(JSON.stringify(value,Object.keys(value).sort())).digest('hex');
+const stable=value=>value&&typeof value==='object'?Array.isArray(value)?value.map(stable):Object.fromEntries(Object.keys(value).sort().map(k=>[k,stable(value[k])])):value;
+const configurationHash=c=>crypto.createHash('sha256').update(JSON.stringify(stable(c))).digest('hex');
+(async()=>{
+ assert.equal(crypto.createHash('sha256').update(fs.readFileSync(archive)).digest('hex'),audit.releaseSha256);
+ const api=new AppSail('33856000000079868',{envId:'914417719',env:'Production'});
+ const original=(await api.getAllAppsails()).find(a=>a.id==='33856000000090027');
+ assert(original);assert.equal(original.url,'https://recipebook.catalystappsail.com');assert.equal(original.stack,'python_3_9');
+ assert.equal(original.deployment.deployment_id,'33856000000300023','Production changed since the backup; stop and refresh the baseline.');
+ const html=await(await fetch(original.url)).text();assert(html.includes('index-Bnjjcuah.js'),'Production bundle changed since the backup.');
+ const before=configurationHash(original.configuration);
+ fs.writeFileSync('output/recipebook-production-deploy-record.json',JSON.stringify({state:'prepared',backupSha256:audit.productionBackupSha256,releaseSha256:audit.releaseSha256,previousDeploymentId:original.deployment.deployment_id,configurationSha256:before},null,2));
+ console.log('Verified unchanged Production baseline and release checksum. Uploading only the replacement code package.');
+ const result=await api.deploy(fs.createReadStream(archive),{stack:original.stack,name:original.name,contentLength:fs.statSync(archive).size});
+ assert.equal(result.url,original.url,'Unexpected deployment URL');
+ const updated=(await api.getAllAppsails()).find(a=>a.id===original.id);
+ const after=configurationHash(updated.configuration);
+ assert.equal(after,before,'Runtime configuration changed unexpectedly');
+ const report={state:'uploaded',url:result.url,backupSha256:audit.productionBackupSha256,releaseSha256:audit.releaseSha256,previousDeploymentId:original.deployment.deployment_id,newDeploymentId:updated.deployment?.deployment_id,configurationUnchanged:true,configurationSha256:after};
+ fs.writeFileSync('output/recipebook-production-deploy-record.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+})().catch(e=>{console.error(e.message);process.exitCode=1});

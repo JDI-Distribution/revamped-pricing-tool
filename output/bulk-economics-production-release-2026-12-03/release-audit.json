@@ -1,0 +1,82 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "promoted-and-source-verified",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx862rkw.js",
+          "sha256": "0feffe25c000a3e084401617f7fba8cdb403e4f61b5a3f7f70cbfe53065357ed"
+        },
+        {
+          "path": "/app/assets/indexmx862rkw.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "646eb9c8bd46f8fe88282f4f291690d6fc62e0e3b9bca2b4385bd597d2a2d24c",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx80q3mp.js",
+          "sha256": "1f59638b3883dde5bfa882e05743a37f6227c4615a45f00d5cb68c5b1e4b5b0a"
+        },
+        {
+          "path": "/app/assets/indexmx80q3mp.css",
+          "sha256": "a28e1e13f70d7f89ff1cf2fe5ef6c0ea959deac9e8b2c2b75a1ebd91cf56babd"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "646eb9c8bd46f8fe88282f4f291690d6fc62e0e3b9bca2b4385bd597d2a2d24c",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": false,
+  "console": {
+    "deploymentId": "56569000000616014",
+    "status": "Deployment Successful",
+    "commitMessage": "Bulk economics + section copy 2026-12-03",
+    "reviewedDiff": {
+      "Web Client Hosting": "Updated",
+      "otherEntitiesChanged": 0
+    }
+  },
+  "validation": {
+    "focusedTestsPassed": 52,
+    "build": "passed",
+    "desktopLocal": "passed",
+    "desktopDevelopment": "passed",
+    "mockedApis": true,
+    "liveRecordWrites": false,
+    "desktopProduction": "passed"
+  },
+  "verifiedAt": "2026-12-03T23:15:13.247Z"
+}

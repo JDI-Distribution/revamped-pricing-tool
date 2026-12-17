@@ -53,15 +53,58 @@
   </button>
 
   <script>
+    const APP_ORIGIN = 'https://jdi-pricing-tool-914416811.catalystserverless.com'
+
     ZOHO.embeddedApp.on('PageLoad', async function(data) {
       const recordId = data.EntityId
-      const btn = document.getElementById('createQuoteBtn')
+      const entity = data.Entity || 'Deals'
+       const btn = document.getElementById('createQuoteBtn')
+
+      if (entity === 'Quotes') btn.textContent = 'Edit Quote'
 
       btn.addEventListener('click', async () => {
         btn.disabled = true
         btn.innerHTML = '<span>⏳</span> Loading...'
 
         try {
+          if (entity === 'Quotes') {
+            const params = new URLSearchParams()
+            params.set('source', 'crm')
+            params.set('mode', 'edit')
+            params.set('crmQuoteId', recordId)
+            const url = APP_ORIGIN + '/app/#/?' + params.toString()
+            window.open(url, '_blank')
+            btn.disabled = false
+            btn.textContent = 'Edit Quote'
+            return
+          }
+
+          if (entity === 'Contacts') {
+            const contactResponse = await ZOHO.CRM.API.getRecord({
+              Entity: 'Contacts',
+              RecordID: recordId
+            })
+            const contact = contactResponse.data[0]
+            const params = new URLSearchParams()
+            const accountName = contact.Account_Name?.name ?? ''
+            const contactName = contact.Full_Name ?? [contact.First_Name, contact.Last_Name].filter(Boolean).join(' ')
+            const phone = contact.Phone ?? contact.Mobile ?? ''
+
+            if (accountName) params.set('company', accountName)
+            if (contactName) params.set('contactName', contactName)
+            if (contact.Email) params.set('email', contact.Email)
+            if (phone) params.set('phone', phone)
+            if (recordId) params.set('crmContactId', recordId)
+            if (contact.Owner?.name) params.set('salesRep', contact.Owner.name)
+            params.set('source', 'crm')
+
+            const url = APP_ORIGIN + '/app/#/?' + params.toString()
+            window.open(url, '_blank')
+            btn.disabled = false
+            btn.textContent = 'Create Quote'
+            return
+          }
+
           // Fetch the deal record
           const dealResponse = await ZOHO.CRM.API.getRecord({
             Entity: 'Deals',
@@ -109,7 +152,7 @@
           if (dealName)    params.set('crmDealName', dealName)
           params.set('source', 'crm')
 
-          const url = 'https://jdi-pricing-tool-914416811.development.catalystserverless.com/app/?' + params.toString()
+          const url = APP_ORIGIN + '/app/#/?' + params.toString()
 
           window.open(url, '_blank')
 
@@ -121,7 +164,7 @@
           console.error('Widget error:', err)
           btn.disabled = false
           btn.innerHTML = '<span class="icon">📋</span> Create Quote'
-          alert('Could not load deal data. Please try again.')
+          alert('Could not load CRM record data. Please try again.')
         }
       })
     })

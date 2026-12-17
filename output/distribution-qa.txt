@@ -1,0 +1,9 @@
+﻿Distribution manual charges QA
+- New Distribution and summary tests: 20 passed.
+- Full suite: 80 passed, 10 failed.
+- Baseline reconstructed without Distribution additions: same 10 failures in legacy Bartesian/DecoPac Materials, pallets, totals, and PPU fixtures.
+- Legacy failures are outside this feature; no existing formulas changed to satisfy outdated fixtures.
+- Desktop and laptop browser checks passed: fixed/per-unit costs and markup, own-line display, parent collapse, draft recovery, API save and saved-quote reopen.
+- PDF export contains the separate Distribution line.
+- XLSX charge sheet totals verified: cost 232, selling 318; pallet count remains 2; costing totals reference charge sheet once.
+- TypeScript and production-mode frontend build passed.

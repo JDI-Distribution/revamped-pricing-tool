@@ -1,0 +1,253 @@
+{
+  "kind": "bulk",
+  "schemaVersion": 1,
+  "moqRows": [],
+  "columns": [],
+  "formData": {},
+  "customer": {
+    "customer": "Dutch Bros",
+    "name": "",
+    "customerId": "",
+    "phone": "",
+    "email": "",
+    "salesRep": "Justin Jordan"
+  },
+  "createdBy": "Yug Patel",
+  "modifiedBy": "Yug Patel",
+  "savedBy": "Yug Patel",
+  "quoteAuditLog": [
+    {
+      "id": "a4d85aa6-6038-4f4b-bb97-1b270961c0d0",
+      "action": "updated",
+      "timestamp": "2026-11-24T22:24:13.549Z",
+      "user": "Yug Patel",
+      "changes": [
+        "Bulk worksheet"
+      ]
+    },
+    {
+      "id": "492daab6-6f2f-49c1-bda7-fce6858e7b22",
+      "action": "updated",
+      "timestamp": "2026-12-08T18:15:20.206Z",
+      "user": "Yug Patel",
+      "changes": [
+        "Bulk worksheet"
+      ]
+    },
+    {
+      "id": "91eab676-e11e-4fb4-ab6e-cf268b10804a",
+      "action": "updated",
+      "timestamp": "2026-12-08T21:11:13.419Z",
+      "user": "Yug Patel",
+      "changes": [
+        "Bulk worksheet"
+      ]
+    },
+    {
+      "id": "51994e69-d7d0-4e96-bd7d-a87b49a149b8",
+      "action": "updated",
+      "timestamp": "2026-12-08T21:11:21.130Z",
+      "user": "Yug Patel",
+      "changes": [
+        "Bulk worksheet"
+      ]
+    }
+  ],
+  "crmDealId": "2612569000202922001",
+  "crmAccountId": "2612569000070175018",
+  "crmContactId": "2612569000192333134",
+  "crmDealName": "Dutch Bros RFP Bid",
+  "bulkWorksheet": {
+    "version": 1,
+    "brandId": "bakell",
+    "title": "BKS450 | 20 x 1 lb bags | 50%",
+    "customer": "Dutch Bros",
+    "contact": "",
+    "notes": "Known FOB costs reconciled to Justin’s pack out workbook. Estimates remain provisional; unresolved costs are excluded. Outbound freight excluded. Customer pricing not approved.",
+    "lines": [
+      {
+        "id": "45481c8a-7ec6-4d8a-ab81-6e677c402537",
+        "product": {
+          "id": "08eff547-d9af-4884-8ab9-8c6ff840e7ec",
+          "sku": "BKS450",
+          "name": "Rainbow Confetti",
+          "landedCost": "3.417428",
+          "costStatus": "estimated",
+          "moq": "0",
+          "formats": [
+            {
+              "id": "e2d59c0d-f038-4b34-946a-ffc334e13032",
+              "name": "Ten-bag case",
+              "pounds": "20",
+              "incrementPackages": "1",
+              "structure": [
+                {
+                  "id": "e2d59c0d-f038-4b34-946a-ffc334e13032-base",
+                  "name": "1lb Bag",
+                  "pounds": "1",
+                  "units": "",
+                  "category": "Packaging",
+                  "subcategory": "Finished Good",
+                  "fillUom": "lb",
+                  "fillQuantity": "1",
+                  "includeCost": false,
+                  "label": {
+                    "enabled": false,
+                    "amount": null,
+                    "perContainer": "1",
+                    "status": "estimated"
+                  },
+                  "component": {
+                    "id": "114570000000024003",
+                    "itemName": "1lb Bag",
+                    "category": "Packaging",
+                    "subcategory": "Finished Good",
+                    "vendor": "",
+                    "moq": "",
+                    "landedCostEa": 0.06,
+                    "description": "",
+                    "modifiedAt": "2026-10-02 16:28:05:108"
+                  }
+                },
+                {
+                  "id": "b2342ee6-0306-4bd9-a479-3644fdb66633",
+                  "name": "11x8x6",
+                  "pounds": "",
+                  "units": "20",
+                  "category": "Shippers",
+                  "subcategory": "Cases/Cartons",
+                  "component": {
+                    "id": "56569000000460060",
+                    "itemName": "11x8x6",
+                    "category": "Shippers",
+                    "subcategory": "Cases/Cartons",
+                    "vendor": "",
+                    "moq": "",
+                    "landedCostEa": 0.79,
+                    "description": "",
+                    "modifiedAt": "2026-09-25 14:29:04:566"
+                  },
+                  "includeCost": false,
+                  "label": {
+                    "enabled": false,
+                    "amount": ".1310",
+                    "perContainer": "1",
+                    "status": "estimated"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "formatId": "e2d59c0d-f038-4b34-946a-ffc334e13032",
+        "tiers": [
+          {
+            "id": "9b241791-e11c-4786-a40c-3cb70c90b079",
+            "quantity": "36650",
+            "margin": "45",
+            "quantityEntry": "lb",
+            "pricingMode": "price",
+            "sellUom": "lb",
+            "sellPrice": "8.49"
+          }
+        ],
+        "selectedTierId": "9b241791-e11c-4786-a40c-3cb70c90b079",
+        "charges": [
+          {
+            "id": "6be5f1a3-c77e-4965-8fc2-93d2e6ac8146",
+            "description": "Receiving and QA",
+            "basis": "per_lb",
+            "amount": "0.0162",
+            "status": "estimated",
+            "rateUom": "lb",
+            "note": "",
+            "kind": "other"
+          },
+          {
+            "id": "de171c96-f157-45e1-bdbb-dd797631077d",
+            "description": "Case-label material",
+            "basis": "per_package",
+            "amount": "0.1310",
+            "status": "estimated",
+            "note": "",
+            "kind": "other"
+          },
+          {
+            "id": "5986db20-1f12-408b-94b5-5dd9a826d4cc",
+            "description": "Case packing / labelling labor",
+            "kind": "other",
+            "basis": "per_package",
+            "amount": "1.72703614",
+            "status": "estimated"
+          },
+          {
+            "id": "36f1d405-3f2d-4965-81cc-902e1f177662",
+            "description": "Pallet materials / handling",
+            "kind": "other",
+            "basis": "per_package",
+            "amount": "0.33321861",
+            "status": "estimated"
+          },
+          {
+            "id": "13509d9c-ca53-4378-b833-f721295881bc",
+            "description": "Account Support",
+            "kind": "other",
+            "basis": "fixed",
+            "amount": "11945.44",
+            "status": "estimated"
+          },
+          {
+            "id": "e04e624b-6410-4ccb-a009-8b67ad7291e1",
+            "description": "Storage - 100%",
+            "kind": "other",
+            "basis": "fixed",
+            "amount": "3486.23",
+            "status": "estimated"
+          },
+          {
+            "id": "75a38841-7948-469b-bc09-2ba19509aef9",
+            "description": "Other recurring costs",
+            "kind": "other",
+            "basis": "fixed",
+            "amount": "15768.94",
+            "status": "estimated"
+          },
+          {
+            "id": "5a17d0ba-03c0-4132-8632-0b75f49043b3",
+            "description": "Provisional replacement cartons and handling",
+            "kind": "other",
+            "basis": "fixed",
+            "amount": "562.69",
+            "status": "confirmed"
+          }
+        ],
+        "uoms": {
+          "landedCost": "lb",
+          "chargeQuantity": "lb",
+          "detailQuantity": "lb",
+          "detailRate": "lb"
+        }
+      }
+    ],
+    "displayUom": "g",
+    "summaryRateUom": "lb",
+    "summaryUom": "lb",
+    "customerApproval": {
+      "status": "Not requested",
+      "decidedAt": "",
+      "decidedBy": "",
+      "decidedByEmail": "",
+      "decidedByCrmUserId": ""
+    },
+    "customerDetails": {
+      "customerId": "",
+      "dealName": "Dutch Bros RFP Bid",
+      "phone": "",
+      "email": "",
+      "salesRep": "Justin Jordan",
+      "crmDealId": "2612569000202922001",
+      "crmAccountId": "2612569000070175018",
+      "crmContactId": "2612569000192333134"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "file": "pages/Home.tsx",
+    "values": 24
+  },
+  {
+    "file": "pages/QuotePage.tsx",
+    "values": 52
+  },
+  {
+    "file": "components/project/BulkProjectSummary.tsx",
+    "values": 17
+  },
+  {
+    "file": "components/project/BulkSummary.tsx",
+    "values": 20
+  },
+  {
+    "file": "components/project/BulkCostBreakdown.tsx",
+    "values": 23
+  },
+  {
+    "file": "components/project/BulkQuantityTiers.tsx",
+    "values": 15
+  },
+  {
+    "file": "components/project/BulkAdditionalCosts.tsx",
+    "values": 10
+  },
+  {
+    "file": "components/project/BulkPackagingStructure.tsx",
+    "values": 12
+  },
+  {
+    "file": "components/project/CoPackingSummaryPanel.tsx",
+    "values": 10
+  },
+  {
+    "file": "components/project/SummaryTables.tsx",
+    "values": 13
+  },
+  {
+    "file": "components/project/CoPackingProcesses.tsx",
+    "values": 30
+  },
+  {
+    "file": "components/project/PackagingStepWorkspace.tsx",
+    "values": 4
+  },
+  {
+    "file": "components/project/ProjectDetails.tsx",
+    "values": 19
+  },
+  {
+    "file": "components/project/DistributionSection.tsx",
+    "values": 5
+  },
+  {
+    "file": "components/project/LeadTimeSection.tsx",
+    "values": 7
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-11",
+  "nativeRelatedListId": "2612569000000003829",
+  "linkFieldApiName": "Link",
+  "linkFieldId": "2612569000206429038",
+  "workflowId": "2612569000206429061",
+  "workflowActive": true,
+  "condition": "Link is empty",
+  "trigger": "Create or Edit",
+  "mapping": "quoteId = Quotes - Quote Id",
+  "customRelatedListId": "2612569000206429036",
+  "customRelatedListHidden": true,
+  "backfill": {
+    "scanned": 53,
+    "missing": 52,
+    "updated": 52,
+    "failures": [],
+    "nextPage": 0
+  },
+  "writeFields": [
+    "Link"
+  ],
+  "otherWorkflowTriggersDisabled": true,
+  "nativeLinkOpenedCorrectSavedQuoteInNewTab": true,
+  "verifiedCrmQuoteId": "2612569000206294552",
+  "verifiedCustomerStatusesPreserved": [
+    "In review by customer",
+    "In review"
+  ],
+  "note": "Native URL cells display the URL, rather than the custom list literal Link caption. Quote Name retains its native CRM record link."
+}

@@ -1,0 +1,204 @@
+{
+  "completedAt": "2026-12-08T16:49:13.693Z",
+  "copied": 32,
+  "skipped": 46,
+  "productionBefore": 67,
+  "productionAfter": 99,
+  "existingProductionUnchanged": true,
+  "developmentDeleted": 0,
+  "crmSends": 0,
+  "quotes": [
+    {
+      "developmentId": "56569000000551038",
+      "productionId": "114570000000103004",
+      "name": "BKS450 | 12 x 4.5 oz net | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000551034",
+      "productionId": "114570000000103005",
+      "name": "BKS450 | 12 x 8.5 oz net | 100% | duplicate",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000551030",
+      "productionId": "114570000000103006",
+      "name": "CTP100 | 24 x 5.5 oz net | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000550026",
+      "productionId": "114570000000103007",
+      "name": "CTP100 | 12 x 9.5 oz net | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000550025",
+      "productionId": "114570000000103008",
+      "name": "BKS450 | 12 x 8.5 oz net | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000550022",
+      "productionId": "114570000000103009",
+      "name": "CTP100 | 6 x 5.5 oz net | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000548019",
+      "productionId": "114570000000103010",
+      "name": "CTP100 | 12 x 9.5 oz net | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000548017",
+      "productionId": "114570000000103011",
+      "name": "BKS450 | 12 x 8.5 oz net | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000548008",
+      "productionId": "114570000000103012",
+      "name": "CTP100 | 24 x 5.5 oz net | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000548003",
+      "productionId": "114570000000103013",
+      "name": "BKS450 | 10 x 1 lb bags | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000546031",
+      "productionId": "114570000000103014",
+      "name": "BKS450 | 24 x 4.5 oz net | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000545018",
+      "productionId": "114570000000103015",
+      "name": "BKS450 | 12 x 8.5 oz net | 50% | duplicate",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000545017",
+      "productionId": "114570000000103016",
+      "name": "CTP100 | 12 x 5.5 oz net | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000544013",
+      "productionId": "114570000000103017",
+      "name": "BKS450 | 20 x 1 lb bags | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000544011",
+      "productionId": "114570000000103018",
+      "name": "CTP100 | 12 x 5.5 oz net | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000544010",
+      "productionId": "114570000000103019",
+      "name": "CTP100 | 6 x 5.5 oz net | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000543022",
+      "productionId": "114570000000103020",
+      "name": "BKS450 | 12 x 4.5 oz net | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000543021",
+      "productionId": "114570000000103021",
+      "name": "BKS450 | 24 x 4.5 oz net | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000543020",
+      "productionId": "114570000000103022",
+      "name": "BKS450 | 10 x 1 lb bags | 50%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000540015",
+      "productionId": "114570000000103023",
+      "name": "BKS450 | 20 x 1 lb bags | 100%",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000540009",
+      "productionId": "114570000000103024",
+      "name": "Test - Sushma",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000523001",
+      "productionId": "114570000000103025",
+      "name": "4oz White Snowflake Shakers_BKS812_5,000_60g_Aroma Joe's_2026-11-05_v1",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000521001",
+      "productionId": "114570000000103026",
+      "name": "4oz White Snowflake Shakers_BKS812_2,500_60g_Aroma Joe's_2026-11-05_v1",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000453009",
+      "productionId": "114570000000103027",
+      "name": "45,612_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-17_New_Qty_3-day shipping",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000451006",
+      "productionId": "114570000000103028",
+      "name": "4oz White Snowflake Shakers_BKS812_1,000_60g_Aroma Joe's_2026-11-05_v1",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000451005",
+      "productionId": "114570000000103029",
+      "name": "4th of July LTO_45,612_95g_Dutch Bros_2026-09-17_v5",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000444049",
+      "productionId": "114570000000103030",
+      "name": "Dutch Bros — CTP100 — 6 x 5.5 oz — 100% — 2026-11-16 — Preliminary",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000442010",
+      "productionId": "114570000000103031",
+      "name": "3,000_15g_15g Honey Butter Sachets_Zestify_2026-09-15_v3",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000412002",
+      "productionId": "114570000000103032",
+      "name": "800_16oz_16-oz Crushed Peppermint_Rita's Italian Ice_2026-08-27_v3",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000391001",
+      "productionId": "114570000000103033",
+      "name": "1,300_1lbs_Black Rimming Salt_Bloomin' Brands_2026-08-18_v3",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000385024",
+      "productionId": "114570000000103034",
+      "name": "1,300_1lbs_Black Rimming Salt_Bloomin' Brands_2026-08-18_v1",
+      "snapshotVerified": true
+    },
+    {
+      "developmentId": "56569000000368043",
+      "productionId": "114570000000103035",
+      "name": "1,000_1lbs_4oz Sachets_Bloomin' Brands_2026-08-17_v2",
+      "snapshotVerified": true
+    }
+  ]
+}

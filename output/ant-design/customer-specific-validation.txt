@@ -1,0 +1,7 @@
+Customer-project-specific design validation
+- Applied the frontend-design skill already read in full, with scope/brief critique in customer-specific-plan.txt.
+- Reused expandable FieldGroupHeader for Customer materials subsections, removing colored icon tiles and legacy inset shadows.
+- Neutral white legacy co-packing fields, quieter Quote Overview heading/tables, flat custom-quantity and lead-time figures; shared Ant internal-export/distribution controls.
+- Build/TypeScript passed. Customer audit explicitly opens Testing, Raw Material and Inventory Handling on desktop/mobile and confirms unchanged economics; all section styles, required toggles, recipe popovers and no-write checks passed.
+- Customer Quote Overview at 390/360/1536 px and PDF preview/details/download workflow passed; numeric precision, UOM conversion, approvals/calendar/save dialogs also passed.
+- Pricing formulas, saved data, approval behavior and export content unchanged.

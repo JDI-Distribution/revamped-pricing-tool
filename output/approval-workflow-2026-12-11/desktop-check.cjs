@@ -1,0 +1,44 @@
+const {chromium}=require('C:/Users/JDID Employee/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('fs'),zlib=require('zlib'),assert=require('node:assert/strict');
+const row=JSON.parse(fs.readFileSync('output/crm-owner-error-2026-12-07/link-repair-after.json','utf8'));
+const customer=JSON.parse(zlib.gunzipSync(Buffer.from(row.quote_data.slice(12),'base64')).toString());
+const bulk={version:1,title:'Approval QA',customer:'Buyer',brandId:'jdi',customerDetails:{crmDealId:'123',crmAccountId:'88',dealName:'QA deal'},quoteApproval:{status:'Draft'},lines:[{id:'a',product:{id:'a',sku:'ABC',name:'Product',landedCost:'2.6',costStatus:'confirmed',moq:'0',formats:[]},formatId:'',selectedTierId:'small',tiers:[{id:'small',quantity:'10',margin:'20'},{id:'large',quantity:'100',margin:'50'}],charges:[]}]};
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{for(const mode of ['customer','bulk']){
+ const ctx=await browser.newContext({viewport:{width:1920,height:1080}}),writes=[],errors=[];
+ let status='Approved',customerStatus='In review by customer',fail=false;
+ const data=mode==='bulk'?{kind:'bulk',bulkWorksheet:structuredClone(bulk),crmQuoteId:'999',crmQuoteNumber:'Q-9'}:{...structuredClone(customer),quoteApproval:{status:'Draft'},crmQuoteId:'999',crmQuoteNumber:'Q-9'};
+ await ctx.addInitScript(()=>sessionStorage.setItem('jdi_pricing_mode','customer'));
+ await ctx.route('**/server/**',async r=>{const req=r.request(),u=new URL(req.url());
+ if(req.method()!=='GET')writes.push({path:u.pathname,body:req.postDataJSON()});
+ if(u.pathname.endsWith('/auth/me'))return r.fulfill({json:{user:{authenticated:true,name:'QA',email:'qa@example.com',domainAllowed:true,appAccessAllowed:true,packagingDatabaseAccessAllowed:true}}});
+ if(u.pathname.endsWith('/quotes/777'))return r.fulfill({json:{id:'777',quote_name:'Approval QA',quote_data:data}});
+ if(u.pathname.endsWith('/crm/quote-status'))return r.fulfill({json:{internalApprovalStatus:status,customerApprovalStatus:customerStatus,approval:{status,decidedBy:'CRM reviewer',decidedAt:'2026-12-11',syncPending:false}}});
+ if(u.pathname.endsWith('/crm/quote-approval')){if(fail)return r.fulfill({status:422,json:{error:'Test failure'}});status=req.postDataJSON().status;if(status==='Draft')customerStatus='Quoting in progress';if(status==='Approved')customerStatus='Ready to send';return r.fulfill({json:{success:true,internalApprovalStatus:status,customerApprovalStatus:customerStatus}});}
+ return r.fulfill({json:{data:[]}});
+ });
+ if(process.env.APPROVAL_QA_ORIGIN){await ctx.route('**/app/',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('app/dist/index.html','utf8')}));await ctx.route('**/__catalyst/sdk/init.js',r=>r.fulfill({contentType:'application/javascript',body:'/* isolated QA auth */'}));}
+ const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
+ await p.goto((process.env.APPROVAL_QA_ORIGIN||'http://127.0.0.1:5192')+'/app/#/'+(mode==='bulk'?'bulk':'')+'?quoteId=777');
+ const select=p.getByLabel('Internal approval status',{exact:true});await select.waitFor();
+ await p.waitForFunction(()=>document.querySelector('[aria-label="Internal approval status"]')?.value==='Approved');
+ assert.ok(await p.getByText('In review by customer',{exact:true}).first().isVisible());
+ await p.waitForTimeout(700);
+ const wasDirty=await p.getByText('You have unsaved changes',{exact:true}).filter({visible:true}).count();
+ customerStatus='Expired';await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await p.getByText('Expired',{exact:true}).first().waitFor();
+ assert.equal(await p.getByText('You have unsaved changes',{exact:true}).filter({visible:true}).count(),wasDirty,'CRM refresh must preserve dirty state');
+ assert.equal(writes.length,0);
+ const snapshot=()=>p.evaluate(mode=>JSON.parse(localStorage.getItem(mode==='bulk'?'jdi_bulk_draft_v1':'jdi_draft_v1')),mode);
+ await p.waitForTimeout(350);const before=await snapshot();
+ await select.selectOption('Final Review');await p.waitForFunction(()=>document.querySelector('[aria-label="Internal approval status"]')?.disabled===false);
+ await select.selectOption('Approved');await p.getByText('Ready to send',{exact:true}).first().waitFor();
+ assert.deepEqual(writes.map(w=>w.path),['/server/quotes-api/crm/quote-approval','/server/quotes-api/crm/quote-approval']);
+ await p.waitForTimeout(350);const after=await snapshot();
+ const costOnly=d=>mode==='bulk'?d.worksheet.lines:{formData:d.formData,columns:d.columns,packagingLevels:d.packagingLevels};
+ assert.deepEqual(costOnly(after),costOnly(before),'approval must not change costs');
+ fail=true;await select.selectOption('Rejected');await p.getByText(/Approval is recorded in this draft; CRM update failed/).waitFor();await p.waitForTimeout(350);
+ const failed=await snapshot(),approval=mode==='bulk'?failed.worksheet.quoteApproval:failed.quoteApproval;
+ assert.equal(approval.status,'Rejected');assert.equal(approval.syncPending,true);
+ assert.deepEqual(errors,[]);await p.screenshot({path:`output/approval-workflow-2026-12-11/${mode}-desktop.png`});
+ console.log(`PASS ${mode}: CRM refresh preserves dirty state; Final Review/Approved sync approval only; costs unchanged; failure remains pending for Save retry`);
+ await ctx.close();
+ }}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

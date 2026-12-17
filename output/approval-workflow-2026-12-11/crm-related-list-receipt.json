@@ -1,0 +1,15 @@
+{
+  "relatedListId": "2612569000206429036",
+  "name": "Quotes with tool links",
+  "functionApiName": "pricingtoolquotes",
+  "argument": "dealId = Deals.Deal Id",
+  "verifiedOnDeal": "2612569000206002069",
+  "rowCount": 2,
+  "firstColumn": "Link",
+  "toolLinkOpenedInNewTab": true,
+  "verifiedSavedQuoteId": "114570000000104004",
+  "verifiedCrmQuoteId": "2612569000206294552",
+  "nativeQuoteNameLinkPreserved": true,
+  "nativeQuotesRelatedListPreserved": true,
+  "existingQuoteValuesChanged": false
+}

@@ -1,0 +1,21 @@
+{
+  "environment": "Development",
+  "projectId": "56569000000131004",
+  "deployedAt": "2026-12-17T22:05:50.359Z",
+  "clientMatchesTestedBuild": true,
+  "indexMatches": true,
+  "assets": [
+    {
+      "path": "/app/assets/indexmxs3xvgq.js",
+      "sha256": "6ed9983759c417dbba4d94401c6e5f060255b13ff87ec9561f1d95bb0f2a6160"
+    },
+    {
+      "path": "/app/assets/indexmxs3xvgq.css",
+      "sha256": "6c307917d4a55c33d37da176e5cb5eb37e102f815bf2156b89312253412932de"
+    }
+  ],
+  "configurationRestored": true,
+  "functionsDeployed": false,
+  "productionChanged": false,
+  "liveQuoteWrites": 0
+}

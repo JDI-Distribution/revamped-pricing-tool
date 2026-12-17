@@ -1,0 +1,4 @@
+const base='C:/Users/JDID Employee/AppData/Roaming/npm/node_modules/zcatalyst-cli/lib';
+require(base+'/command_needs/auth').default();
+const AppSail=require(base+'/endpoints/lib/appsail').default;
+(async()=>{const apps=await new AppSail('33856000000079868',{envId:'914417719',env:'Development'}).getAllAppsails();for(const app of apps){const c=app.configuration||{};console.log(JSON.stringify({id:app.id,name:app.name,url:app.url,stack:app.stack,configurationKeys:Object.keys(c),appKeys:Object.keys(app),memory:c.memory,hasCommand:!!c.startup_command,auth:c.catalyst_auth}));}require('fs').writeFileSync('output/recipebook-service-metadata.json',JSON.stringify(apps.map(({id,name,url,stack,configuration:c})=>({id,name,url,stack,configuration:{memory:c?.memory,startup_command:c?.startup_command,catalyst_auth:c?.catalyst_auth,login_redirect:c?.login_redirect,port:c?.port}})),null,2));})().catch(e=>{console.error(e.message);process.exitCode=1});

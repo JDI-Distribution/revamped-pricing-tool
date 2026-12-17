@@ -1,0 +1,103 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "promoted-and-source-verified",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx7xt3iw.js",
+          "sha256": "fa5503be45e483aceb0c671c480efd82ee755a00b9de1a0fc2c1d1b2c55eb833"
+        },
+        {
+          "path": "/app/assets/indexmx7xt3iw.css",
+          "sha256": "42e346371aaa1f765ddecaebd837a34ff99e696a006dd7ae020bed0f4177664d"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "885c6cfac0f6466f4bcc9fc09a1d84a99f4180f77bbd73ecf7302d84a9384d4f",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx7x8i5c.js",
+          "sha256": "5a1bd5abc2af3df5701baf3669132d65d4f948be69433ef926f2ac169424fe16"
+        },
+        {
+          "path": "/app/assets/indexmx7x8i5c.css",
+          "sha256": "6f87db854738d4964a08dee0deda611ab42734d3faa6280a174d1954a49febf1"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "885c6cfac0f6466f4bcc9fc09a1d84a99f4180f77bbd73ecf7302d84a9384d4f",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": false,
+  "consoleDeploymentId": "56569000000616003",
+  "consoleCommitMessage": "Restore desktop navbar 2026-12-03",
+  "reviewedDiff": {
+    "updated": [
+      "Web Client Hosting 0.0.48"
+    ],
+    "added": [],
+    "deleted": [],
+    "dataStoreChanges": 0,
+    "otherComponentChanges": 0,
+    "serverlessSelected": false,
+    "devOpsSelected": false,
+    "projectSettingsSelected": false
+  },
+  "verifiedAt": "2026-12-03T19:24:25.906Z",
+  "consoleDeploymentStatus": "Completed: 1/1 Successfully Deployed; 0 failed",
+  "desktopValidation": {
+    "modes": [
+      "Customer project",
+      "Bulk"
+    ],
+    "cssViewportWidths": [
+      1200,
+      1280,
+      1366,
+      1440,
+      1536,
+      1680,
+      1920
+    ],
+    "checks": [
+      "all navigation links and Tools visible",
+      "save actions visible on one row",
+      "long quote names truncate",
+      "inline rename stable",
+      "no page overflow",
+      "no API writes"
+    ],
+    "apiMocked": true
+  }
+}

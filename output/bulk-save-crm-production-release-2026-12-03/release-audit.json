@@ -1,0 +1,78 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "development-verified-awaiting-console-promotion",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx889fy1.js",
+          "sha256": "c53e964eb30af8f0a1051a7056ebbf3683c1756399a473af9a3b7b2c1edcab2e"
+        },
+        {
+          "path": "/app/assets/indexmx889fy1.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "acece680785c1d2b9808bdfd62929b50e5db3165a9ea2d9c2e6aafeb1fcd6716",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx877c7u.js",
+          "sha256": "246116c679fff5f1df93fa46e91cd1ac43c56256d7e7eb692ff5778bd41c9723"
+        },
+        {
+          "path": "/app/assets/indexmx877c7u.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "acece680785c1d2b9808bdfd62929b50e5db3165a9ea2d9c2e6aafeb1fcd6716",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": false,
+  "validation": {
+    "focusedTests": 8,
+    "build": "passed",
+    "desktopLocal": "passed saved/new/PDF-failure/push-failure/pending/increments/no-deal",
+    "desktopDevelopment": "passed saved/new/PDF-failure/push-failure/pending/increments/no-deal",
+    "duplicateClickLock": "passed",
+    "saveNewRemainsLocal": "passed",
+    "allDataApisMocked": true,
+    "liveCrmWrites": false
+  },
+  "console": {
+    "commitMessage": "Bulk Save syncs CRM 2026-12-03",
+    "status": "Diff Generation in progress; user prepared promotion",
+    "deploymentId": "56569000000616020"
+  }
+}

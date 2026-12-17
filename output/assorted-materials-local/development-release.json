@@ -1,0 +1,20 @@
+{
+  "environment": "Development",
+  "deployedAt": "2026-12-17T18:42:46.608Z",
+  "assets": [
+    {
+      "path": "/app/assets/indexmxrwf8tm.js",
+      "sha256": "45a24c3e1244adabada968bb40babae56dec51a64d773d11a3c3941678e88e8c"
+    },
+    {
+      "path": "/app/assets/indexmxrwf8tm.css",
+      "sha256": "d70dbb35a9068f801e0be8bb3947abd676b6744ea4ca04153c244f19350ee3a9"
+    }
+  ],
+  "clientMatchesTestedBuild": true,
+  "assortmentControlsPresent": true,
+  "configurationRestored": true,
+  "functionsDeployed": false,
+  "productionChanged": false,
+  "liveQuoteWrites": 0
+}

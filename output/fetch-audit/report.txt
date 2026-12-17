@@ -1,0 +1,95 @@
+DATABASE FETCH AUDIT - JDI PRICING TOOL
+Date: November 17, 2026
+Environment: Development. Production unchanged.
+
+Confirmed outage
+The direct Development SELECT returned: exhausted free-tier allowance for Datastore - Fetch.
+This is a provider usage block, distinct from the Data Store row-storage cap.
+Optimizations cannot restore an allowance already exhausted.
+User-reported Billing counter: 10,274 Datastore Fetch requests at 0.00006/request.
+The currently published free allowance is 10,000 SELECT requests/month, so this counter is 274 over.
+The counter alone does not split usage by caller or prove the share from other projects.
+
+Why the allowance can disappear quickly
+1. Saved Quotes fetched a full names list and then one snapshot per quote, in an unbounded Promise.all.
+   With N visible quote records this produces N+1 SELECTs per cold page entry, before other screens/actions.
+   Example: 100 saved quotes => 101 SELECTs; 100 fresh visits => 10,100 SELECTs.
+   An archived local quote-list export contains 58 rows (NOT a current database count).
+   That scale would mean about 59 SELECTs per visit, before catalogs, auditing, saving and other traffic.
+2. Each linked quote then triggered a CRM status request. Changed or missing CRM status could also
+   rewrite the saved snapshot simply because the list was opened. Those are additional CRM calls
+   and Data Store updates; they must not be mislabeled as SELECTs without billing evidence.
+3. Home and ProjectDetails each requested the full packaging component table AND audit table
+   on mount: up to four Data Store queries for one Customer project entry, including unopened history.
+4. Bulk fetched its product catalog and packaging table even for an empty, manual-entry worksheet.
+5. Modal/name lists were fetched repeatedly. Version generation must check fresh names, but merely
+   opening a save dialog does not require an uncached new full-table query every time.
+6. There was no cross-screen request deduplication or short-lived reference cache.
+   More users, reloads, navigation, live data audits and other projects compound this pattern.
+   Existing output scripts include direct live database audits; their presence does not establish
+   their execution frequency. Many automated browser tests use mocked server responses and do
+   not consume Catalyst Data Store reads.
+
+Verified fixes
+- Saved Quotes now retrieves authenticated snapshots in keyset pages of 50, not N detail requests.
+  100 quote records, without reserved catalog rows interspersed, use 2 SELECTs instead of 101
+  (about 98% fewer SELECT calls). Page size is bounded; a one-row lookahead supplies a next cursor.
+  Numeric string cursors preserve large Catalyst row IDs. Lists beyond 300 rows are supported.
+  Catalog records stay excluded. A damaged snapshot is isolated rather than breaking the list.
+- Quote list/name responses are cached in this tab's memory for 60 seconds; in-flight reads coalesce.
+  Explicit Refresh bypasses freshness. Successful quote writes invalidate quote list reads.
+- Normal list entry does not call CRM or rewrite snapshots. Explicit Refresh checks CRM with a
+  maximum of four requests in flight; status/revenue changes remain view data, not automatic writes.
+- Packaging components and Bulk catalog have a shared five-minute, tab-private reference cache.
+  Two Customer startup component fetches coalesce to one API read; repeat visits within TTL use zero.
+  Audit history loads only when the packaging database is opened, and has a one-minute cache.
+- Bulk product catalog loads on expansion, not startup. Packaging data loads when a format exists.
+  An empty Bulk worksheet with the catalog closed starts with neither catalog request.
+- Explicit Bulk component/catalog refresh bypasses cache. Component/catalog mutations invalidate
+  affected references. Sign-out clears memory. Saved costs, component snapshots and calculations
+  are never repriced by refreshing the reference data.
+- Data Store Fetch exhaustion is reported as 503 DATASTORE_QUOTA_EXCEEDED with Retry-After: 300,
+  rather than an unexplained 500. Automatic cached reads back off five minutes; explicit Refresh
+  can check recovery. Failed authentication is never cached as an empty successful list.
+- Bounded quote page reads emit console diagnostics (route, duration, returned row count); no
+  customer names, quote contents or credentials are logged by this instrumentation.
+
+Remaining gaps / next priorities
+- Exact historical attribution requires Catalyst Billing -> Breakdown -> Project Usage Stats and
+  Billing -> Report, grouped by project/service/day. The computer automation runtime was unavailable
+  here, and Catalyst documents no public billing-usage API. No exact account usage total is claimed.
+- Free allowances can be shared across projects/orgs and Development/Production on the same account.
+  Pricing-tool-only code cannot prove that another project did or did not contribute.
+- CRM quote/deal-state lookup routes still scan saved blobs because CRM IDs are embedded inside JSON.
+  Add indexed native CRM quote/deal IDs and explicit pagination in a separate schema migration.
+- The list still needs full snapshots to calculate existing UI economics with the current engine.
+  Persist a compact list-summary projection on explicit saves in a later compatible schema change
+  rather than adding a second pricing engine or rewriting every historical record.
+- Packaging and Bulk catalogs still use whole-dataset backend queries. The cache fixes frequency,
+  not payload scaling or provider result caps. Server-side search/pagination and a dedicated Bulk
+  catalog table are the next step for larger catalogs; saved snapshots must remain unchanged.
+- Cache is per tab, not cross-user or distributed. It resets on reload. A shared cache would require
+  careful authorization, invalidation and freshness handling; this change adds no extra Cache quota.
+- A selected quote is fetched fresh on explicit Open; subsequent route loading can still duplicate
+  that single-record read. Save/CRM identity/version checks also require deliberate current reads.
+- No read loop/periodic Data Store polling was found in normal UI code. The largest issue was
+  request fanout and repeated mounts, not a continuously running timer.
+
+Evidence and limits
+Source inspection, backend route tests with a mocked Data Store, cache tests, and browser request
+counts verify the reductions. Live successful Data Store execution cannot be verified while the
+provider blocks reads. No data was deleted, no pricing engine changed, and no billing setting changed.
+A pre-change Development API archive is retained beside this report.
+
+Official references
+https://docs.catalyst.zoho.com/en/deployment-and-billing/billing/free-tier/
+https://docs.catalyst.zoho.com/en/faq/billing/development-environment-billing/
+https://docs.catalyst.zoho.com/en/faq/billing/usage-per-function-and-billing-api/
+https://docs.catalyst.zoho.com/en/cloud-scale/help/zcql/select/
+https://catalyst.zoho.com/pricing.html
+
+Validation and deployment
+15 backend tests and 141 app tests passed (156 total), plus browser request-count checks and
+Bulk labor/packaging compatibility checks. Development API and client deployed successfully.
+Deployed API index.js/quoteReads.js and client assets match the tested source/build hashes.
+The remaining live-success check is blocked by the already exhausted provider allowance.

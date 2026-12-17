@@ -1,0 +1,2 @@
+const base='C:/Users/JDID Employee/AppData/Roaming/npm/node_modules/zcatalyst-cli/lib';require(base+'/command_needs/auth').default();const Z=require(base+'/endpoints/lib/zcql').default;(async()=>{const z=new Z('56569000000131004',{env:'Production',envId:'914416811',log:{skipReqBody:true,skipRespBody:true}});console.log(JSON.stringify(await z.query("SELECT ROWID, quote_name FROM Quotes WHERE quote_name LIKE '__JDI_BULK_PRODUCT__REQUEST_QA_%' LIMIT 10")));})().catch(e=>{console.error(e.message);process.exitCode=1});
+

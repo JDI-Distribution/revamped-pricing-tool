@@ -1,0 +1,18 @@
+﻿"INTERNAL BULK WORKSHEET"
+"SKU","Product","Packaging","Selected tier","Quantity (units)","Landed cost / unit","Additional known cost","Total cost / known-cost subtotal","Gross margin (%)","Sell / unit","Selling total","Order container count","Cost / order container","Sell / order container","Calculation status","Base cost status","Base source / note","Entered quantity","Project UOM","g / package","Package increment","Order minimum (units)","Issues","Landed cost source"
+"A","A product","9x5x5 shipper","Yes","1000","2.4","100.0000","2500.0000","50.0000","5.0000","5000.0000","100","25.0000","50.0000","Estimated","Estimated","","1000","units","4535.92","1","0","","SKU default"
+"B","B product","9x5x5 shipper","Yes","1000","1.2","0.0000","1200.0000","20.0000","1.5000","1500.0000","50","24.0000","30.0000","Estimated","Estimated","","1000","units","4535.92","1","0","","SKU default"
+
+"COST BREAKDOWN - each quantity tier is an alternative, not cumulative"
+"SKU","Quantity (units)","Description","Basis","Rate (blank = pending)","Charged quantity","Known cost","Status","Source / note"
+"A","1000","Base landed product cost","per unit","2.4","1000","2400.0000","Estimated",""
+"A","1000","Shipping","per unit","0.1","1000","100.0000","Estimated",""
+"B","1000","Base landed product cost","per unit","1.2","1000","1200.0000","Estimated",""
+
+"PACKAGING STRUCTURE - counts for each alternative quantity tier"
+"SKU","Quantity (units)","Format","Level","Component","Units from previous level","Net g / container","Required containers","Entered net fill","Fill UOM","Net weight per fill unit","Weight UOM per fill unit"
+"A","1000","9x5x5 shipper","1","Bag","","453.592","1000","453.592","g","",""
+"A","1000","9x5x5 shipper","2","9x5x5 shipper","10","4535.92","100","","","",""
+"B","1000","9x5x5 shipper","1","Bag","","226.796","1000","226.796","g","",""
+"B","1000","9x5x5 shipper","2","9x5x5 shipper","20","4535.92","50","","","",""
+"Additional charges must exclude costs already included in landed cost. Gross margin is profit divided by revenue, not markup."

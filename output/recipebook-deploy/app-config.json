@@ -1,0 +1,10 @@
+{
+  "command": "sh -c 'cd backend && python3 -m gunicorn app:app --bind 0.0.0.0:$X_ZOHO_CATALYST_LISTEN_PORT --workers 2'",
+  "build_path": ".",
+  "stack": "python_3_9",
+  "memory": 256,
+  "env_variables": {},
+  "port": {
+    "http": 9000
+  }
+}

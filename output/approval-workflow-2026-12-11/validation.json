@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-11",
+  "developmentDeployed": true,
+  "productionApplicationPromoted": true,
+  "build": "indexmxjca72t",
+  "validation": {
+    "backendTests": 12,
+    "frontendUnitTests": 14,
+    "desktopModes": [
+      "customer",
+      "bulk"
+    ],
+    "liveDevelopmentAssetsVerified": true,
+    "approvalOnlyWrites": true,
+    "failedDecisionsRemainPending": true,
+    "crmRefreshPreservesDirtyState": true,
+    "pricingInputsUnchanged": true,
+    "bulkSavedCrmSyncRegression": true,
+    "crmLaunchRegression": [
+      "scratch",
+      "clone",
+      "edit"
+    ]
+  },
+  "crmConfiguration": {
+    "workflowActive": true,
+    "relatedListVerified": true,
+    "existingQuoteValuesChanged": "Link field only on 53 quotes, including initial single-record validation",
+    "relatedList": "native Quotes, Link field; duplicate hidden"
+  },
+  "productionBackup": "output/approval-workflow-production-release-2026-12-11",
+  "promotionComponents": [
+    "quotes-api",
+    "Web Client Hosting"
+  ],
+  "productionSourceVerified": true
+}

@@ -1,0 +1,11 @@
+{
+  "environment": "Development",
+  "apiSourceMatched": true,
+  "clientAssetsMatched": [
+    "/app/assets/indexmxozw1bu.js",
+    "/app/assets/indexmxozw1bu.css"
+  ],
+  "encryptionKeyPreserved": true,
+  "productionChanged": false,
+  "mailerChanged": false
+}

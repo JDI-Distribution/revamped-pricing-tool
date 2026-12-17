@@ -1,0 +1,24 @@
+{
+  "environment": "Development",
+  "verifiedAt": "2026-12-11T22:36:15.875Z",
+  "verified": true,
+  "assets": [
+    {
+      "path": "/app/assets/indexmxjkbrtw.js",
+      "sha256": "4b7add0933eb847c64c1cea383f4f6680053ca9fc754eaa830e96e0526e0c529"
+    },
+    {
+      "path": "/app/assets/indexmxjkbrtw.css",
+      "sha256": "461b849d3f02a35e86b2e648841bbac781b001922ec497c73f3e698d7e878052"
+    }
+  ],
+  "changes": [
+    "Unnumbered checklist",
+    "Four retired categories excluded from display and active actions"
+  ],
+  "tests": {
+    "unit": 19,
+    "desktopModes": 4
+  },
+  "mailerConfigured": false
+}

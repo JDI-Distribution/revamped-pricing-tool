@@ -1,0 +1,8 @@
+Saved quotes design validation
+- Executed exact requested npx skills use command successfully with network access. Complete output read from output/frontend-design-skill-network.txt. Supporting directory: C:\Users\JDIDEM~1\AppData\Local\Temp\skills-use-wV3Hpn\frontend-design. No supporting relative files needed.
+- Design plan and brief critique: saved-quotes-design-plan.txt.
+- Quote names now explicit Ant text buttons with no border/background, flexible multiline layout and visible keyboard focus.
+- Simplified filter toolbar, company groups, selection controls, table headings and row menus; removed boxed menu actions and restored native transparent action-menu dismiss layer.
+- TypeScript and Development build passed.
+- Built-client browser checks: name/menu computed borders, keyboard focus, rename/cancel, selection, collapse/expand, filters, responsive widths 1280/768/390/360, no writes or page errors. Desktop/mobile screenshots inspected.
+- Fetch regression passed: two batch requests for 100 saved quotes, no detail fanout or automatic CRM writes, cached navigation and bounded explicit refresh unchanged.

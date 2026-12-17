@@ -1,0 +1,10 @@
+void automation.SetPricingToolLink(int quoteId)
+{
+ toolUrl = "https://jdi-pricing-tool-914416811.catalystserverless.com/app/#/?source=crm&mode=edit&crmQuoteId=" + quoteId;
+ fields = Map();
+ fields.put("Link",toolUrl);
+ options = Map();
+ options.put("trigger",List());
+ result = zoho.crm.updateRecord("Quotes",quoteId.toLong(),fields,options);
+ info result;
+}

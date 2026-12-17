@@ -1,0 +1,18 @@
+{
+  "sharedSidebar": true,
+  "sharedSectionHeaders": true,
+  "responsiveWidths": [
+    1920,
+    1536,
+    1280,
+    1024,
+    768,
+    390
+  ],
+  "selectedTierTotals": true,
+  "breakdownReconciles": true,
+  "collapsePreservesData": true,
+  "uomPreservesTotals": true,
+  "saveReload": true,
+  "errors": []
+}

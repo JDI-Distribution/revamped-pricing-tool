@@ -1,0 +1,3 @@
+﻿"SKU","Product","Packaging","Selected MOQ","MOQ (lb)","Landed cost / lb","Additional cost","Total cost","Margin (%)","Sell / lb","Selling total"
+"BULK-1","Bulk label pricing","25 lb bag","Yes","200.0000","3","130.0000","730.0000","8.7500","4.0000","800.0000"
+"BULK-1","Bulk label pricing","25 lb bag","No","1000.0000","3","450.0000","3450.0000","'-15.0000","3.0000","3000.0000"

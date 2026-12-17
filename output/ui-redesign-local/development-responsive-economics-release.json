@@ -1,0 +1,27 @@
+{
+  "environment": "Development",
+  "projectId": "56569000000131004",
+  "deployedAt": "2026-12-17T22:18:20.186Z",
+  "clientMatchesTestedBuild": true,
+  "openSansFontVerified": true,
+  "economicsRail": "Grows by up to 182px when the section sidebar collapses",
+  "indexMatches": true,
+  "assets": [
+    {
+      "path": "/app/assets/indexmxs4ectm.js",
+      "sha256": "8a5c5063b05ae90ab62fc40fe84fad91e562986736adc38379b5c260faa536b4"
+    },
+    {
+      "path": "/app/assets/indexmxs4ectm.css",
+      "sha256": "06d5a2ebed5266b51d54dbee25e8328e8dae82056701f71e58ff82820f1d54e1"
+    },
+    {
+      "path": "/app/assets/open_sans_latin_wght_normal.woff2",
+      "sha256": "d8e4fe0452aa2076429a9bb5d8757d00a994dd95986cf950e9a1a371b9a072a0"
+    }
+  ],
+  "configurationRestored": true,
+  "functionsDeployed": false,
+  "productionChanged": false,
+  "liveQuoteWrites": 0
+}

@@ -1,0 +1,10 @@
+{
+  "state": "blocked-direct-production-upload",
+  "backupSha256": "98f2c2e3541006fadeea84dc4d14fbb05c04152e154f4a755d22044f654abbe9",
+  "releaseSha256": "eac137fd5fc6d2efe7567dc4cea81c6b3eaef8d2094bd26f4eac24f24dff0142",
+  "previousDeploymentId": "33856000000300023",
+  "configurationSha256": "bd413fdf19d653bce88c648ee65269379b5ab8acfa2e4bc98a0c1c59be984158",
+  "reason": "Catalyst returned HTTP 406: operation is not permitted in Production; console release is required.",
+  "productionStillAtOriginalDeployment": true,
+  "productionStillServesOriginalBundle": true
+}

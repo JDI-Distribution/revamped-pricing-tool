@@ -1,0 +1,12 @@
+[
+  {
+    "mode": "customer",
+    "pages": 1,
+    "customerSafeTextChecks": true
+  },
+  {
+    "mode": "bulk",
+    "pages": 1,
+    "customerSafeTextChecks": true
+  }
+]

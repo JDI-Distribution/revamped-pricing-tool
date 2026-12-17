@@ -1,0 +1,17 @@
+{
+  "separateSectionRemoved": true,
+  "breakdownInsideSummary": true,
+  "allTiers": true,
+  "sources": true,
+  "pendingAndZero": true,
+  "independentUomViews": true,
+  "totalsUnchanged": true,
+  "saveReload": true,
+  "responsiveWidths": [
+    1536,
+    1280,
+    768,
+    390
+  ],
+  "errors": []
+}

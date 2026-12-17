@@ -1,0 +1,8 @@
+{
+  "environment": "Development",
+  "verified": true,
+  "files": {
+    "index.js": "c8c91c188d0f47b095ae623831ccdb4a8bc7c4a623ae2b973833f09b84a13038",
+    "quoteReads.js": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee"
+  }
+}

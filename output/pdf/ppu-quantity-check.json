@@ -1,0 +1,74 @@
+[
+  {
+    "view": "Shakers",
+    "rows": [
+      {
+        "desc": "Project Setup, Line Dial-In & Quality Assurance",
+        "qty": "1",
+        "ppu": "-",
+        "total": "$598.00"
+      },
+      {
+        "desc": "Material - Total",
+        "qty": "1,000",
+        "ppu": "$0.9450",
+        "total": "$945.00"
+      },
+      {
+        "desc": "Product Filling, Handling, & Intake (receiving, inspection, staging)  -- Shakers",
+        "qty": "1,000",
+        "ppu": "$0.1233",
+        "total": "$123.31"
+      },
+      {
+        "desc": "Secondary Packout  -- Cases",
+        "qty": "84",
+        "ppu": "$0.0178",
+        "total": "$17.79"
+      },
+      {
+        "desc": "Shipment Preparation",
+        "qty": "1",
+        "ppu": "$0.5950",
+        "total": "$595.00"
+      }
+    ],
+    "pages": 1
+  },
+  {
+    "view": "Cases",
+    "rows": [
+      {
+        "desc": "Project Setup, Line Dial-In & Quality Assurance",
+        "qty": "1",
+        "ppu": "-",
+        "total": "$598.00"
+      },
+      {
+        "desc": "Material - Total",
+        "qty": "1,000",
+        "ppu": "$11.25",
+        "total": "$945.00"
+      },
+      {
+        "desc": "Product Filling, Handling, & Intake (receiving, inspection, staging)  -- Shakers",
+        "qty": "1,000",
+        "ppu": "$1.47",
+        "total": "$123.31"
+      },
+      {
+        "desc": "Secondary Packout  -- Cases",
+        "qty": "84",
+        "ppu": "$0.2117",
+        "total": "$17.79"
+      },
+      {
+        "desc": "Shipment Preparation",
+        "qty": "1",
+        "ppu": "$7.08",
+        "total": "$595.00"
+      }
+    ],
+    "pages": 1
+  }
+]

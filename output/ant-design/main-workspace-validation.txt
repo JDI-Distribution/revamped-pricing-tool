@@ -1,0 +1,10 @@
+Main pricing workspace design cleanup
+- Applied the previously read frontend-design skill; compact plan and brief critique recorded in main-workspace-design-plan.txt.
+- Flat shared field groups and neutral icons in Customer project inputs; quieter Brand choices retain radio semantics.
+- Shared neutral approval strip, gray summary hierarchy, sentence-case labels, flatter economics rows, borderless quote identity/menu in both navbars.
+- No pricing calculations, data storage, permissions, or export content changed.
+- TypeScript and Development build passed.
+- Built UI regression: approvals, brand selection, date confirmation and date-only storage, decimal input buffers, UOM conversion without repricing, disabled fields, tooltip focus, save dialogs, PDF preview/download/back, mobile navigation, and widths 360/390/768/1280/1536 passed.
+- Save regression passed: same-ID update, Save New independent copies, renames with unsaved input, duplicate/error handling and legacy loading.
+- Labor/label regression passed: throughput, operators, machines, efficiency, minimum hours, schedule, labeling, pending/zero, save/reload. Label assertions updated for intentional sentence-case presentation.
+- Customer and Bulk screenshots reviewed.

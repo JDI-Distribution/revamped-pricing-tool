@@ -1,0 +1,19 @@
+{
+  "sections": 7,
+  "sharedNavbar": true,
+  "bulkSaveIsolation": true,
+  "customerAndInternalPreview": true,
+  "previewDownloadBytesMatch": true,
+  "selectionRetained": true,
+  "previewNoSaveOrCrm": true,
+  "saveReload": true,
+  "responsiveWidths": [
+    1536,
+    1280,
+    1024,
+    768,
+    390,
+    360
+  ],
+  "errors": []
+}

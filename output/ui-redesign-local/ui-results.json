@@ -1,0 +1,7 @@
+{
+  "passed": [
+    "Customer decimal/caret, stage navigation, rail collapse/restore, mobile sheets/focus return, 4 viewports, unsaved guard, saved filters/group/compare, Bulk pending/review/export selector, restricted route"
+  ],
+  "errors": [],
+  "liveWrites": 0
+}

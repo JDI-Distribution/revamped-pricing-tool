@@ -1,0 +1,29 @@
+{
+  "defaults": {
+    "project": 1
+  },
+  "actives": {
+    "project": 1,
+    "env": 1
+  },
+  "projects": [
+    {
+      "idx": 1,
+      "id": "33856000000079868",
+      "name": "RecipeBook",
+      "domain": {
+        "id": "10124641115",
+        "name": "recipebook-914417719.development"
+      },
+      "timezone": "America/Los_Angeles",
+      "env": [
+        {
+          "idx": 1,
+          "id": "914417719",
+          "name": "Development",
+          "type": 3
+        }
+      ]
+    }
+  ]
+}

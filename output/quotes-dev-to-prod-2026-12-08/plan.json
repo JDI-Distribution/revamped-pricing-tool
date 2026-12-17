@@ -1,0 +1,369 @@
+{
+  "developmentRows": 78,
+  "productionRows": 67,
+  "toCopy": [
+    {
+      "id": "56569000000551038",
+      "name": "BKS450 | 12 x 4.5 oz net | 100%"
+    },
+    {
+      "id": "56569000000551034",
+      "name": "BKS450 | 12 x 8.5 oz net | 100% | duplicate"
+    },
+    {
+      "id": "56569000000551030",
+      "name": "CTP100 | 24 x 5.5 oz net | 50%"
+    },
+    {
+      "id": "56569000000550026",
+      "name": "CTP100 | 12 x 9.5 oz net | 100%"
+    },
+    {
+      "id": "56569000000550025",
+      "name": "BKS450 | 12 x 8.5 oz net | 50%"
+    },
+    {
+      "id": "56569000000550022",
+      "name": "CTP100 | 6 x 5.5 oz net | 50%"
+    },
+    {
+      "id": "56569000000548019",
+      "name": "CTP100 | 12 x 9.5 oz net | 50%"
+    },
+    {
+      "id": "56569000000548017",
+      "name": "BKS450 | 12 x 8.5 oz net | 100%"
+    },
+    {
+      "id": "56569000000548008",
+      "name": "CTP100 | 24 x 5.5 oz net | 100%"
+    },
+    {
+      "id": "56569000000548003",
+      "name": "BKS450 | 10 x 1 lb bags | 100%"
+    },
+    {
+      "id": "56569000000546031",
+      "name": "BKS450 | 24 x 4.5 oz net | 50%"
+    },
+    {
+      "id": "56569000000545018",
+      "name": "BKS450 | 12 x 8.5 oz net | 50% | duplicate"
+    },
+    {
+      "id": "56569000000545017",
+      "name": "CTP100 | 12 x 5.5 oz net | 100%"
+    },
+    {
+      "id": "56569000000544013",
+      "name": "BKS450 | 20 x 1 lb bags | 50%"
+    },
+    {
+      "id": "56569000000544011",
+      "name": "CTP100 | 12 x 5.5 oz net | 50%"
+    },
+    {
+      "id": "56569000000544010",
+      "name": "CTP100 | 6 x 5.5 oz net | 100%"
+    },
+    {
+      "id": "56569000000543022",
+      "name": "BKS450 | 12 x 4.5 oz net | 50%"
+    },
+    {
+      "id": "56569000000543021",
+      "name": "BKS450 | 24 x 4.5 oz net | 100%"
+    },
+    {
+      "id": "56569000000543020",
+      "name": "BKS450 | 10 x 1 lb bags | 50%"
+    },
+    {
+      "id": "56569000000540015",
+      "name": "BKS450 | 20 x 1 lb bags | 100%"
+    },
+    {
+      "id": "56569000000540009",
+      "name": "Test - Sushma"
+    },
+    {
+      "id": "56569000000523001",
+      "name": "4oz White Snowflake Shakers_BKS812_5,000_60g_Aroma Joe's_2026-11-05_v1"
+    },
+    {
+      "id": "56569000000521001",
+      "name": "4oz White Snowflake Shakers_BKS812_2,500_60g_Aroma Joe's_2026-11-05_v1"
+    },
+    {
+      "id": "56569000000453009",
+      "name": "45,612_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-17_New_Qty_3-day shipping"
+    },
+    {
+      "id": "56569000000451006",
+      "name": "4oz White Snowflake Shakers_BKS812_1,000_60g_Aroma Joe's_2026-11-05_v1"
+    },
+    {
+      "id": "56569000000451005",
+      "name": "4th of July LTO_45,612_95g_Dutch Bros_2026-09-17_v5"
+    },
+    {
+      "id": "56569000000444049",
+      "name": "Dutch Bros — CTP100 — 6 x 5.5 oz — 100% — 2026-11-16 — Preliminary"
+    },
+    {
+      "id": "56569000000442010",
+      "name": "3,000_15g_15g Honey Butter Sachets_Zestify_2026-09-15_v3"
+    },
+    {
+      "id": "56569000000412002",
+      "name": "800_16oz_16-oz Crushed Peppermint_Rita's Italian Ice_2026-08-27_v3"
+    },
+    {
+      "id": "56569000000391001",
+      "name": "1,300_1lbs_Black Rimming Salt_Bloomin' Brands_2026-08-18_v3"
+    },
+    {
+      "id": "56569000000385024",
+      "name": "1,300_1lbs_Black Rimming Salt_Bloomin' Brands_2026-08-18_v1"
+    },
+    {
+      "id": "56569000000368043",
+      "name": "1,000_1lbs_4oz Sachets_Bloomin' Brands_2026-08-17_v2"
+    }
+  ],
+  "skip": [
+    {
+      "id": "56569000000463094",
+      "name": "Purple Pearl Rimming Sugar_CRS101_210_1lbs_7-Eleven_2026-10-01_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000463004",
+      "name": "1,000,000_0.5g_Silver .5g Sachets_Art of Sucre_2026-09-18_v4",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000462002",
+      "name": "1,000,000_0.5g_Silver .5g Sachets_Art of Sucre_2026-09-18_v3",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000462001",
+      "name": "1,000,000_0.5g_Silver .5g Sachets_Art of Sucre_2026-09-18_v2",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000461014",
+      "name": "1,000,000_0.5g_Silver .5g Sachets_Art of Sucre_2026-09-22_v8",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000461004",
+      "name": "1,000,000_0.5g_Silver .5g Sachets_Art of Sucre_2026-09-18_v6",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000461003",
+      "name": "1,000,000_0.5g_Silver .5g Sachets_Art of Sucre_2026-09-18_v5",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000461001",
+      "name": "1,000,000_0.5g_Silver .5g Sachets_Art of Sucre_2026-09-18_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000460006",
+      "name": "1,000,000_2g_Silver 2g Sachets_Art of Sucre_2026-09-22_v2",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000460003",
+      "name": "1,000,000_2g_Silver 2g Sachets_Art of Sucre_2026-09-18_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000457020",
+      "name": "1,000,000_2g_Silver 2g Sachets_Art of Sucre_2026-09-22_v3",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000457003",
+      "name": "1,000,000_0.5g_Silver .5g Sachets_Art of Sucre_2026-09-18_v7",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000456120",
+      "name": "Purple Shimmer Salt_BRS206_210_1lbs_7-Eleven_2026-10-01_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000453007",
+      "name": "32,856_95g_45g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-16_v2",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000452088",
+      "name": "45,612_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-17_v3",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000452044",
+      "name": "3,000_15g_15g Mojito Sachets_Zestify_2026-09-15_v3",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000451007",
+      "name": "32,856_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-17_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000451003",
+      "name": "32,856_95g_4oz Sachets_Dutch Bros_2026-09-16_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000450010",
+      "name": "45,612_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-17_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000450009",
+      "name": "45,612_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-17_New_Qty_3-day",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000450003",
+      "name": "3,000_15g_15g Mojito Sachets_Zestify_2026-09-15_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000449016",
+      "name": "32,856_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-16_v4",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000449013",
+      "name": "(Copy)",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000449008",
+      "name": "3,000_15g_15g Honey Butter Sachets_Zestify_2026-09-15_v4",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000448010",
+      "name": "3,000_15g_15g Mojito Sachets_Zestify_2026-09-15_v2",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000447024",
+      "name": "32,856_95g_45g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-16_v3",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000447021",
+      "name": "3,000_15g_15g Mojito Sachets_Zestify_2026-09-16_v4",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000447017",
+      "name": "3,000_15g_15g Honey Butter Sachets_Zestify_2026-09-15_v2",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000444012",
+      "name": "3,000_15g_15g Honey Butter Sachets_Zestify_2026-09-16_v6",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000444011",
+      "name": "3,000_15g_15g Honey Butter Sachets_Zestify_2026-09-15_v5",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000444009",
+      "name": "1,000_13g_15g Honey Butter Sachets_Zestify_2026-09-15_v4",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000442017",
+      "name": "32,856_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-17_v2",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000442016",
+      "name": "32,856_95g_95g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-16_2-day",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000442013",
+      "name": "32,856_95g_45g Shaker - Princess Day Sprinkle Blend_Dutch Bros_2026-09-16_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000411001",
+      "name": "800_16oz_16-oz Crushed Peppermint_Rita's Italian Ice_2026-08-27_v2",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000403002",
+      "name": "1,000_16oz_4oz Sachets_Rita's Italian Ice_2026-08-26_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000385010",
+      "name": "1,300_453.592g_4oz Sachets_Bloomin' Brands_2026-08-18_v3",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000383047",
+      "name": "1,300_1lbs_Black Rimming Salt_Bloomin' Brands_2026-08-18_v2",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000372004",
+      "name": "55000 0.5g Luster Dust",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000367030",
+      "name": "1,000_1lbs_Rimming Salt_Bloomin' Brands_2026-08-17_v3",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000364031",
+      "name": "1_1lbs_4oz Sachets_Bloomin' Brands_2026-08-17_v1",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000363010",
+      "name": "60000 0.5g Luster Dust",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000333001",
+      "name": "Dr Digs Test (Copy)",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000309003",
+      "name": "Storied Goods - Sugar Cubes",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000223001",
+      "name": "Weekend Inc - Protein Powder 06.05.2026",
+      "reason": "same name already exists"
+    },
+    {
+      "id": "56569000000168016",
+      "name": "Sweet Cinnamon Vanilla",
+      "reason": "same name already exists"
+    }
+  ],
+  "invalid": [],
+  "nameMatching": "trimmed, case-insensitive; newest Development duplicate retained",
+  "deleteDevelopment": false
+}

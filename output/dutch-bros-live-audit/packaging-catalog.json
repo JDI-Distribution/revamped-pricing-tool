@@ -1,0 +1,1142 @@
+[
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "5180/roll",
+      "Vendor": "",
+      "MOQ": "3 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:223",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0279,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "4g Pump",
+      "CREATEDTIME": "2026-09-25 14:29:03:223",
+      "Landed_Cost_Ea": 0.0279,
+      "ROWID": "56569000000454027"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "480",
+      "Vendor": "",
+      "MOQ": "100",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:497",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.68,
+      "Subcategory": "Finished Good",
+      "Item_Name": "10g Powder Pump",
+      "CREATEDTIME": "2026-09-25 14:29:03:497",
+      "Landed_Cost_Ea": 0.68,
+      "ROWID": "56569000000454028"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:724",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.057,
+      "Subcategory": "Finished Good",
+      "Item_Name": "2g Sachet",
+      "CREATEDTIME": "2026-09-25 14:29:03:724",
+      "Landed_Cost_Ea": 0.057,
+      "ROWID": "56569000000454029"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "1639/box",
+      "Vendor": "",
+      "MOQ": "1639",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:049",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.13,
+      "Subcategory": "Finished Good",
+      "Item_Name": "4g Jar",
+      "CREATEDTIME": "2026-09-25 14:29:04:049",
+      "Landed_Cost_Ea": 0.13,
+      "ROWID": "56569000000454030"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "Used for Michaels tins",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "Roll",
+      "Vendor": "",
+      "MOQ": "20 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:311",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 124.16,
+      "Subcategory": "Post-Production",
+      "Item_Name": "Center Fold Pillow Pack Film",
+      "CREATEDTIME": "2026-09-25 14:29:04:311",
+      "Landed_Cost_Ea": 124.16,
+      "ROWID": "56569000000454031"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Shippers",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:534",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.08,
+      "Subcategory": "Cases/Cartons",
+      "Item_Name": "11x11x7",
+      "CREATEDTIME": "2026-09-25 14:29:04:534",
+      "Landed_Cost_Ea": 1.08,
+      "ROWID": "56569000000454032"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "5610/roll",
+      "Vendor": "",
+      "MOQ": "3 rolls",
+      "MODIFIEDTIME": "2026-11-03 12:43:04:982",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0305,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "10 g Pump",
+      "CREATEDTIME": "2026-09-25 14:29:02:975",
+      "Landed_Cost_Ea": 0.0305,
+      "ROWID": "56569000000456098"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "Warren Printed???",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "1000/roll",
+      "Vendor": "",
+      "MOQ": "5 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:314",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0777,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "4oz Tin Back Labels",
+      "CREATEDTIME": "2026-09-25 14:29:03:314",
+      "Landed_Cost_Ea": 0.0777,
+      "ROWID": "56569000000456099"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "Used for FBA, Walmart, and Michaels blistered units",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "roll",
+      "Vendor": "",
+      "MOQ": "96",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:554",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 49.13,
+      "Subcategory": "Post-Production",
+      "Item_Name": "13\" Pillow Pack Film",
+      "CREATEDTIME": "2026-09-25 14:29:03:554",
+      "Landed_Cost_Ea": 49.13,
+      "ROWID": "56569000000456100"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "500",
+      "Vendor": "",
+      "MOQ": "10000",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:814",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.85,
+      "Subcategory": "Finished Good",
+      "Item_Name": "25g Powder Pump",
+      "CREATEDTIME": "2026-09-25 14:29:03:814",
+      "Landed_Cost_Ea": 0.85,
+      "ROWID": "56569000000456101"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "test.. provided by customer",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:140",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0,
+      "Subcategory": "Finished Good",
+      "Item_Name": "4x6 Cake Mix Pouches",
+      "CREATEDTIME": "2026-09-25 14:29:04:140",
+      "Landed_Cost_Ea": 0,
+      "ROWID": "56569000000456102"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "8,800/roll",
+      "Vendor": "",
+      "MOQ": "No Minimum",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:397",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0058,
+      "Subcategory": "Finished Good",
+      "Item_Name": "Rimming Sugar Sachet Film",
+      "CREATEDTIME": "2026-09-25 14:29:04:397",
+      "Landed_Cost_Ea": 0.0058,
+      "ROWID": "56569000000456103"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Shippers",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:622",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.55,
+      "Subcategory": "Cases/Cartons",
+      "Item_Name": "9x5x5",
+      "CREATEDTIME": "2026-09-25 14:29:04:622",
+      "Landed_Cost_Ea": 0.55,
+      "ROWID": "56569000000456104"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "2lb COFFEE PROSPECT\n7.125 x 10,5 x 3.125\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "5,000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:875",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.287,
+      "Subcategory": "Finished Good",
+      "Item_Name": "2lb Bag",
+      "CREATEDTIME": "2026-09-25 14:29:04:875",
+      "Landed_Cost_Ea": 1.287,
+      "ROWID": "56569000000456105"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "5280/roll",
+      "Vendor": "",
+      "MOQ": "3 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:188",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0237,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "4g Jar",
+      "CREATEDTIME": "2026-09-25 14:29:03:188",
+      "Landed_Cost_Ea": 0.0237,
+      "ROWID": "56569000000457036"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "24/box",
+      "Vendor": "",
+      "MOQ": "1",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:692",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 2.9,
+      "Subcategory": "Finished Good",
+      "Item_Name": "1lb Jugs",
+      "CREATEDTIME": "2026-09-25 14:29:03:692",
+      "Landed_Cost_Ea": 2.9,
+      "ROWID": "56569000000457037"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "100/box",
+      "Vendor": "",
+      "MOQ": "50",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:016",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.55,
+      "Subcategory": "Finished Good",
+      "Item_Name": "4g Powder Spray Bottle",
+      "CREATEDTIME": "2026-09-25 14:29:04:016",
+      "Landed_Cost_Ea": 0.55,
+      "ROWID": "56569000000457038"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "2000",
+      "Vendor": "",
+      "MOQ": "146000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:280",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.046,
+      "Subcategory": "Finished Good Component",
+      "Item_Name": "Black Flip Caps",
+      "CREATEDTIME": "2026-09-25 14:29:04:280",
+      "Landed_Cost_Ea": 0.046,
+      "ROWID": "56569000000457039"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "10OZ COFFEE PROSPECT\n6.3125 x 6.75 x 2.625\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "10,000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:817",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.897,
+      "Subcategory": "Finished Good",
+      "Item_Name": "10oz Pouch",
+      "CREATEDTIME": "2026-09-25 14:29:04:817",
+      "Landed_Cost_Ea": 0.897,
+      "ROWID": "56569000000457040"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "250/roll",
+      "Vendor": "",
+      "MOQ": "1 roll",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:254",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0132,
+      "Subcategory": "Shipping Labels",
+      "Item_Name": "4in x 6in",
+      "CREATEDTIME": "2026-09-25 14:29:03:254",
+      "Landed_Cost_Ea": 0.0132,
+      "ROWID": "56569000000460055"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "600",
+      "Vendor": "",
+      "MOQ": "100",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:527",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.68,
+      "Subcategory": "Finished Good",
+      "Item_Name": "10g Powder Spray Bottle",
+      "CREATEDTIME": "2026-09-25 14:29:03:527",
+      "Landed_Cost_Ea": 0.68,
+      "ROWID": "56569000000460056"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "2400/box",
+      "Vendor": "",
+      "MOQ": "2400",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:755",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.6,
+      "Subcategory": "Finished Good Component",
+      "Item_Name": "25g Caps",
+      "CREATEDTIME": "2026-09-25 14:29:03:755",
+      "Landed_Cost_Ea": 0.6,
+      "ROWID": "56569000000460057"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "1639/box",
+      "Vendor": "",
+      "MOQ": "1639",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:083",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.13,
+      "Subcategory": "Finished Good",
+      "Item_Name": "5g Jar",
+      "CREATEDTIME": "2026-09-25 14:29:04:083",
+      "Landed_Cost_Ea": 0.13,
+      "ROWID": "56569000000460058"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "3500/roll",
+      "Vendor": "",
+      "MOQ": "29 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:342",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0109,
+      "Subcategory": "Post-Production",
+      "Item_Name": "Hang Tabs",
+      "CREATEDTIME": "2026-09-25 14:29:04:342",
+      "Landed_Cost_Ea": 0.0109,
+      "ROWID": "56569000000460059"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Shippers",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:566",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.79,
+      "Subcategory": "Cases/Cartons",
+      "Item_Name": "11x8x6",
+      "CREATEDTIME": "2026-09-25 14:29:04:566",
+      "Landed_Cost_Ea": 0.79,
+      "ROWID": "56569000000460060"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "2lb COFFEE PROSPECT\n7.125 x 10,5 x 3.125\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "2,500",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:846",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.482,
+      "Subcategory": "Finished Good",
+      "Item_Name": "2lb Bag",
+      "CREATEDTIME": "2026-09-25 14:29:04:846",
+      "Landed_Cost_Ea": 1.482,
+      "ROWID": "56569000000460061"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "500/roll",
+      "Vendor": "",
+      "MOQ": "1 roll",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:156",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.81,
+      "Subcategory": "Case-pack Labels",
+      "Item_Name": "3in x 3 in",
+      "CREATEDTIME": "2026-09-25 14:29:03:156",
+      "Landed_Cost_Ea": 0.81,
+      "ROWID": "56569000000461035"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:663",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.06,
+      "Subcategory": "Finished Good",
+      "Item_Name": "1lb Bag",
+      "CREATEDTIME": "2026-09-25 14:29:03:663",
+      "Landed_Cost_Ea": 0.06,
+      "ROWID": "56569000000461036"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "1080/box",
+      "Vendor": "",
+      "MOQ": "50",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:987",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.55,
+      "Subcategory": "Finished Good",
+      "Item_Name": "4g Powder Pump",
+      "CREATEDTIME": "2026-09-25 14:29:03:987",
+      "Landed_Cost_Ea": 0.55,
+      "ROWID": "56569000000461037"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "4000",
+      "Vendor": "",
+      "MOQ": "4000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:254",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.43,
+      "Subcategory": "Finished Good Component",
+      "Item_Name": "Black Flat Caps",
+      "CREATEDTIME": "2026-09-25 14:29:04:254",
+      "Landed_Cost_Ea": 0.43,
+      "ROWID": "56569000000461038"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Shippers",
+      "Description": "For 96ct configuration",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:502",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.79,
+      "Subcategory": "Cases/Cartons",
+      "Item_Name": "10x10x3",
+      "CREATEDTIME": "2026-09-25 14:29:04:502",
+      "Landed_Cost_Ea": 0.79,
+      "ROWID": "56569000000461039"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "10OZ COFFEE PROSPECT\n6.3125 x 6.75 x 2.625\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "5,000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:786",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.027,
+      "Subcategory": "Finished Good",
+      "Item_Name": "10oz Pouch",
+      "CREATEDTIME": "2026-09-25 14:29:04:786",
+      "Landed_Cost_Ea": 1.027,
+      "ROWID": "56569000000461040"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "5lb COFFEE PROSPECT\n7.25 x 15.25 x 4.75\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "10,000",
+      "MODIFIEDTIME": "2026-10-21 10:59:08:995",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.976,
+      "Subcategory": "Finished Good",
+      "Item_Name": "5lb Bag",
+      "CREATEDTIME": "2026-09-25 14:29:05:034",
+      "Landed_Cost_Ea": 1.976,
+      "ROWID": "56569000000461041"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "3210/roll",
+      "Vendor": "",
+      "MOQ": "3 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:017",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0535,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "25g Jar",
+      "CREATEDTIME": "2026-09-25 14:29:03:017",
+      "Landed_Cost_Ea": 0.0535,
+      "ROWID": "56569000000462049"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "Warren Printed???",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "2000/roll",
+      "Vendor": "",
+      "MOQ": "5 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:343",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.1055,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "4oz Tins Winged Labels",
+      "CREATEDTIME": "2026-09-25 14:29:03:343",
+      "Landed_Cost_Ea": 0.1055,
+      "ROWID": "56569000000462050"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:582",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.15,
+      "Subcategory": "Finished Good",
+      "Item_Name": "15g 3-sided Seal Sachet",
+      "CREATEDTIME": "2026-09-25 14:29:03:582",
+      "Landed_Cost_Ea": 0.15,
+      "ROWID": "56569000000462051"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "500",
+      "Vendor": "",
+      "MOQ": "10000",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:842",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.85,
+      "Subcategory": "Finished Good",
+      "Item_Name": "25g Powder Spray Bottle",
+      "CREATEDTIME": "2026-09-25 14:29:03:842",
+      "Landed_Cost_Ea": 0.85,
+      "ROWID": "56569000000462052"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "1216",
+      "Vendor": "",
+      "MOQ": "10000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:169",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.41,
+      "Subcategory": "Finished Good Component",
+      "Item_Name": "50g Caps",
+      "CREATEDTIME": "2026-09-25 14:29:04:169",
+      "Landed_Cost_Ea": 0.41,
+      "ROWID": "56569000000462053"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "4000",
+      "Vendor": "",
+      "MOQ": "4000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:427",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.43,
+      "Subcategory": "Finished Good Component",
+      "Item_Name": "White Flat Caps",
+      "CREATEDTIME": "2026-09-25 14:29:04:427",
+      "Landed_Cost_Ea": 0.43,
+      "ROWID": "56569000000462054"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Shippers",
+      "Description": "For 48ct configuration",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:650",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.72,
+      "Subcategory": "Cases/Cartons",
+      "Item_Name": "9x6.5x2.7",
+      "CREATEDTIME": "2026-09-25 14:29:04:650",
+      "Landed_Cost_Ea": 0.72,
+      "ROWID": "56569000000462055"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "2lb COFFEE PROSPECT\n7.125 x 10,5 x 3.125\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "10,000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:905",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.2077,
+      "Subcategory": "Finished Good",
+      "Item_Name": "2lb Bag",
+      "CREATEDTIME": "2026-09-25 14:29:04:905",
+      "Landed_Cost_Ea": 1.2077,
+      "ROWID": "56569000000462056"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "1400/roll",
+      "Vendor": "",
+      "MOQ": "3 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:285",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0972,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "1lb Bags",
+      "CREATEDTIME": "2026-09-25 14:29:03:285",
+      "Landed_Cost_Ea": 0.0972,
+      "ROWID": "56569000000463082"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "480/box",
+      "Vendor": "",
+      "MOQ": "480",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:783",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.6,
+      "Subcategory": "Finished Good Component",
+      "Item_Name": "25g Jars",
+      "CREATEDTIME": "2026-09-25 14:29:03:783",
+      "Landed_Cost_Ea": 0.6,
+      "ROWID": "56569000000463083"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "240//box",
+      "Vendor": "",
+      "MOQ": "5000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:111",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.55,
+      "Subcategory": "Finished Good",
+      "Item_Name": "4oz Tins",
+      "CREATEDTIME": "2026-09-25 14:29:04:111",
+      "Landed_Cost_Ea": 0.55,
+      "ROWID": "56569000000463084"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "12/box",
+      "Vendor": "",
+      "MOQ": "1",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:368",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 4.59,
+      "Subcategory": "Finished Good",
+      "Item_Name": "1kg Jug",
+      "CREATEDTIME": "2026-09-25 14:29:04:368",
+      "Landed_Cost_Ea": 4.59,
+      "ROWID": "56569000000463085"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Shippers",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:593",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.2,
+      "Subcategory": "Cases/Cartons",
+      "Item_Name": "18x12x12",
+      "CREATEDTIME": "2026-09-25 14:29:04:593",
+      "Landed_Cost_Ea": 1.2,
+      "ROWID": "56569000000463086"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "3210/roll",
+      "Vendor": "",
+      "MOQ": "3 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:116",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0535,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "45g Shakers",
+      "CREATEDTIME": "2026-09-25 14:29:03:116",
+      "Landed_Cost_Ea": 0.0535,
+      "ROWID": "56569000000464068"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "55000 moq",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "55000",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:451",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0463,
+      "Subcategory": "Finished Good",
+      "Item_Name": "0.5g Sachet",
+      "CREATEDTIME": "2026-09-25 14:29:03:451",
+      "Landed_Cost_Ea": 0.0463,
+      "ROWID": "56569000000464069"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "16-oz Shaker",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:625",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.3,
+      "Subcategory": "Finished Good",
+      "Item_Name": "16oz Shaker",
+      "CREATEDTIME": "2026-09-25 14:29:03:625",
+      "Landed_Cost_Ea": 1.3,
+      "ROWID": "56569000000464070"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "1400",
+      "Vendor": "",
+      "MOQ": "1400",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:948",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.43,
+      "Subcategory": "Finished Good Component",
+      "Item_Name": "45g Shaker Caps + Bottles",
+      "CREATEDTIME": "2026-09-25 14:29:03:948",
+      "Landed_Cost_Ea": 0.43,
+      "ROWID": "56569000000464071"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "480",
+      "Vendor": "",
+      "MOQ": "10000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:213",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.41,
+      "Subcategory": "Finished Good",
+      "Item_Name": "50g Jars",
+      "CREATEDTIME": "2026-09-25 14:29:04:213",
+      "Landed_Cost_Ea": 0.41,
+      "ROWID": "56569000000464072"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "10OZ COFFEE PROSPECT\n6.3125 x 6.75 x 2.625\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "2,500",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:743",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 1.287,
+      "Subcategory": "Finished Good",
+      "Item_Name": "10oz Pouch",
+      "CREATEDTIME": "2026-09-25 14:29:04:743",
+      "Landed_Cost_Ea": 1.287,
+      "ROWID": "56569000000464073"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "5lb COFFEE PROSPECT\n7.25 x 15.25 x 4.75\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "5,000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:993",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 2.366,
+      "Subcategory": "Finished Good",
+      "Item_Name": "5lb Bag",
+      "CREATEDTIME": "2026-09-25 14:29:04:993",
+      "Landed_Cost_Ea": 2.366,
+      "ROWID": "56569000000464074"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Labels",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "3210/roll",
+      "Vendor": "",
+      "MOQ": "3 rolls",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:063",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0535,
+      "Subcategory": "Finished Good Labels",
+      "Item_Name": "25g Pump",
+      "CREATEDTIME": "2026-09-25 14:29:03:063",
+      "Landed_Cost_Ea": 0.0535,
+      "ROWID": "56569000000465018"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "60000 moq",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "60000",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:382",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.0451,
+      "Subcategory": "Finished Good",
+      "Item_Name": "0.5g Sachet",
+      "CREATEDTIME": "2026-09-25 14:29:03:382",
+      "Landed_Cost_Ea": 0.0451,
+      "ROWID": "56569000000465019"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "100",
+      "Vendor": "",
+      "MOQ": "100",
+      "MODIFIEDTIME": "2026-09-25 14:29:03:880",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.04,
+      "Subcategory": "Post-Production",
+      "Item_Name": "25g pump shrink bands",
+      "CREATEDTIME": "2026-09-25 14:29:03:880",
+      "Landed_Cost_Ea": 0.04,
+      "ROWID": "56569000000465020"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "2000",
+      "Vendor": "",
+      "MOQ": "146000",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:463",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.046,
+      "Subcategory": "Finished Good Component",
+      "Item_Name": "White Flip Caps",
+      "CREATEDTIME": "2026-09-25 14:29:04:463",
+      "Landed_Cost_Ea": 0.046,
+      "ROWID": "56569000000465021"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Shippers",
+      "Description": "",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:689",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.73,
+      "Subcategory": "Cases/Cartons",
+      "Item_Name": "9x6x7",
+      "CREATEDTIME": "2026-09-25 14:29:04:689",
+      "Landed_Cost_Ea": 0.73,
+      "ROWID": "56569000000465022"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "5lb COFFEE PROSPECT\n7.25 x 15.25 x 4.75\nSide gusset/square bottom bag\n5mil Matte PET/ink/METPET/LLDPE\nWith zipper and tear notch\nDE-GASSING VALVE\nDigitally printed CYMK+white",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "Warren Packaging",
+      "MOQ": "2,500",
+      "MODIFIEDTIME": "2026-09-25 14:29:04:944",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 2.574,
+      "Subcategory": "Finished Good",
+      "Item_Name": "5lb Bag",
+      "CREATEDTIME": "2026-09-25 14:29:04:944",
+      "Landed_Cost_Ea": 2.574,
+      "ROWID": "56569000000465023"
+    }
+  },
+  {
+    "Packaging_Cost_Database": {
+      "CREATORID": "56569000000361016",
+      "Category": "Packaging",
+      "Description": "Cost captures shaker+cap",
+      "Landed_Cost_Sample_Count": "1",
+      "Intake_Packout_Config": "",
+      "Vendor": "",
+      "MOQ": "",
+      "MODIFIEDTIME": "2026-11-03 12:43:23:858",
+      "Recent_Landed_Cost_Ea": 0,
+      "Average_Landed_Cost_Ea": 0.29,
+      "Subcategory": "Finished Good",
+      "Item_Name": "4oz Shaker",
+      "CREATEDTIME": "2026-11-03 12:43:23:858",
+      "Landed_Cost_Ea": 0.29,
+      "ROWID": "56569000000514001"
+    }
+  }
+]

@@ -1,0 +1,4 @@
+﻿"SKU","Product","Packaging","Selected tier","Quantity (lb)","Landed cost / lb","Additional cost","Total cost","Target margin (%)","Sell / lb","Selling total"
+"SALT","Sea Salt","25 lb bag","No","125.0000","2","50.0000","300.0000","20","3.0000","375.0000"
+"SALT","Sea Salt","25 lb bag","Yes","200.0000","2","50.0000","450.0000","10","2.5000","500.0000"
+"SALT","Sea Salt","25 lb bag","Yes","100.0000","2","0.0000","200.0000","0","2.0000","200.0000"

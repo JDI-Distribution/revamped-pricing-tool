@@ -1,0 +1,14 @@
+{
+  "verified": true,
+  "assets": [
+    "/app/assets/indexmxdvphe4.js",
+    "/app/assets/indexmxdvphe4.css"
+  ],
+  "apiFiles": [
+    "index.js",
+    "crmDealAssociation.js"
+  ],
+  "checkedAt": "2026-12-07T23:08:22.839Z",
+  "productionQuoteRepairVerified": true,
+  "productionCodePromoted": false
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "reducedMotion": "no-preference",
+    "styleChanges": 289,
+    "bulkUnchangedByUom": true,
+    "customerTrueUnitQuantityPreserved": true,
+    "zeroWrites": true,
+    "errors": []
+  },
+  {
+    "reducedMotion": "reduce",
+    "styleChanges": 0,
+    "bulkUnchangedByUom": true,
+    "customerTrueUnitQuantityPreserved": true,
+    "zeroWrites": true,
+    "errors": []
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "environment": "Production",
+  "codeMatchesExpectedPackage": true,
+  "differences": [],
+  "unexpectedFileCount": 0,
+  "configurationUnchanged": true,
+  "live": true,
+  "deploymentId": "33856000000445002",
+  "expectedBundleServed": true
+}

@@ -1,0 +1,2 @@
+const base='C:/Users/JDID Employee/AppData/Roaming/npm/node_modules/zcatalyst-cli/lib';require(base+'/command_needs/auth').default();const API=require(base+'/internal/api').default;
+(async()=>{const res=await new API({envId:'914416811',env:'Development'}).get('/baas/v1/project/56569000000131004/email');console.log(JSON.stringify(res.body?.data??{},null,2));})().catch(e=>{console.error(e.message);process.exitCode=1});

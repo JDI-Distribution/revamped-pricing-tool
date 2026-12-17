@@ -1,0 +1,13 @@
+{
+  "laborAndScheduleDisclosure": true,
+  "selectedTierResults": true,
+  "minimumOperatorHours": true,
+  "scheduleNoCostEffect": true,
+  "labelsInPackagingColumns": true,
+  "pendingLabels": true,
+  "legacyLabelCostPreserved": true,
+  "noDoubleCount": true,
+  "saveReload": true,
+  "responsive": true,
+  "errors": []
+}

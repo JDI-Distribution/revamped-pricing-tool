@@ -1,0 +1,7 @@
+Palette: white #ffffff, section gray #f7f7f7, border #dce1e8, ink #172033, secondary #667085, JDI primary #cf3f38.
+Type: DM Sans; 15px section headings, 13px controls/body, tabular results.
+Layout: retain both operational worksheets and their sticky cost summary. Left-align labels and actions; consistent native daisyUI input/select/button/badge/card patterns, 4px corners.
+[Shared navbar / Save / Next]
+[Section menu] [White worksheet / compact headers] [Cost summary]
+Principle: the pricing figures and operational matrices carry the hierarchy; remove decorative icon tiles and custom control chrome. Preserve warnings, required-input labels, package counts and precision.
+Review: avoid another generic card redesign. Keep existing structure, white spaces without gray separator bands, and intentional round PDF Download. Replace hand-styled controls at their source rather than adding a new override layer.

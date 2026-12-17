@@ -1,0 +1,4 @@
+﻿"SKU","Product","Packaging","Selected MOQ","MOQ (lb)","Landed cost / lb","Additional cost","Total cost","Target margin (%)","Sell / lb","Selling total"
+"SALT","SALT","By weight","Yes","100.0000","2","0.0000","200.0000","20","2.5000","250.0000"
+"SALT","SALT","By weight","No","500.0000","2","0.0000","1000.0000","10","2.2222","1111.1111"
+"SALT","SALT","Bag","Yes","100.0000","2","10.0000","210.0000","0","2.1000","210.0000"

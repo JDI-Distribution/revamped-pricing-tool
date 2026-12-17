@@ -1,0 +1,50 @@
+Subject: Dutch Bros 2027 4th of July LTO - cost model validation
+
+I reviewed the live saved quote using 45,612 finished shakers and the 95g fill baseline. The figures below assume Production is marked Required; that setting is currently browser-specific.
+
+1. RAW MATERIAL COST
+The $29,324.47 figure reconciles to $23,619.47 raw product (base $22,927.07 plus packaging overage), $5,355 inbound handling, and $350 testing. With the saved filling/capping overages included, Material-Total is $31,001.45: $25,296.45 raw product + $5,355 handling + $350 testing.
+
+2. PRODUCTION / FILLING
+The live saved quote already includes filling at 8 units/minute and capping at 20 units/minute, both at $27/hour with a 12% efficiency allowance. Their $4,310.33 labor cost rolls into the shaker summary; overhead coverage and separation from post-production handling still need confirmation.
+
+3. MATERIAL OVERAGE
+With Production included: 45,612 x 1.05 filling x 1.02 capping x 1.02 shaker packout x 1.01 case packout = 50,325.74 unit-equivalents, displayed as 50,326. The approximately 46,989 figure includes only packaging allowances; the displayed 1% Production Sample Rate is not applied by the current calculation, and all explicit sample quantities are zero.
+
+4. INBOUND INVENTORY HANDLING
+$595 is the rate per inbound pallet, so nine pallets cost $5,355, not $595 total. The matching saved Princess Day baseline uses the same $595-per-pallet methodology.
+
+5. OUTBOUND PALLET PREPARATION
+Confirmed against the matching saved baseline: $595 per outbound pallet, with 12 pallets totaling $7,140. This is pallet preparation, separate from carrier freight.
+
+6. FREIGHT
+The baseline and live quote already contain a carried-over "3-Day Shipping" charge of $0.4171 per finished shaker, totaling $19,024.77, despite the overview saying freight is excluded. This rate is unverified for the new program; freight should remain pending confirmation, without adding a duplicate charge.
+
+7. LABEL COSTS
+The saved assumptions are $0.0535 per shaker label and $0.025 per case label. The first matches the catalog's "45g Shakers" label rate, but neither label is linked to a specific label record in this quote; applicability to the 4 oz artwork and current supplier pricing still need confirmation.
+
+8. SETUP / QA / TESTING
+Both costs remain in the model: $598 Setup + QA and $350 testing. The testing entry is currently described as raw-material documents, so its intended finished-product third-party testing scope still needs confirming; neither amount was changed.
+
+9. CUSTOMER / PROJECT INFORMATION
+The customer is Dutch Bros, but the Deal Name still says "Princess Day Sprinkles Blend," and the project title does not specify 2027. Those fields and the linked CRM deal need verification before treating this as the Dutch Bros 2027 4th of July LTO; no CRM links were changed during this review.
+
+PROVISIONAL COST STACK - PRODUCTION INCLUDED
+
+Cost component                           Per shaker   Per 12-pack
+Raw sprinkle product                   $   0.554601 $    6.655209
+4 oz shakers                           $   0.316802 $    3.801622
+Shaker and case labels                 $   0.060743 $    0.728917
+9x5x5 shippers / cases                 $   0.050570 $    0.606839
+Filling and capping labor              $   0.094500 $    1.134000
+Packaging labor                        $   0.093008 $    1.116097
+Setup / QA                             $   0.013111 $    0.157327
+Testing allowance - scope pending      $   0.007673 $    0.092081
+Inbound inventory handling             $   0.117403 $    1.408840
+Outbound pallet preparation            $   0.156538 $    1.878453
+Subtotal before unverified freight     $   1.464949 $   17.579385
+Freight: pending verification. Additional overhead: pending confirmation of what the labor rate includes.
+
+This provisional subtotal is $66,819.24 total. The live modeled total including the unverified carried-over freight is $85,844.01, or $1.882049/shaker and $22.584585/12-pack.
+
+This is not yet a confirmed fully burdened delivered cost. Freight, label applicability, testing scope, overhead coverage, and any overlap between filling and post-production handling remain open. Selling price and target margin have not been adjusted.

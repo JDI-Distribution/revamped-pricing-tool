@@ -1,0 +1,19 @@
+{
+  "charges": 7,
+  "sectionHeight": 818.390625,
+  "columnLayout": true,
+  "calculationsCollapsed": true,
+  "allBases": true,
+  "rateAndWeightConversion": true,
+  "pendingAndZero": true,
+  "excludeRetainsValues": true,
+  "notesSaveReload": true,
+  "addRemove": true,
+  "responsiveWidths": [
+    1536,
+    1280,
+    768,
+    390
+  ],
+  "errors": []
+}

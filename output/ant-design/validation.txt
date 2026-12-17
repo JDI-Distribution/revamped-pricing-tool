@@ -1,0 +1,10 @@
+Ant Design shared UI validation
+- Ant Design 6 theme/provider and shared primitives adopted across both modes and utility screens.
+- TypeScript and Development build passed.
+- Built-client browser checks passed: numeric decimal buffers, independent UOM conversion without repricing, approval states, tooltip keyboard behavior, disabled fieldsets, date confirmation/date-only storage, save dialogs, desktop/mobile widths 1536/1280/768/390/360.
+- Save/Save New/rename/backward compatibility regression passed.
+- Bulk labor, labels, pending/zero, save/reload and responsive regression passed.
+- Fetch audit regression passed: 100 quotes, two batch requests, no detail fanout or automatic CRM writes.
+- Full Vitest suite: 256 passed, 10 failed. Existing legacy Bartesian/DecoPac Materials/pallets/totals/PPU failures match the previously recorded baseline in output/distribution-qa.txt. No pricing formulas changed in this design pass.
+- Native matrix semantics retained. Specialized native selectors, checkbox/radio/file controls and some custom overlays remain for incremental migration; no claim of complete widget replacement.
+- Ant adds approximately 200 KB gzip to the main JS bundle; existing large-bundle warning remains.

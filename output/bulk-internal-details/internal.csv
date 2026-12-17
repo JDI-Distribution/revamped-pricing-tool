@@ -1,0 +1,18 @@
+﻿"INTERNAL BULK WORKSHEET"
+"SKU","Product","Packaging","Selected tier","Quantity","Landed cost rate","Additional known cost","Total cost / known-cost subtotal","Gross margin (%)","Selling price rate","Selling total","Order container count","Cost / order container","Sell / order container","Calculation status","Base cost status","Base source / note","Entered quantity","Quantity UOM","Net weight / container","Package increment","Order minimum","Issues","Landed cost source","Cost UOM","Selling price UOM","Net weight UOM","Order minimum UOM"
+"A","A product","9x5x5 shipper","Yes","1000","5.291098608441065","100.0000","2500.0000","28.5714","7.7162","3500.0000","100","25.0000","35.0000","Estimated","Estimated","","1000","units","10","1","0","","SKU default","kg","kg","lb","lb"
+"B","B product","9x5x5 shipper","Yes","1000","2.4","0.0000","1200.0000","20.0000","1.5000","1500.0000","50","24.0000","30.0000","Estimated","Estimated","","1000","units","10","1","0","","SKU default","lb","unit","lb","lb"
+
+"COST BREAKDOWN - each quantity tier is an alternative, not cumulative"
+"SKU","Quantity","Description","Basis","Rate (blank = pending)","Charged quantity","Known cost","Status","Source / note","Quantity UOM"
+"A","1000","Base landed product cost","per kg","5.291098608441065","453.592","2400.0000","Estimated","","units"
+"A","1000","Shipping","per kg","0.22046244201837775","453.592","100.0000","Estimated","","units"
+"B","1000","Base landed product cost","per lb","2.4","500","1200.0000","Estimated","","units"
+
+"PACKAGING STRUCTURE - counts for each alternative quantity tier"
+"SKU","Quantity","Format","Level","Component","Units from previous level","Net weight / container","Required containers","Quantity UOM","Weight UOM"
+"A","1000","Case","1","Bag","","1","1000","units","lb"
+"A","1000","Case","2","9x5x5 shipper","10","10","100","units","lb"
+"B","1000","Case","1","Bag","","0.5","1000","units","lb"
+"B","1000","Case","2","9x5x5 shipper","20","10","50","units","lb"
+"Additional charges must exclude costs already included in landed cost. Gross margin is profit divided by revenue, not markup."

@@ -1,0 +1,13 @@
+{
+  "localOnly": true,
+  "modeSwitching": true,
+  "convertedUnits": true,
+  "missingPriceWarning": true,
+  "duplicateRemove": true,
+  "saveReopen": true,
+  "originalSingleRatePreserved": true,
+  "noProcessAdded": true,
+  "bodyOverflow": false,
+  "errors": [],
+  "liveWrites": 0
+}

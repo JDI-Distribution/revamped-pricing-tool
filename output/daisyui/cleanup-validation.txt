@@ -1,0 +1,8 @@
+DaisyUI cleanup validation, 2026-11-24
+- Development TypeScript/Vite build passed.
+- Both modes: desktop/mobile full-section audit passed; white section surfaces, no gray separator bands, no page overflow, unchanged economics and no outbound writes.
+- Shared controls: decimal buffers, UOM conversion, approvals, pending/disabled rows, date confirmation, tooltips, dialogs, mobile navigation and PDF-preview flow passed.
+- Saved worksheet tests: updates retain IDs, Save New creates independent copies, rename preserves dirty drafts, duplicate/error handling and legacy loading passed.
+- Font inheritance verified: DM Sans, sans-serif at pricing root; explicit shared font also applied to portal dialogs.
+- Visual review: removed decorative header icon tiles, retained compact headings and status colors, kept matrices and pending-cost meaning.
+- No calculation engine, saved worksheet schema, customer export content or approval rules changed.

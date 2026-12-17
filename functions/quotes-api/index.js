@@ -1,15 +1,32 @@
 ﻿"use strict";
 const express = require("express");
 const catalyst = require("zcatalyst-sdk-node");
+const zlib = require("zlib");
+const { searchRecipeBook } = require("./recipeBook");
+const { BULK_PRODUCT_PREFIX } = require("./bulkCatalog");
+const {catalystUserIsAdmin} = require("./userRoles");
+
+const {readQuotePage,sendReadError}=require("./quoteReads");
+const {readCrmDeal}=require("./crmDealAssociation");
+const {normalizeInternal,approvalPatch,approvalView}=require("./crmApproval");
 
 const app = express();
-app.use(express.json({ limit: "15mb" }));
-app.use(express.urlencoded({ extended: true, limit: "15mb" }));
+const recipientJson=express.json({limit:'512kb'}),pricingJson=express.json({limit:'15mb'}),pricingUrlEncoded=express.urlencoded({extended:true,limit:'15mb'});
+const isRecipientRequest=req=>req.path.startsWith('/requirements/response/');
+app.use((req,res,next)=>(isRecipientRequest(req)?recipientJson:pricingJson)(req,res,next));
+app.use((req,res,next)=>isRecipientRequest(req)?next():pricingUrlEncoded(req,res,next));
+app.use((error,req,res,next)=>isRecipientRequest(req)?res.status(error.status||400).json({error:'The submitted input data is invalid or too large.'}):next(error));
 
 const PACKAGING_COST_TABLE = "Packaging_Cost_Database";
 const PACKAGING_AUDIT_TABLE = "Packaging_Cost_Audit";
+const QUOTE_DATA_PREFIX = "jdi:gzip:v1:";
+const QUOTE_DATA_SAFE_LIMIT = 9500;
 const JDI_EMAIL_DOMAIN = "@jdidistribution.com";
 const APP_ACCESS_EMAILS = String(process.env.JDI_PRICING_APP_USERS || "")
+  .split(/[,\s;]+/)
+  .map((email) => email.trim().toLowerCase())
+  .filter(Boolean);
+const PACKAGING_DB_ACCESS_EMAILS = String(process.env.JDI_PACKAGING_DB_USERS || "")
   .split(/[,\s;]+/)
   .map((email) => email.trim().toLowerCase())
   .filter(Boolean);
@@ -27,6 +44,61 @@ app.use((req, res, next) => {
 });
 
 const cleanBasicText = (value, max = 255) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+const publicAppOrigin = (req) => {
+  const configured = cleanBasicText(process.env.JDI_PUBLIC_APP_ORIGIN || "", 500).replace(/\/+$/, "");
+  if (configured) return configured;
+
+  const forwardedHost = cleanBasicText(req.get("x-forwarded-host") || "", 500).split(",")[0].trim();
+  const requestHost = forwardedHost || cleanBasicText(req.get("host") || "", 500);
+  if (!/^[a-z0-9.-]+(?::\d+)?$/i.test(requestHost)) {
+    throw new Error("Unable to determine the public Catalyst application origin.");
+  }
+  const forwardedProtocol = cleanBasicText(req.get("x-forwarded-proto") || "", 20).split(",")[0].trim();
+  const protocol = forwardedProtocol === "http" || forwardedProtocol === "https"
+    ? forwardedProtocol
+    : req.protocol || "https";
+  return `${protocol}://${requestHost}`;
+};
+const publicApiUrl = (req, path) => `${publicAppOrigin(req)}/server/quotes-api${path}`;
+const decodeQuoteData = (value) => {
+  if (value && typeof value === "object") return value;
+  const stored = String(value || "");
+  if (!stored) return null;
+  try {
+    const json = stored.startsWith(QUOTE_DATA_PREFIX)
+      ? zlib.gunzipSync(Buffer.from(stored.slice(QUOTE_DATA_PREFIX.length), "base64")).toString("utf8")
+      : stored;
+    return JSON.parse(json);
+  } catch (error) {
+    const damaged = new Error("This saved quote snapshot is incomplete. Open the quote from the current browser session and click Save to repair it.");
+    damaged.code = "QUOTE_DATA_CORRUPT";
+    damaged.cause = error;
+    throw damaged;
+  }
+};
+const encodeQuoteData = (value) => {
+  const json = typeof value === "string" ? value : JSON.stringify(value);
+  try {
+    JSON.parse(json);
+  } catch (error) {
+    const invalid = new Error("The quote snapshot is not valid JSON and was not saved.");
+    invalid.code = "QUOTE_DATA_INVALID";
+    invalid.cause = error;
+    throw invalid;
+  }
+  const stored = `${QUOTE_DATA_PREFIX}${zlib.gzipSync(Buffer.from(json, "utf8"), { level: 9 }).toString("base64")}`;
+  if (Buffer.byteLength(stored, "utf8") > QUOTE_DATA_SAFE_LIMIT) {
+    const tooLarge = new Error("This quote contains too much saved detail for the current Data Store field. Remove unused rows or contact an administrator before saving again.");
+    tooLarge.code = "QUOTE_DATA_TOO_LARGE";
+    throw tooLarge;
+  }
+  return stored;
+};
+const quoteDataErrorStatus = (error) => error?.code === "QUOTE_DATA_TOO_LARGE"
+  ? 413
+  : error?.code === "QUOTE_DATA_INVALID" || error?.code === "QUOTE_DATA_CORRUPT"
+    ? 422
+    : 500;
 const escapeHtml = (value) => String(value || "")
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
@@ -40,6 +112,11 @@ const normalizeCatalystUser = (user) => {
   const lastName = cleanBasicText(user.last_name || user.lastName || "");
   const email = cleanBasicText(user.email_id || user.email || "", 255).toLowerCase();
   const name = cleanBasicText([firstName, lastName].filter(Boolean).join(" ") || email || user.user_id || "", 255);
+  const domainAllowed = email.endsWith(JDI_EMAIL_DOMAIN);
+  const explicitlyAllowedForPackaging = PACKAGING_DB_ACCESS_EMAILS.includes(email);
+  const appAccessAllowed = domainAllowed && (
+    APP_ACCESS_EMAILS.includes(email) || (APP_ACCESS_EMAILS.length === 0 && !explicitlyAllowedForPackaging)
+  );
   return {
     authenticated: !!email,
     userId: cleanBasicText(user.user_id || user.userId || user.zuid || "", 100),
@@ -47,8 +124,10 @@ const normalizeCatalystUser = (user) => {
     lastName,
     name,
     email,
-    domainAllowed: email.endsWith(JDI_EMAIL_DOMAIN),
-    appAccessAllowed: email.endsWith(JDI_EMAIL_DOMAIN) && (APP_ACCESS_EMAILS.length === 0 || APP_ACCESS_EMAILS.includes(email)),
+    domainAllowed,
+    appAccessAllowed,
+    isAdmin: appAccessAllowed && catalystUserIsAdmin(user),
+    packagingDatabaseAccessAllowed: appAccessAllowed || (domainAllowed && explicitlyAllowedForPackaging),
   };
 };
 
@@ -127,7 +206,7 @@ const downloadCrmQuotePdfByAppQuote = async (req, res) => {
 
     let quoteData = null;
     try {
-      quoteData = typeof quoteRow.quote_data === "string" ? JSON.parse(quoteRow.quote_data) : quoteRow.quote_data;
+      quoteData = decodeQuoteData(quoteRow.quote_data);
     } catch {
       quoteData = null;
     }
@@ -152,8 +231,8 @@ app.get("/auth/me", async (req, res) => {
     if (!user.domainAllowed) {
       return res.status(403).json({ authenticated: true, user, error: "Only @jdidistribution.com users can access this app." });
     }
-    if (!user.appAccessAllowed) {
-      return res.status(403).json({ authenticated: true, user, error: "This account can download quote PDFs but is not invited to use the pricing tool." });
+    if (!user.appAccessAllowed && !user.packagingDatabaseAccessAllowed) {
+      return res.status(403).json({ authenticated: true, user, error: "This account is not invited to use JDI Pricing or the Packaging Cost Database." });
     }
     return res.status(200).json({ authenticated: true, user });
   } catch (err) {
@@ -172,8 +251,18 @@ const requireJdiUser = async (req, res, next) => {
     if (!user?.authenticated) {
       return res.status(401).json({ success: false, error: "Please sign in to access JDI Pricing.", authenticated: false });
     }
-    if (!user.appAccessAllowed) {
-      return res.status(403).json({ success: false, error: "Only invited @jdidistribution.com users can access JDI Pricing.", authenticated: true });
+    const packagingDatabaseRequest = req.path === "/packaging-costs" || req.path.startsWith("/packaging-costs/");
+    const requestAllowed = packagingDatabaseRequest
+      ? user.packagingDatabaseAccessAllowed
+      : user.appAccessAllowed;
+    if (!requestAllowed) {
+      return res.status(403).json({
+        success: false,
+        error: packagingDatabaseRequest
+          ? "This account does not have access to the Packaging Cost Database."
+          : "This account is limited to the Packaging Cost Database.",
+        authenticated: true,
+      });
     }
     req.jdiUser = user;
     next();
@@ -185,15 +274,32 @@ const requireJdiUser = async (req, res, next) => {
 app.get("/crm/quote-pdf", requireJdiPdfUser, downloadCrmQuotePdf);
 app.get("/crm/quote-pdf-by-app-quote", requireJdiPdfUser, downloadCrmQuotePdfByAppQuote);
 
+// Recipient links expose only assigned input forms; pricing APIs stay protected.
+// Capability tokens are accepted in POST bodies, never in API URLs.
+require('./requirementResponses').registerPublicResponses(app,{catalyst,decodeQuoteData,publicAppOrigin,readRequirements:require('./requirementNotifications').requirementsOf});
 app.use(requireJdiUser);
+require('./requirementNotifications').registerRequirementNotifications(app,{catalyst,decodeQuoteData,publicAppOrigin});
+
+// Legacy product catalog records remain excluded from saved quote listings.
+app.get("/recipe-book/recipes", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const query = cleanBasicText(req.query.q, 200);
+    return res.json(await searchRecipeBook(query));
+  } catch {
+    return res.status(502).json({ error: "Could not search Recipe Book. Please try again." });
+  }
+});
 
 app.get("/quotes", async (req, res) => {
+  res.set("Cache-Control","private, no-store");
   try {
     const catalystApp = catalyst.initialize(req);
+    if(req.query.includeData==="1"||req.query.limit||req.query.after)return res.status(200).json(await readQuotePage(query=>catalystApp.zcql().executeZCQLQuery(query),req.query,decodeQuoteData));
     const rows = await catalystApp.zcql().executeZCQLQuery(
       "SELECT ROWID, quote_name, CREATEDTIME, MODIFIEDTIME FROM Quotes"
     );
-    const list = (rows || []).map((r) => ({
+    const list = (rows || []).filter(r => !String(r.Quotes.quote_name || "").startsWith(BULK_PRODUCT_PREFIX)).map((r) => ({
       id: r.Quotes.ROWID,
       quote_name: r.Quotes.quote_name,
       created_at: r.Quotes.CREATEDTIME,
@@ -202,7 +308,7 @@ app.get("/quotes", async (req, res) => {
     return res.status(200).json(list);
   } catch (err) {
     console.error("GET /quotes error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return sendReadError(res,err);
   }
 });
 
@@ -215,7 +321,7 @@ app.get("/crm/quote-status", async (req, res) => {
     const credentials = await catalystApp.connections().getConnectionCredentials("zohocrm");
     const headers = credentials.headers;
     const quoteRes = await fetch(
-      `https://www.zohoapis.com/crm/v8/Quotes/${quoteId}?fields=id,Subject,Quote_Number,Quote_Stage,Grand_Total`,
+      `https://www.zohoapis.com/crm/v8/Quotes/${quoteId}?fields=id,Subject,Quote_Number,Quote_Stage,Approval_Status,Approved_Date,Approved_By,Grand_Total`,
       { headers }
     );
     if (quoteRes.status === 204) {
@@ -248,13 +354,31 @@ app.get("/crm/quote-status", async (req, res) => {
       quoteId: quote.id || quoteId,
       quoteNumber: quote.Quote_Number || "",
       subject: quote.Subject || "",
-      customerApprovalStatus: quote.Quote_Stage || "",
+      ...approvalView(quote),
       revenue: quote.Grand_Total ?? null,
     });
   } catch (err) {
     console.error("GET /crm/quote-status error:", err.message, JSON.stringify(err, null, 2));
     return res.status(500).json({ success: false, error: err.message });
   }
+});
+
+// An explicit internal decision updates only approval fields, never prices/PDFs.
+app.post("/crm/quote-approval", async (req, res) => {
+  const quoteId=cleanBasicText(req.body.quoteId,100),status=normalizeInternal(req.body.status);
+  if(!/^\d+$/.test(quoteId)||!status)return res.status(400).json({success:false,error:"Select a valid CRM quote and internal approval status."});
+  try {
+    const app=catalyst.initialize(req),credentials=await app.connections().getConnectionCredentials("zohocrm");
+    const headers={...credentials.headers,"Content-Type":"application/json"},url=`https://www.zohoapis.com/crm/v8/Quotes/${quoteId}`;
+    const read=await fetch(`${url}?fields=id,Approval_Status,Quote_Stage,Approved_Date,Approved_By`,{headers});
+    const data=read.status===204?{}:await read.json(),current=data?.data?.[0];
+    if(!read.ok||!current?.id)return res.status(read.status===204||read.ok?404:read.status).json({success:false,error:"Could not read the CRM quote's approval status. No approval changes were made."});
+    const patch=approvalPatch(current,status,true);
+    const updated=await fetch(url,{method:"PUT",headers,body:JSON.stringify({data:[patch.fields],trigger:[]})});
+    const result=await updated.json();
+    if(!updated.ok||result?.data?.[0]?.status!=="success")return res.status(updated.ok?422:updated.status).json({success:false,error:result?.data?.[0]?.message||result?.message||"CRM rejected the approval change."});
+    return res.json({success:true,...approvalView({...current,...patch.fields})});
+  } catch(error){return res.status(502).json({success:false,error:"Could not update CRM approval. Please retry.",details:error.message});}
 });
 
 app.get("/crm/deal-latest-quote-state", async (req, res) => {
@@ -264,6 +388,19 @@ app.get("/crm/deal-latest-quote-state", async (req, res) => {
 
     const catalystApp = catalyst.initialize(req);
     const credentials = await catalystApp.connections().getConnectionCredentials("zohocrm");
+    const relatedQuoteRes = await fetch(
+      `https://www.zohoapis.com/crm/v8/Deals/${dealId}/Quotes?fields=id,Subject,Quote_Number,Quote_Stage,Grand_Total,Modified_Time,Modified_By,Created_Time&per_page=200`,
+      { headers: credentials.headers },
+    );
+    const relatedQuoteData = relatedQuoteRes.status === 204 ? { data: [] } : await relatedQuoteRes.json();
+    if (!relatedQuoteRes.ok && relatedQuoteRes.status !== 204) {
+      return res.status(relatedQuoteRes.status).json({
+        success: false,
+        error: relatedQuoteData?.data?.[0]?.message || relatedQuoteData?.message || "Could not load Quotes related to this Deal.",
+        details: relatedQuoteData,
+      });
+    }
+    const crmQuotes = Array.isArray(relatedQuoteData?.data) ? relatedQuoteData.data : [];
     const rows = await catalystApp.zcql().executeZCQLQuery(
       "SELECT ROWID, quote_name, quote_data, CREATEDTIME, MODIFIEDTIME FROM Quotes"
     );
@@ -273,7 +410,7 @@ app.get("/crm/deal-latest-quote-state", async (req, res) => {
         const q = row.Quotes || {};
         let data = null;
         try {
-          data = typeof q.quote_data === "string" ? JSON.parse(q.quote_data) : q.quote_data;
+          data = decodeQuoteData(q.quote_data);
         } catch {
           data = null;
         }
@@ -299,54 +436,58 @@ app.get("/crm/deal-latest-quote-state", async (req, res) => {
         return new Date(b.modified_at || b.created_at || 0).getTime() - new Date(a.modified_at || a.created_at || 0).getTime();
       });
 
-    const isCrmQuoteActive = async (quoteId) => {
-      if (!quoteId) return false;
-      try {
-        const crmRes = await fetch(`https://www.zohoapis.com/crm/v8/Quotes/${quoteId}?fields=id`, { headers: credentials.headers });
-        if (crmRes.status === 204) return false;
-        if (!crmRes.ok) return true;
-        const crmData = await crmRes.json();
-        return !!crmData?.data?.[0]?.id;
-      } catch {
-        return true;
-      }
-    };
-    const archiveMissingCrmQuote = async (match) => {
-      const archived = {
-        ...match.quote_data,
-        archivedFromCrm: true,
-        archivedCrmQuoteId: match.crmQuoteId,
-        archivedCrmQuoteNumber: match.crmQuoteNumber,
-        archivedAt: new Date().toISOString(),
-        archivedReason: "CRM quote no longer exists",
-        customerApprovalStatus: "Archived",
-        crmQuoteId: "",
-        crmQuoteNumber: match.crmQuoteNumber ? `${match.crmQuoteNumber} (archived)` : "",
-      };
-      try {
-        await catalystApp.datastore().table("Quotes").updateRow({
-          ROWID: match.id,
-          quote_data: JSON.stringify(archived),
-        });
-      } catch (e) {
-        console.error("Failed to archive missing CRM quote state:", e);
-      }
-    };
-
-    const activeMatches = [];
+    const matchesByCrmQuoteId = new Map();
     for (const match of matches) {
-      if (!match.crmQuoteId || await isCrmQuoteActive(match.crmQuoteId)) {
-        activeMatches.push(match);
-      } else {
-        await archiveMissingCrmQuote(match);
-      }
+      if (!match.crmQuoteId) continue;
+      if (!matchesByCrmQuoteId.has(match.crmQuoteId)) matchesByCrmQuoteId.set(match.crmQuoteId, match);
     }
 
-    if (activeMatches.length === 0) {
-      return res.status(404).json({ success: false, error: "No app-created quote was found for this deal." });
+    if (crmQuotes.length === 0) {
+      return res.status(404).json({ success: false, error: "No CRM Quotes are associated with this Deal." });
     }
 
-    return res.status(200).json({ success: true, quote: activeMatches[0], count: activeMatches.length });
+    const quotes = crmQuotes
+      .map((crmQuote) => {
+        const crmQuoteId = cleanBasicText(crmQuote.id || "", 100);
+        const match = matchesByCrmQuoteId.get(crmQuoteId);
+        return {
+          id: match?.id || "",
+          quoteName: cleanBasicText(crmQuote.Subject || match?.quote_name || crmQuote.Quote_Number || "Untitled quote", 255),
+          crmQuoteId,
+          crmQuoteNumber: cleanBasicText(crmQuote.Quote_Number || match?.crmQuoteNumber || "", 100),
+          quoteVersion: match?.quoteVersion || 0,
+          createdAt: crmQuote.Created_Time || match?.created_at || "",
+          modifiedAt: crmQuote.Modified_Time || match?.modified_at || "",
+          modifiedByName: cleanBasicText(crmQuote.Modified_By?.name || "", 255),
+          modifiedByEmail: cleanBasicText(crmQuote.Modified_By?.email || "", 255),
+          approvalStatus: cleanBasicText(
+            crmQuote.Quote_Stage
+              || match?.quote_data?.customerApprovalStatus
+              || match?.quote_data?.quoteApproval?.status
+              || "",
+            100,
+          ),
+          companyName: cleanBasicText(match?.quote_data?.customer?.customer || "", 255),
+          contactName: cleanBasicText(match?.quote_data?.customer?.name || "", 255),
+          dealName: cleanBasicText(match?.quote_data?.crmDealName || "", 255),
+          editable: !!match,
+          unavailableReason: match ? "" : "Pricing-tool source data is not available for this CRM Quote.",
+        };
+      })
+      .filter((quote) => quote.crmQuoteId)
+      .sort((a, b) => new Date(b.modifiedAt || b.createdAt || 0).getTime() - new Date(a.modifiedAt || a.createdAt || 0).getTime());
+
+    const firstEditableQuote = quotes.find((quote) => quote.editable);
+    const firstEditableMatch = firstEditableQuote ? matchesByCrmQuoteId.get(firstEditableQuote.crmQuoteId) : null;
+
+    return res.status(200).json({
+      success: true,
+      quote: firstEditableMatch || null,
+      quotes,
+      count: quotes.length,
+      editableCount: quotes.filter((quote) => quote.editable).length,
+      dealName: quotes.find((quote) => quote.dealName)?.dealName || "",
+    });
   } catch (err) {
     console.error("GET /crm/deal-latest-quote-state error:", err.message, JSON.stringify(err, null, 2));
     return res.status(500).json({ success: false, error: err.message });
@@ -368,7 +509,7 @@ app.get("/crm/quote-state", async (req, res) => {
         const q = row.Quotes || {};
         let data = null;
         try {
-          data = typeof q.quote_data === "string" ? JSON.parse(q.quote_data) : q.quote_data;
+          data = decodeQuoteData(q.quote_data);
         } catch {
           data = null;
         }
@@ -427,7 +568,7 @@ app.post("/quotes", async (req, res) => {
 
     const inserted = await catalystApp.datastore().table("Quotes").insertRow({
       quote_name,
-      quote_data: typeof quote_data === "string" ? quote_data : JSON.stringify(quote_data),
+      quote_data: encodeQuoteData(quote_data),
     });
     return res.status(201).json({
       id: inserted.ROWID,
@@ -436,7 +577,7 @@ app.post("/quotes", async (req, res) => {
     });
   } catch (err) {
     console.error("POST /quotes error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return res.status(quoteDataErrorStatus(err)).json({ error: err.message, code: err.code || "QUOTE_SAVE_FAILED" });
   }
 });
 
@@ -451,13 +592,13 @@ app.get("/quotes/:id", async (req, res) => {
     return res.status(200).json({
       id: r.ROWID,
       quote_name: r.quote_name,
-      quote_data: r.quote_data,
+      quote_data: decodeQuoteData(r.quote_data),
       created_at: r.CREATEDTIME,
       modified_at: r.MODIFIEDTIME,
     });
   } catch (err) {
     console.error("GET /quotes/:id error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return res.status(quoteDataErrorStatus(err)).json({ error: err.message, code: err.code || "QUOTE_LOAD_FAILED" });
   }
 });
 
@@ -482,12 +623,32 @@ app.put("/quotes/:id", async (req, res) => {
 
     const payload = { ROWID: req.params.id };
     if (quote_name) payload.quote_name = quote_name;
-    if (quote_data) payload.quote_data = typeof quote_data === "string" ? quote_data : JSON.stringify(quote_data);
+    if (quote_data) {
+      payload.quote_data = encodeQuoteData(quote_data);
+    } else if (quote_name) {
+      // A name-only update is an explicit user rename. Preserve that choice so
+      // later saves do not replace it with the generated naming convention.
+      const currentRows = await catalystApp.zcql().executeZCQLQuery(
+        `SELECT quote_data FROM Quotes WHERE ROWID = ${req.params.id}`
+      );
+      const currentQuoteData = currentRows?.[0]?.Quotes?.quote_data;
+      let parsedQuoteData = {};
+      try {
+        parsedQuoteData = decodeQuoteData(currentQuoteData) || {};
+      } catch {
+        parsedQuoteData = {};
+      }
+      payload.quote_data = encodeQuoteData({
+        ...parsedQuoteData,
+        quoteNameMode: "manual",
+        quoteNameManuallyRenamed: true,
+      });
+    }
     const updated = await catalystApp.datastore().table("Quotes").updateRow(payload);
     return res.status(200).json({ id: updated.ROWID, quote_name: updated.quote_name });
   } catch (err) {
     console.error("PUT /quotes/:id error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return res.status(quoteDataErrorStatus(err)).json({ error: err.message, code: err.code || "QUOTE_UPDATE_FAILED" });
   }
 });
 
@@ -501,88 +662,92 @@ app.delete("/quotes/:id", async (req, res) => {
     return res.status(200).json({ deleted: id });
   } catch (err) {
     console.error("DELETE /quotes/:id error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return sendReadError(res,err);
   }
 });
-
-const packagingCostSeedItems = [
-  { category: "Packaging", itemName: "4g Jar", description: "", moq: "", landedCostEa: 0.13, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "5g Jar", description: "", moq: "", landedCostEa: 0.13, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "4g Powder Pump + Spray Bottle", description: "", moq: "", landedCostEa: 0.55, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "10g Powder Pump + Spray Bottle", description: "", moq: "", landedCostEa: 0.68, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "25g Powder Pump + Spray Bottle", description: "", moq: "", landedCostEa: 0.85, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "White Flip Caps", description: "", moq: "", landedCostEa: 0.05, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "Black Flip Caps", description: "", moq: "", landedCostEa: 0.05, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "50g Jars + Caps", description: "", moq: "", landedCostEa: 0.41, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "1kg Jugs", description: "", moq: "", landedCostEa: 4.59, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "1lb Jugs", description: "", moq: "", landedCostEa: 2.9, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "25g Jars + Caps", description: "", moq: "", landedCostEa: 0.6, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "4oz Tins", description: "", moq: "", landedCostEa: 0.55, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "45g Shaker Bottle + Caps", description: "", moq: "", landedCostEa: 0.43, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "White Flat Caps", description: "", moq: "", landedCostEa: 0.43, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "Black Flat Caps", description: "", moq: "", landedCostEa: 0.43, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "25g Pump Shrink Bands", description: "", moq: "", landedCostEa: 0.04, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "Hang Tabs", description: "", moq: "", landedCostEa: 0.01, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "Rimming Sugar Sachet Film", description: "", moq: "", landedCostEa: 0.01, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "Center Fold Pillow Packing Film", description: "Used for Michaels", moq: "", landedCostEa: 124.16, intakePackoutConfig: "" },
-  { category: "Packaging", itemName: "13\" Pillow Packing Film", description: "Used for FBA/Walmart/Michaels)", moq: "", landedCostEa: 49.13, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "4\" x 6\"", description: "", moq: "", landedCostEa: 0.01, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "3\" x 3\"", description: "", moq: "", landedCostEa: 0.81, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "Private Label 4g Jar", description: "", moq: "", landedCostEa: 0.02, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "4g Jar", description: "", moq: "", landedCostEa: 0.02, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "25g Jar", description: "", moq: "", landedCostEa: 0.05, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "25g Pump", description: "", moq: "", landedCostEa: 0.05, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "45g Jar", description: "", moq: "", landedCostEa: 0.05, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "45g Pump", description: "", moq: "", landedCostEa: 0.05, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "1lb Bag", description: "", moq: "", landedCostEa: 0.1, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "10g Pump", description: "", moq: "", landedCostEa: 0.03, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "4g Pump", description: "", moq: "", landedCostEa: 0.03, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "Printed Wing Tin Labels", description: "", moq: "", landedCostEa: 0.11, intakePackoutConfig: "" },
-  { category: "Labels", itemName: "Printed Black Tin Labels", description: "", moq: "", landedCostEa: 0.08, intakePackoutConfig: "" },
-];
 
 function toPackagingRow(item) {
   return {
     Category: item.category || "",
+    Subcategory: item.subcategory || "",
     Item_Name: item.itemName || "",
+    Vendor: item.vendor || "",
     Description: item.description || "",
     MOQ: item.moq || "",
     Landed_Cost_Ea: Number(item.landedCostEa) || 0,
+    Recent_Landed_Cost_Ea: Number(item.recentLandedCostEa) || 0,
+    Average_Landed_Cost_Ea: Number.isFinite(Number(item.averageLandedCostEa))
+      ? Number(item.averageLandedCostEa)
+      : Number(item.landedCostEa) || 0,
+    Landed_Cost_Sample_Count: Math.max(1, Math.trunc(Number(item.landedCostSampleCount) || 1)),
     Intake_Packout_Config: item.intakePackoutConfig || "",
   };
 }
 
 function fromPackagingRow(row) {
+  const description = row.Description || "";
+  const landedCostEa = Number(row.Landed_Cost_Ea) || 0;
+  const landedCostSampleCount = Math.max(1, Math.trunc(Number(row.Landed_Cost_Sample_Count) || 1));
+  const storedAverage = Number(row.Average_Landed_Cost_Ea);
   return {
     id: String(row.ROWID),
     category: row.Category || "",
+    subcategory: row.Subcategory || "",
     itemName: row.Item_Name || "",
-    description: row.Description || "",
+    vendor: row.Vendor || "",
+    description,
     moq: row.MOQ || "",
-    landedCostEa: Number(row.Landed_Cost_Ea) || 0,
+    landedCostEa,
+    recentLandedCostEa: landedCostSampleCount > 1 ? Number(row.Recent_Landed_Cost_Ea) || 0 : null,
+    averageLandedCostEa: Number.isFinite(storedAverage) && row.Average_Landed_Cost_Ea !== null &&
+      row.Average_Landed_Cost_Ea !== undefined && row.Average_Landed_Cost_Ea !== ""
+      ? storedAverage
+      : landedCostEa,
+    landedCostSampleCount,
     intakePackoutConfig: row.Intake_Packout_Config || "",
+    createdAt: row.CREATEDTIME || "",
+    modifiedAt: row.MODIFIEDTIME || "",
   };
 }
 
 function fromAuditRow(row) {
+  let details = row.Details || row.Item_Name || "";
+  let recordId = "";
+  let changes = [];
+  try {
+    const parsed = JSON.parse(details);
+    if (parsed && typeof parsed === "object") {
+      details = parsed.message || row.Item_Name || "";
+      recordId = String(parsed.recordId || "");
+      changes = Array.isArray(parsed.changes) ? parsed.changes : [];
+    }
+  } catch {
+    // Legacy audit details were stored as plain text.
+  }
+  const storedUser = String(row.User_Name || "").trim().toLowerCase();
+  const userEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(storedUser)
+    ? storedUser
+    : "Email unavailable (legacy entry)";
   return {
     id: String(row.ROWID),
     action: row.Action || "",
     itemName: row.Item_Name || "",
     at: row.Event_Time || row.CREATEDTIME || new Date().toISOString(),
-    user: row.User_Name || "Current user",
-    details: row.Details || row.Item_Name || "",
+    user: userEmail,
+    details,
+    recordId,
+    changes,
   };
 }
 
-async function insertPackagingAudit(catalystApp, action, itemName, details) {
+async function insertPackagingAudit(catalystApp, action, itemName, details, userEmail, recordId = "", changes = []) {
   try {
     await catalystApp.datastore().table(PACKAGING_AUDIT_TABLE).insertRow({
       Event_Time: new Date().toISOString(),
-      User_Name: "Current user",
+      User_Name: userEmail,
       Action: action,
       Item_Name: itemName || "",
-      Details: details || itemName || "",
+      Details: JSON.stringify({ message: details || itemName || "", recordId: String(recordId || ""), changes }),
     });
   } catch (err) {
     console.error("Packaging audit insert error:", err.message);
@@ -591,88 +756,205 @@ async function insertPackagingAudit(catalystApp, action, itemName, details) {
 
 async function getPackagingItems(catalystApp) {
   const rows = await catalystApp.zcql().executeZCQLQuery(
-    `SELECT ROWID, Category, Item_Name, Description, MOQ, Landed_Cost_Ea, Intake_Packout_Config FROM ${PACKAGING_COST_TABLE}`
+    `SELECT ROWID, Category, Subcategory, Item_Name, Vendor, Description, MOQ, Landed_Cost_Ea, Recent_Landed_Cost_Ea, Average_Landed_Cost_Ea, Landed_Cost_Sample_Count, Intake_Packout_Config, CREATEDTIME, MODIFIEDTIME FROM ${PACKAGING_COST_TABLE}`
   );
   return (rows || []).map((result) => fromPackagingRow(result[PACKAGING_COST_TABLE]));
 }
 
+async function getPackagingItem(catalystApp, id) {
+  if (!/^\d+$/.test(String(id))) throw new Error("Invalid packaging cost record ID");
+  const rows = await catalystApp.zcql().executeZCQLQuery(
+    `SELECT ROWID, Category, Subcategory, Item_Name, Vendor, Description, MOQ, Landed_Cost_Ea, Recent_Landed_Cost_Ea, Average_Landed_Cost_Ea, Landed_Cost_Sample_Count, Intake_Packout_Config, CREATEDTIME, MODIFIEDTIME FROM ${PACKAGING_COST_TABLE} WHERE ROWID = ${id}`
+  );
+  const row = rows?.[0]?.[PACKAGING_COST_TABLE];
+  return row ? fromPackagingRow(row) : null;
+}
+
+const PACKAGING_AUDIT_FIELDS = [
+  ["category", "Category"],
+  ["subcategory", "Subcategory"],
+  ["itemName", "Item Name"],
+  ["vendor", "Vendor"],
+  ["description", "Description"],
+  ["moq", "MOQ"],
+  ["landedCostEa", "Current Landed Cost / Ea"],
+  ["intakePackoutConfig", "Intake Packout Configuration"],
+];
+
+function packagingItemChanges(before, after) {
+  return PACKAGING_AUDIT_FIELDS.flatMap(([field, label]) => {
+    const previousValue = before?.[field] ?? "";
+    const nextValue = after?.[field] ?? "";
+    return String(previousValue) === String(nextValue)
+      ? []
+      : [{ field, label, before: previousValue, after: nextValue }];
+  });
+}
+
+function normalizePackagingIdentity(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+function validatePackagingItems(value) {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new Error("Import must contain at least one packaging cost row");
+  }
+  if (value.length > 1000) {
+    throw new Error("Import cannot contain more than 1,000 rows");
+  }
+
+  return value.map((item, index) => {
+    const sourceCategory = normalizePackagingIdentity(item?.category);
+    const itemName = normalizePackagingIdentity(item?.itemName);
+    const description = String(item?.description || "").trim();
+    const landedCostEa = Number(item?.landedCostEa);
+    if (!sourceCategory) throw new Error(`Row ${index + 2}: Category is required`);
+    if (!itemName) throw new Error(`Row ${index + 2}: Item name is required`);
+    if (!Number.isFinite(landedCostEa) || landedCostEa < 0) {
+      throw new Error(`Row ${index + 2}: Landed cost/ea must be zero or greater`);
+    }
+    return {
+      category: sourceCategory,
+      subcategory: normalizePackagingIdentity(item?.subcategory),
+      itemName,
+      vendor: normalizePackagingIdentity(item?.vendor),
+      description,
+      moq: String(item?.moq || "").trim(),
+      landedCostEa,
+      recentLandedCostEa: null,
+      averageLandedCostEa: landedCostEa,
+      landedCostSampleCount: 1,
+      intakePackoutConfig: String(item?.intakePackoutConfig || "").trim(),
+    };
+  });
+}
+
 app.get("/packaging-costs", async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     const catalystApp = catalyst.initialize(req);
-    let items = await getPackagingItems(catalystApp);
-    if (items.length === 0) {
-      const table = catalystApp.datastore().table(PACKAGING_COST_TABLE);
-      const inserted = [];
-      for (const item of packagingCostSeedItems) {
-        inserted.push(await table.insertRow(toPackagingRow(item)));
-      }
-      items = inserted.map(fromPackagingRow);
-      await insertPackagingAudit(catalystApp, "Seeded database", "Packaging cost database", `${items.length} rows`);
-    }
-    items.sort((a, b) => a.itemName.localeCompare(b.itemName));
+    const items = await getPackagingItems(catalystApp);
+    items.sort((a, b) =>
+      a.category.localeCompare(b.category) ||
+      a.subcategory.localeCompare(b.subcategory) ||
+      a.itemName.localeCompare(b.itemName)
+    );
     return res.status(200).json({ data: items });
   } catch (err) {
     console.error("GET /packaging-costs error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return sendReadError(res,err);
   }
 });
 
 app.post("/packaging-costs", async (req, res) => {
   try {
     const catalystApp = catalyst.initialize(req);
-    const inserted = await catalystApp.datastore().table(PACKAGING_COST_TABLE).insertRow(toPackagingRow(req.body || {}));
+    const validatedItem = validatePackagingItems([req.body || {}])[0];
+    const inserted = await catalystApp.datastore().table(PACKAGING_COST_TABLE).insertRow(toPackagingRow(validatedItem));
     const item = fromPackagingRow(inserted);
-    await insertPackagingAudit(catalystApp, "Added row", item.itemName, item.itemName);
+    await insertPackagingAudit(catalystApp, "Added row", item.itemName, item.itemName, req.jdiUser.email, item.id);
     return res.status(201).json({ data: item });
   } catch (err) {
     console.error("POST /packaging-costs error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return sendReadError(res,err);
   }
 });
 
-app.post("/packaging-costs/reset-to-seed", async (req, res) => {
+app.post("/packaging-costs/import", async (req, res) => {
   try {
     const catalystApp = catalyst.initialize(req);
+    const incomingItems = validatePackagingItems(req.body?.items);
     const existingItems = await getPackagingItems(catalystApp);
+    const table = catalystApp.datastore().table(PACKAGING_COST_TABLE);
+    const inserted = [];
+    try {
+      for (const item of incomingItems) {
+        inserted.push(await table.insertRow(toPackagingRow(item)));
+      }
+    } catch (insertError) {
+      for (const row of inserted) {
+        try {
+          await catalystApp.zcql().executeZCQLQuery(
+            `DELETE FROM ${PACKAGING_COST_TABLE} WHERE ROWID = ${row.ROWID}`
+          );
+        } catch (rollbackError) {
+          console.error("Packaging import rollback error:", rollbackError.message);
+        }
+      }
+      throw insertError;
+    }
+
     for (const item of existingItems) {
       await catalystApp.zcql().executeZCQLQuery(
         `DELETE FROM ${PACKAGING_COST_TABLE} WHERE ROWID = ${item.id}`
       );
     }
 
-    const table = catalystApp.datastore().table(PACKAGING_COST_TABLE);
-    const inserted = [];
-    for (const item of packagingCostSeedItems) {
-      inserted.push(await table.insertRow(toPackagingRow(item)));
-    }
-
-    const items = inserted.map(fromPackagingRow).sort((a, b) => a.itemName.localeCompare(b.itemName));
+    const items = inserted.map(fromPackagingRow).sort((a, b) =>
+      a.category.localeCompare(b.category) ||
+      a.subcategory.localeCompare(b.subcategory) ||
+      a.itemName.localeCompare(b.itemName)
+    );
     await insertPackagingAudit(
       catalystApp,
       "Replaced database",
       "Packaging cost database",
-      `Deleted ${existingItems.length} rows and inserted ${items.length} rows`
+      `CSV import replaced ${existingItems.length} rows with ${items.length} rows`,
+      req.jdiUser.email
     );
+    for (const item of items) {
+      await insertPackagingAudit(catalystApp, "Imported row", item.itemName, item.itemName, req.jdiUser.email, item.id);
+    }
     return res.status(200).json({ data: items, deleted: existingItems.length, inserted: items.length });
   } catch (err) {
-    console.error("POST /packaging-costs/reset-to-seed error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    console.error("POST /packaging-costs/import error:", err.message, JSON.stringify(err, null, 2));
+    const status = /Import|Row \d+:|1,000 rows/.test(err.message) ? 400 : 500;
+    return res.status(status).json({ error: err.message, details: err });
   }
 });
 
 app.put("/packaging-costs/:id", async (req, res) => {
   try {
     const catalystApp = catalyst.initialize(req);
+    const existingItem = await getPackagingItem(catalystApp, req.params.id);
+    if (!existingItem) return res.status(404).json({ error: "Packaging cost item not found" });
+    const validatedItem = validatePackagingItems([req.body || {}])[0];
+    const costChanged = validatedItem.landedCostEa !== existingItem.landedCostEa;
+    const priorSampleCount = Math.max(1, existingItem.landedCostSampleCount || 1);
+    const costHistory = costChanged
+      ? {
+          recentLandedCostEa: existingItem.landedCostEa,
+          averageLandedCostEa:
+            ((existingItem.averageLandedCostEa * priorSampleCount) + validatedItem.landedCostEa) /
+            (priorSampleCount + 1),
+          landedCostSampleCount: priorSampleCount + 1,
+        }
+      : {
+          recentLandedCostEa: existingItem.recentLandedCostEa,
+          averageLandedCostEa: existingItem.averageLandedCostEa,
+          landedCostSampleCount: priorSampleCount,
+        };
     const updated = await catalystApp.datastore().table(PACKAGING_COST_TABLE).updateRow({
       ROWID: req.params.id,
-      ...toPackagingRow(req.body || {}),
+      ...toPackagingRow({ ...validatedItem, ...costHistory }),
     });
     const item = fromPackagingRow(updated);
-    await insertPackagingAudit(catalystApp, "Updated row", item.itemName, item.itemName);
+    const changes = packagingItemChanges(existingItem, item);
+    if (changes.length > 0) {
+      await insertPackagingAudit(
+        catalystApp,
+        "Updated row",
+        item.itemName,
+        `${changes.length} field${changes.length === 1 ? "" : "s"} changed`,
+        req.jdiUser.email,
+        item.id,
+        changes
+      );
+    }
     return res.status(200).json({ data: item });
   } catch (err) {
     console.error("PUT /packaging-costs/:id error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return sendReadError(res,err);
   }
 });
 
@@ -682,11 +964,18 @@ app.delete("/packaging-costs/:id", async (req, res) => {
     await catalystApp.zcql().executeZCQLQuery(
       `DELETE FROM ${PACKAGING_COST_TABLE} WHERE ROWID = ${req.params.id}`
     );
-    await insertPackagingAudit(catalystApp, "Deleted row", req.query.name || "Packaging item", req.query.name || req.params.id);
+    await insertPackagingAudit(
+      catalystApp,
+      "Deleted row",
+      req.query.name || "Packaging item",
+      req.query.name || req.params.id,
+      req.jdiUser.email,
+      req.params.id
+    );
     return res.status(200).json({ deleted: req.params.id });
   } catch (err) {
     console.error("DELETE /packaging-costs/:id error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return sendReadError(res,err);
   }
 });
 
@@ -701,7 +990,26 @@ app.get("/packaging-costs/audit", async (req, res) => {
     return res.status(200).json({ data: audit.slice(0, 100) });
   } catch (err) {
     console.error("GET /packaging-costs/audit error:", err.message, JSON.stringify(err, null, 2));
-    return res.status(500).json({ error: err.message, details: err });
+    return sendReadError(res,err);
+  }
+});
+
+app.get("/packaging-costs/:id/audit", async (req, res) => {
+  try {
+    const recordId = String(req.params.id);
+    if (!/^\d+$/.test(recordId)) return res.status(400).json({ error: "Invalid packaging cost record ID" });
+    const catalystApp = catalyst.initialize(req);
+    const rows = await catalystApp.zcql().executeZCQLQuery(
+      `SELECT ROWID, Event_Time, User_Name, Action, Item_Name, Details, CREATEDTIME FROM ${PACKAGING_AUDIT_TABLE}`
+    );
+    const audit = (rows || [])
+      .map((result) => fromAuditRow(result[PACKAGING_AUDIT_TABLE]))
+      .filter((entry) => entry.recordId === recordId)
+      .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+    return res.status(200).json({ data: audit });
+  } catch (err) {
+    console.error("GET /packaging-costs/:id/audit error:", err.message, JSON.stringify(err, null, 2));
+    return sendReadError(res,err);
   }
 });
 
@@ -817,10 +1125,14 @@ app.get("/crm/search-accounts", async (req, res) => {
 });
 
 app.get("/crm/search-deals", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  const searchTerm = cleanBasicText(req.query.q || "", 100);
   const accountIdOrDealId = cleanBasicText(req.query.accountId || req.query.crmAccountId || "", 100);
-  const accountName = cleanBasicText(req.query.accountName || req.query.company || req.query.q || "", 255);
+  const contactId = cleanBasicText(req.query.contactId || req.query.crmContactId || "", 100);
+  const accountName = cleanBasicText(req.query.accountName || req.query.company || "", 255);
 
-  if (!accountIdOrDealId && accountName.length < 2) return res.json({ data: [] });
+  if (searchTerm && searchTerm.length < 2) return res.status(400).json({data:[],error:"Enter at least 2 characters to search CRM deals."});
+  if (!searchTerm && !contactId && !accountIdOrDealId && accountName.length < 2) return res.json({ data: [] });
 
   try {
     const catalystApp = catalyst.initialize(req);
@@ -828,6 +1140,15 @@ app.get("/crm/search-deals", async (req, res) => {
     const headers = { ...credentials.headers };
     const base = "https://www.zohoapis.com/crm/v2";
     const dealFields = "id,Deal_Name,Stage,Created_Time,Modified_Time,Closing_Date,Account_Name,Contact_Name,Owner";
+    const readZohoJson = async (response) => {
+      const body = await response.text();
+      if (!body.trim()) return {};
+      try {
+        return JSON.parse(body);
+      } catch {
+        throw new Error(`Zoho CRM returned an invalid response (${response.status})`);
+      }
+    };
 
     const normalizeDeals = (deals) => (deals || [])
       .map((deal) => ({
@@ -850,50 +1171,79 @@ app.get("/crm/search-deals", async (req, res) => {
       new Date(a.modifiedTime || a.createdTime || 0).getTime()
     ));
 
-    let deals = [];
-    let accountId = accountIdOrDealId;
+    // An explicit search spans Deals, independent of the current account/contact.
+    // Use Zoho's word parameter instead of interpolating user input into criteria.
+    if (searchTerm) {
+      const searchRes = await fetch(`https://www.zohoapis.com/crm/v8/Deals/search?word=${encodeURIComponent(searchTerm)}&fields=${dealFields}&per_page=100`, {headers});
+      const searchData = await readZohoJson(searchRes);
+      if (!searchRes.ok && searchRes.status !== 204) return res.status(searchRes.status).json({data:[],error:searchData?.message || "Could not search CRM deals. Please retry."});
+      return res.json({data:sortRecent(normalizeDeals(searchData?.data)),more:!!searchData?.info?.more_records});
+    }
 
-    if (accountId) {
+    const fetchRelatedDeals = async (moduleName, recordId) => {
       const relatedRes = await fetch(
-        `${base}/Accounts/${accountId}/Deals?fields=${dealFields}&per_page=7`,
+        `${base}/${moduleName}/${recordId}/Deals?fields=${dealFields}&per_page=200`,
         { headers }
       );
-      const relatedData = await relatedRes.json();
-      if (relatedRes.ok) {
-        deals = normalizeDeals(relatedData?.data);
-      } else {
-        const dealRes = await fetch(
-          `${base}/Deals/${accountId}?fields=id,Account_Name`,
-          { headers }
-        );
-        const dealData = await dealRes.json();
-        accountId = dealData?.data?.[0]?.Account_Name?.id || "";
-        if (accountId) {
-          const accountDealsRes = await fetch(
-            `${base}/Accounts/${accountId}/Deals?fields=${dealFields}&per_page=7`,
-            { headers }
-          );
-          const accountDealsData = await accountDealsRes.json();
-          deals = normalizeDeals(accountDealsData?.data);
-        }
+      const relatedData = await readZohoJson(relatedRes);
+      if (!relatedRes.ok && relatedRes.status !== 204) {
+        throw new Error(relatedData?.message || `Could not load deals for CRM ${moduleName.slice(0, -1).toLowerCase()} ${recordId}`);
+      }
+      return normalizeDeals(relatedData?.data);
+    };
+    const fetchAccountDeals = async (accountId) => {
+      const relatedDeals = await fetchRelatedDeals("Accounts", accountId);
+      return relatedDeals.filter((deal) => !deal.accountId || deal.accountId === accountId);
+    };
+
+    let deals = [];
+    let accountId = "";
+
+    if (contactId) {
+      try {
+        deals = await fetchRelatedDeals("Contacts", contactId);
+      } catch (contactError) {
+        console.error("CRM contact deal lookup error:", contactError.message);
       }
     }
 
-    if (deals.length === 0 && accountName.length >= 2) {
+    if (deals.length === 0 && accountIdOrDealId) {
+      const accountRes = await fetch(
+        `${base}/Accounts/${accountIdOrDealId}?fields=id,Account_Name`,
+        { headers }
+      );
+      const accountData = await readZohoJson(accountRes);
+      accountId = accountData?.data?.[0]?.id || "";
+
+      if (!accountId) {
+        const dealRes = await fetch(
+          `${base}/Deals/${accountIdOrDealId}?fields=id,Account_Name`,
+          { headers }
+        );
+        const dealData = await readZohoJson(dealRes);
+        accountId = dealData?.data?.[0]?.Account_Name?.id || "";
+      }
+
+      if (accountId) deals = await fetchAccountDeals(accountId);
+    }
+
+    // Use the account name only when no supplied CRM ID could be resolved. An
+    // account with zero deals should stay empty instead of leaking name matches.
+    if (deals.length === 0 && !accountId && accountName.length >= 2) {
       const accountCriteria = encodeURIComponent(`(Account_Name:equals:${accountName})`);
       const accountRes = await fetch(
         `${base}/Accounts/search?criteria=${accountCriteria}&fields=id,Account_Name`,
         { headers }
       );
-      const accountData = await accountRes.json();
+      const accountData = await readZohoJson(accountRes);
       const accountIds = (accountData?.data || []).map((account) => account.id).filter(Boolean).slice(0, 3);
       const dealGroups = await Promise.all(accountIds.map(async (id) => {
-        const relatedRes = await fetch(
-          `${base}/Accounts/${id}/Deals?fields=${dealFields}&per_page=7`,
-          { headers }
-        );
-        const relatedData = await relatedRes.json();
-        return normalizeDeals(relatedData?.data);
+        try {
+          return await fetchAccountDeals(id);
+        } catch (accountError) {
+          console.error("CRM account deal lookup error:", accountError.message);
+          return [];
+        }
       }));
       deals = dealGroups.flat();
     }
@@ -905,12 +1255,89 @@ app.get("/crm/search-deals", async (req, res) => {
         seen.add(deal.dealId);
         return true;
       })
-      .slice(0, 7);
+      .slice(0, 100);
 
     return res.status(200).json({ data: uniqueRecent });
   } catch (err) {
     console.error("CRM deal search error:", err.message, err.stack);
     return res.json({ data: [], error: err.message });
+  }
+});
+
+app.get("/crm/contact", async (req, res) => {
+  const contactId = cleanBasicText(req.query.contactId || req.query.crmContactId || "", 100);
+  if (!/^\d+$/.test(contactId)) {
+    return res.status(400).json({ success: false, data: null, error: "contactId is required" });
+  }
+
+  try {
+    const catalystApp = catalyst.initialize(req);
+    const credentials = await catalystApp.connections().getConnectionCredentials("zohocrm");
+    const headers = { ...credentials.headers };
+    const base = "https://www.zohoapis.com/crm/v2";
+    const contactRes = await fetch(
+      `${base}/Contacts/${contactId}?fields=id,Full_Name,First_Name,Last_Name,Email,Phone,Mobile,Account_Name,Owner`,
+      { headers }
+    );
+    const contactData = await contactRes.json();
+    const contact = contactData?.data?.[0];
+
+    if (!contactRes.ok || !contact?.id) {
+      return res.status(contactRes.status === 204 ? 404 : contactRes.status).json({
+        success: false,
+        data: null,
+        error: contactData?.data?.[0]?.message || contactData?.message || "CRM contact was not found",
+        details: contactData,
+      });
+    }
+
+    const accountId = cleanBasicText(contact.Account_Name?.id || "", 100);
+    let company = cleanBasicText(contact.Account_Name?.name || "", 255);
+    let customerId = "";
+    let accountPhone = "";
+
+    if (accountId) {
+      try {
+        const accountRes = await fetch(
+          `${base}/Accounts/${accountId}?fields=id,Account_Name,Auto_Account_Record,Account_Number,Auto_Number,Customer_ID,Phone`,
+          { headers }
+        );
+        const accountData = await accountRes.json();
+        const account = accountData?.data?.[0];
+        if (accountRes.ok && account) {
+          company = cleanBasicText(account.Account_Name || company, 255);
+          customerId = cleanBasicText(
+            account.Auto_Account_Record || account.Account_Number || account.Auto_Number || account.Customer_ID || "",
+            100
+          );
+          accountPhone = cleanBasicText(account.Phone || "", 100);
+        }
+      } catch (accountError) {
+        console.error("CRM contact account lookup error:", accountError);
+      }
+    }
+
+    const contactName = cleanBasicText(
+      contact.Full_Name || [contact.First_Name, contact.Last_Name].filter(Boolean).join(" "),
+      255
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        contactId: cleanBasicText(contact.id, 100),
+        contactName,
+        email: cleanBasicText(contact.Email || "", 255),
+        phone: cleanBasicText(contact.Phone || contact.Mobile || accountPhone, 100),
+        company,
+        customerId,
+        accountId,
+        salesRep: cleanBasicText(contact.Owner?.name || "", 255),
+      },
+    });
+  } catch (err) {
+    console.error("CRM contact fetch error:", err.message, err.stack);
+    return res.status(500).json({ success: false, data: null, error: err.message });
   }
 });
 
@@ -929,7 +1356,7 @@ app.get("/crm/deal-contact", async (req, res) => {
     const base = "https://www.zohoapis.com/crm/v2";
 
     // 1. Get the Deal to find the Account ID
-    const dealUrl = `${base}/Deals/${dealId}?fields=Account_Name,Phone,Mobile,Email`;
+    const dealUrl = `${base}/Deals/${dealId}?fields=Deal_Name,Account_Name,Contact_Name,Phone,Mobile,Email,Owner`;
     console.log("Fetching deal:", dealUrl);
     const dealRes = await fetch(dealUrl, { headers });
     const dealData = await dealRes.json();
@@ -938,6 +1365,7 @@ app.get("/crm/deal-contact", async (req, res) => {
 
     const deal = dealData?.data?.[0];
     const accountId = deal?.Account_Name?.id ?? null;
+    let accountName = deal?.Account_Name?.name || "";
     console.log("Account ID:", accountId);
     console.log("Deal phone:", deal?.Phone);
     console.log("Deal mobile:", deal?.Mobile);
@@ -956,10 +1384,10 @@ app.get("/crm/deal-contact", async (req, res) => {
       const contact = contactData?.data?.[0];
       console.log("Contact fields:", Object.keys(contact || {}));
       if (contact) {
-        phone       = contact.Phone || contact.Mobile || deal?.Phone || deal?.Mobile || "";
-        email       = contact.Email || deal?.Email || "";
-        contactName = contact.Full_Name || contact.Name || "";
-        contactId   = contact.id || "";
+        contactId = contact.id || contact.Contact_Name?.id || "";
+        phone = contact.Phone || contact.Mobile || deal?.Phone || deal?.Mobile || "";
+        email = contact.Email || deal?.Email || "";
+        contactName = contact.Full_Name || contact.Name || contact.Contact_Name?.name || "";
       } else {
         phone = deal?.Phone || deal?.Mobile || "";
         email = deal?.Email || "";
@@ -968,6 +1396,29 @@ app.get("/crm/deal-contact", async (req, res) => {
       console.error("Contact roles fetch error:", e);
       phone = deal?.Phone || deal?.Mobile || "";
       email = deal?.Email || "";
+    }
+
+    // Contact_Roles commonly returns only the contact identity. Fetch the full
+    // record so email, phone, account, and owner data are available reliably.
+    contactId = contactId || deal?.Contact_Name?.id || "";
+    contactName = contactName || deal?.Contact_Name?.name || "";
+    if (contactId) {
+      try {
+        const contactUrl = `${base}/Contacts/${contactId}?fields=id,Full_Name,First_Name,Last_Name,Email,Phone,Mobile,Account_Name`;
+        const contactRes = await fetch(contactUrl, { headers });
+        const contactData = await contactRes.json();
+        const contact = contactData?.data?.[0];
+        if (contactRes.ok && contact) {
+          contactName = contact.Full_Name
+            || [contact.First_Name, contact.Last_Name].filter(Boolean).join(" ")
+            || contactName;
+          email = contact.Email || email;
+          phone = contact.Phone || contact.Mobile || phone;
+          accountName = contact.Account_Name?.name || accountName;
+        }
+      } catch (e) {
+        console.error("Contact detail fetch error:", e);
+      }
     }
 
     // 3. Get the Account's customer number
@@ -983,6 +1434,7 @@ app.get("/crm/deal-contact", async (req, res) => {
 
         const account = accountData?.data?.[0];
         console.log("All account fields:", Object.keys(account || {}));
+        accountName = account?.Account_Name || accountName;
         accountNumber = account?.Auto_Account_Record
                      || account?.Account_Number
                      || account?.Auto_Number
@@ -994,15 +1446,19 @@ app.get("/crm/deal-contact", async (req, res) => {
       }
     }
 
-    console.log("Final values:", { phone, email, contactName, contactId, accountNumber });
+    console.log("Final values:", { phone, email, contactName, contactId, accountId, accountName, accountNumber });
 
     res.json({
       data: {
         phone,
         email,
+        dealName: deal?.Deal_Name || "",
         contactName,
         contactId,
+        accountId,
+        accountName,
         accountNumber,
+        salesRep: cleanBasicText(deal?.Owner?.name || "", 255),
       },
     });
   } catch (err) {
@@ -1047,7 +1503,7 @@ app.post("/crm/push-quote", async (req, res) => {
     const getDealQuotes = async (id) => {
       if (!id) return { existingQuotes: [], lookup: { success: false, reason: "No deal ID." } };
       try {
-        const relatedRes = await fetch(`${base}/Deals/${id}/Quotes?fields=id,Subject,Quote_Number,Created_Time`, { headers });
+        const relatedRes = await fetch(`${base}/Deals/${id}/Quotes?fields=id,Subject,Quote_Number,Description,PDF_Download_URL,Created_Time,Modified_Time`, { headers });
         if (relatedRes.status === 204) {
           return { existingQuotes: [], lookup: { success: true, status: relatedRes.status } };
         }
@@ -1077,7 +1533,7 @@ app.post("/crm/push-quote", async (req, res) => {
     const getCrmQuoteDetails = async (id) => {
       if (!id) return null;
       try {
-        const quoteLookupRes = await fetch(`${base}/Quotes/${id}?fields=id,Quote_Number,Subject`, { headers });
+        const quoteLookupRes = await fetch(`${base}/Quotes/${id}?fields=id,Quote_Number,Subject,Quote_Event_Type,Deal_Name,Approval_Status,Quote_Stage,Approved_Date,Approved_By`, { headers });
         const quoteLookupData = await quoteLookupRes.json();
         if (!quoteLookupRes.ok) {
           console.error("CRM Quote detail lookup failed:", quoteLookupRes.status, JSON.stringify(quoteLookupData));
@@ -1139,6 +1595,40 @@ app.post("/crm/push-quote", async (req, res) => {
         attempts,
       };
     };
+    const resolveCrmUserByName = async (name) => {
+      const normalizedName = cleanText(name, 255).toLowerCase();
+      if (!normalizedName) return { userId: null, user: null, error: "No sales representative was provided." };
+
+      const attempts = [];
+      for (const type of ["ActiveUsers", "AllUsers"]) {
+        const usersRes = await fetch(`https://www.zohoapis.com/crm/v8/users?type=${type}`, { headers });
+        const usersData = await usersRes.json();
+        const users = Array.isArray(usersData?.users) ? usersData.users : [];
+        const match = users.find(user => {
+          const candidate = cleanText(user.full_name || user.name || "", 255).toLowerCase();
+          return candidate === normalizedName;
+        });
+        attempts.push({
+          type,
+          ok: usersRes.ok,
+          status: usersRes.status,
+          message: zohoErrorText(usersData),
+          details: usersRes.ok ? undefined : usersData,
+        });
+        if (usersRes.ok && match?.id) return { userId: match.id, user: match, error: "", attempts };
+      }
+
+      const failedAttempt = attempts.find(attempt => !attempt.ok);
+      return {
+        userId: null,
+        user: null,
+        status: failedAttempt?.status,
+        error: failedAttempt
+          ? `CRM users lookup failed while assigning ${name}: ${failedAttempt.message || `HTTP ${failedAttempt.status}`}.`
+          : `No active CRM user matched the selected Sales Representative, ${name}.`,
+        attempts,
+      };
+    };
     const dealId = body.crmDealId || body.crmAccountId || null;
     let contactId = body.crmContactId || null;
     let accountId = null;
@@ -1147,18 +1637,51 @@ app.post("/crm/push-quote", async (req, res) => {
 
     if (dealId) {
       try {
-        const dealLookup = await fetch(
-          `${base}/Deals/${dealId}?fields=id,Deal_Name,Stage,Account_Name,Contact_Name`,
-          { headers }
-        );
-        const dealData = await dealLookup.json();
-        const deal = dealData?.data?.[0];
+        const deal = await readCrmDeal(fetch, base, headers, dealId);
         dealName = deal?.Deal_Name || "";
         dealStage = deal?.Stage || "";
         accountId = deal?.Account_Name?.id || null;
         contactId = contactId || deal?.Contact_Name?.id || null;
       } catch (e) {
         console.error("Deal lookup for Quote association failed:", e);
+        return res.status(e.status || 502).json({success:false,code:e.code || "CRM_DEAL_LOOKUP_FAILED",error:e.message});
+      }
+    }
+
+    const salesRepresentative = cleanText(body.salesRepresentative || "", 255);
+    let dealOwnerUpdate = { success: false, skipped: true, reason: "No sales representative was selected." };
+    if (dealId && salesRepresentative) {
+      const ownerLookup = await resolveCrmUserByName(salesRepresentative);
+      if (!ownerLookup.userId) {
+        return res.status(422).json({
+          success: false,
+          error: ownerLookup.error,
+          dealOwnerUpdate: { success: false, salesRepresentative, lookup: ownerLookup },
+        });
+      }
+
+      const ownerUpdateRes = await fetch(`${base}/Deals/${dealId}`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ data: [{ Owner: { id: ownerLookup.userId } }] }),
+      });
+      const ownerUpdateData = await ownerUpdateRes.json();
+      const ownerUpdated = ownerUpdateRes.ok && ownerUpdateData?.data?.[0]?.status === "success";
+      dealOwnerUpdate = {
+        success: ownerUpdated,
+        skipped: false,
+        salesRepresentative,
+        ownerId: ownerLookup.userId,
+        status: ownerUpdateRes.status,
+        message: zohoErrorText(ownerUpdateData),
+        details: ownerUpdateData,
+      };
+      if (!ownerUpdated) {
+        return res.status(422).json({
+          success: false,
+          error: `Could not assign ${salesRepresentative} as the CRM Deal Owner: ${dealOwnerUpdate.message || "CRM rejected the Owner update"}.`,
+          dealOwnerUpdate,
+        });
       }
     }
 
@@ -1288,26 +1811,67 @@ app.post("/crm/push-quote", async (req, res) => {
     ).toISOString().split("T")[0];
 
     const productLabel = cleanText(body.productName || body.customerName || dealName || "Quote", 160);
-    const { version: quoteVersion, existingQuotes, lookup: existingQuoteLookup } = await getDealQuoteVersion(dealId);
-    const quoteEventType = existingQuotes.length === 0 ? "First Quote" : "Additional Quote";
+    let requestedCrmQuoteId = cleanText(body.crmQuoteId || "", 100);
+    const appQuoteId = cleanText(body.quoteId || "", 100);
+    if (!requestedCrmQuoteId && /^\d+$/.test(appQuoteId)) {
+      try {
+        const savedRows = await catalystApp.zcql().executeZCQLQuery(
+          `SELECT quote_data FROM Quotes WHERE ROWID = ${appQuoteId}`
+        );
+        const savedValue = savedRows?.[0]?.Quotes?.quote_data;
+        const savedData = decodeQuoteData(savedValue);
+        requestedCrmQuoteId = cleanText(savedData?.crmQuoteId || "", 100);
+      } catch (e) {
+        console.error("Could not recover CRM Quote ID from saved quote:", e);
+      }
+    }
+    if (!requestedCrmQuoteId && /^\d+$/.test(appQuoteId) && dealId) {
+      const dealQuoteResult = await getDealQuotes(dealId);
+      const identityMarker = `App Draft ID: ${appQuoteId}`;
+      const matchingQuotes = dealQuoteResult.existingQuotes
+        .filter((quote) => String(quote.Description || "").includes(identityMarker))
+        .sort((a, b) => new Date(a.Created_Time || 0).getTime() - new Date(b.Created_Time || 0).getTime());
+      requestedCrmQuoteId = cleanText(matchingQuotes[0]?.id || "", 100);
+    }
+    const existingCrmQuote = requestedCrmQuoteId ? await getCrmQuoteDetails(requestedCrmQuoteId) : null;
+    if (requestedCrmQuoteId && !existingCrmQuote?.id) {
+      return res.status(404).json({
+        success: false,
+        error: "The linked CRM Quote no longer exists. Clear the archived link or use Save New before sending another quote.",
+      });
+    }
+    const isUpdatingExisting = !!existingCrmQuote?.id;
+    const { version: nextDealQuoteVersion, existingQuotes, lookup: existingQuoteLookup } = await getDealQuoteVersion(dealId);
+    const requestedQuoteVersion = asNumber(body.quoteVersion, 0);
+    const quoteVersion = requestedQuoteVersion > 0
+      ? requestedQuoteVersion
+      : isUpdatingExisting ? 1 : nextDealQuoteVersion;
+    const quoteEventType = isUpdatingExisting
+      ? cleanText(existingCrmQuote.Quote_Event_Type || "", 100) || (existingQuotes.length <= 1 ? "First Quote" : "Additional Quote")
+      : existingQuotes.length === 0 ? "First Quote" : "Additional Quote";
     const stagesThatShouldNotAutoMove = ["Quote Created", "Quote Sent", "Invoice Sent", "Final Review", "Closed/Won", "Closed Won", "Closed Lost", "Closed-Lost to Competition"];
     const pdfDownloadUrlFieldApiName = cleanText(body.pdfDownloadUrlFieldApiName || "PDF_Download_URL", 100);
     const appQuotePdfDownloadUrl = body.quoteId && pdfDownloadUrlFieldApiName
-      ? `https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api/crm/quote-pdf-by-app-quote?appQuoteId=${encodeURIComponent(cleanText(body.quoteId, 100))}`
+      ? publicApiUrl(req, `/crm/quote-pdf-by-app-quote?appQuoteId=${encodeURIComponent(cleanText(body.quoteId, 100))}`)
       : "";
     const dealUrl = dealId
       ? `https://crm.zoho.com/crm/org${CRM_ORG_ID}/tab/Potentials/${encodeURIComponent(cleanText(dealId, 100))}`
       : "";
     const ppuDenominatorLabel = Math.round(asNumber(body.ppuDenominator, 0)).toLocaleString("en-US");
-    const humanQuoteName = [
-      cleanNamePart(ppuDenominatorLabel),
+    const generatedQuoteName = [
       cleanNamePart(productLabel),
+      ...(cleanText(body.productSku || "", 120) ? [cleanNamePart(body.productSku)] : []),
+      cleanNamePart(ppuDenominatorLabel),
       cleanNamePart(body.customerName || dealName || "Customer"),
       formatDatePart(),
       `v${quoteVersion}`,
-    ].join("_");
+    ].filter(Boolean).join("_");
+    const humanQuoteName = isUpdatingExisting
+      ? cleanText(body.quoteName || existingCrmQuote.Subject || generatedQuoteName, 255)
+      : cleanText(body.quoteName || generatedQuoteName, 255);
     const initialSubject = cleanText(humanQuoteName, 255);
-    const approvalStatus = ["Approved", "Rejected"].includes(body.approvalStatus) ? body.approvalStatus : "Draft";
+    const approvalTransition = approvalPatch(existingCrmQuote,body.approvalStatus,body.approvalChangeRequested===true);
+    const approvalStatus = approvalTransition.internal;
     const approvalDate = body.approvalDate ? new Date(body.approvalDate).toISOString() : null;
     const revisionOfCrmQuoteId = cleanText(body.revisionOfCrmQuoteId || "", 100);
     const revisionOfCrmQuoteNumber = cleanText(body.revisionOfCrmQuoteNumber || "", 100);
@@ -1320,47 +1884,48 @@ app.post("/crm/push-quote", async (req, res) => {
       approvalUserLookup = await resolveCrmUserByEmail(approvalByEmail);
       approvalByCrmUserId = approvalUserLookup.userId || "";
     }
-    const quoteRes = await fetch(`${base}/Quotes`, {
-      method: "POST",
+    const crmQuotePayload = {
+      Subject: initialSubject,
+      Account_Name: { id: accountId },
+      Contact_Name: contactId ? { id: contactId } : undefined,
+      Deal_Name: dealId ? { id: dealId } : undefined,
+      Owner: approvalByCrmUserId ? { id: approvalByCrmUserId } : undefined,
+      ...approvalTransition.fields,
+      Quote_Event_Type: quoteEventType,
+      Valid_Till: closingDate,
+      Product_Details: quoteLineItems,
+      ...(appQuotePdfDownloadUrl ? { [pdfDownloadUrlFieldApiName]: appQuotePdfDownloadUrl } : {}),
+      ...(quotePdfFieldPayload || {}),
+      Description: [
+        `App Draft ID: ${body.quoteId || "DRAFT"}`,
+        `Quote Version: v${quoteVersion}`,
+        revisionOfCrmQuoteId ? `Revision Of CRM Quote ID: ${revisionOfCrmQuoteId}` : "",
+        revisionOfCrmQuoteNumber ? `Revision Of CRM Quote Number: ${revisionOfCrmQuoteNumber}` : "",
+        `Brand: ${body.brand}`,
+        `Product: ${body.productName}`,
+        dealUrl ? `Deal URL: ${dealUrl}` : "",
+        `Project Type: ${body.projectType}`,
+        `Total Revenue: ${body.adjustedRevenue || body.totalRevenue || 0}`,
+        `Our Cost: ${body.ourCost}`,
+        `Margin: ${body.marginPercent}%`,
+        body.leadTimeWeeks != null && body.leadTimeWeeks !== "" ? `Lead Time: ${body.leadTimeWeeks} wks` : "",
+      ].filter(Boolean).join("\n"),
+    };
+    const quoteRes = await fetch(isUpdatingExisting ? `${base}/Quotes/${requestedCrmQuoteId}` : `${base}/Quotes`, {
+      method: isUpdatingExisting ? "PUT" : "POST",
       headers,
       body: JSON.stringify({
-        data: [{
-          Subject: initialSubject,
-          Account_Name: { id: accountId },
-          Contact_Name: contactId ? { id: contactId } : undefined,
-          Deal_Name: dealId ? { id: dealId } : undefined,
-          Owner: approvalByCrmUserId ? { id: approvalByCrmUserId } : undefined,
-          Quote_Stage: "In review",
-          Quote_Event_Type: quoteEventType,
-          Valid_Till: closingDate,
-          Product_Details: quoteLineItems,
-          ...(appQuotePdfDownloadUrl ? { [pdfDownloadUrlFieldApiName]: appQuotePdfDownloadUrl } : {}),
-          ...(quotePdfFieldPayload || {}),
-          Description: [
-            `App Draft ID: ${body.quoteId || "DRAFT"}`,
-            `Quote Version: v${quoteVersion}`,
-            revisionOfCrmQuoteId ? `Revision Of CRM Quote ID: ${revisionOfCrmQuoteId}` : "",
-            revisionOfCrmQuoteNumber ? `Revision Of CRM Quote Number: ${revisionOfCrmQuoteNumber}` : "",
-            `Brand: ${body.brand}`,
-            `Product: ${body.productName}`,
-            dealUrl ? `Deal URL: ${dealUrl}` : "",
-            `Project Type: ${body.projectType}`,
-            `Total Revenue: ${body.adjustedRevenue || body.totalRevenue || 0}`,
-            `Our Cost: ${body.ourCost}`,
-            `Margin: ${body.marginPercent}%`,
-            `Lead Time: ${body.leadTimeWeeks} wks`,
-          ].filter(Boolean).join("\n"),
-        }],
+        data: [crmQuotePayload],
       }),
     });
     const quoteData = await quoteRes.json();
-    const quoteId = quoteData?.data?.[0]?.details?.id;
+    const quoteId = quoteData?.data?.[0]?.details?.id || (isUpdatingExisting ? requestedCrmQuoteId : "");
 
-    if (!quoteRes.ok || !quoteId) {
+    if (!quoteRes.ok || !quoteId || quoteData?.data?.[0]?.status !== "success") {
       console.error("CRM Quote create failed:", quoteRes.status, JSON.stringify(quoteData));
       return res.status(quoteRes.status || 500).json({
         success: false,
-        error: quoteData?.data?.[0]?.message || quoteData?.message || "Failed to create CRM Quote",
+        error: quoteData?.data?.[0]?.message || quoteData?.message || `Failed to ${isUpdatingExisting ? "update" : "create"} CRM Quote`,
         details: quoteData,
       });
     }
@@ -1370,7 +1935,7 @@ app.post("/crm/push-quote", async (req, res) => {
     const quotesOtherThanThisOne = postCreateDealQuotes.existingQuotes.filter((quote) => String(quote.id || "") !== String(quoteId));
     const isFirstQuoteForDeal = dealId && quotesOtherThanThisOne.length === 0;
     const resolvedQuoteEventType = isFirstQuoteForDeal ? "First Quote" : quoteEventType;
-    const shouldMoveDealToQuoteCreated = isFirstQuoteForDeal && !stagesThatShouldNotAutoMove.includes(dealStage);
+    const shouldMoveDealToQuoteCreated = !isUpdatingExisting && isFirstQuoteForDeal && !stagesThatShouldNotAutoMove.includes(dealStage);
     let dealStageUpdate = null;
     if (shouldMoveDealToQuoteCreated) {
       try {
@@ -1451,16 +2016,16 @@ app.post("/crm/push-quote", async (req, res) => {
       };
 
       const attempts = [];
-      attempts.push(await updateApprovalFields({ Approval_Status: approvalStatus }, "Approval_Status"));
+      // The primary Quote write already applied the approval transition atomically.
 
-      if (approvalStatus !== "Draft" && !approvalByCrmUserId) {
+      if (body.approvalChangeRequested===true && ["Approved","Rejected"].includes(approvalStatus) && !approvalByCrmUserId) {
         throw Object.assign(
           new Error(approvalUserLookup?.error || `No CRM user was found for approver ${approvalByEmail || approvalBy || "unknown"}.`),
           { approvalUserLookup }
         );
       }
 
-      if (approvalStatus !== "Draft") {
+      if (body.approvalChangeRequested===true && ["Approved","Rejected"].includes(approvalStatus)) {
         const formattedApprovalDate = formatZohoDateTime(approvalDate);
         if (formattedApprovalDate) {
           attempts.push(await updateApprovalFields({ Approved_Date: formattedApprovalDate }, "Approved_Date"));
@@ -1499,7 +2064,7 @@ app.post("/crm/push-quote", async (req, res) => {
       };
     }
 
-    const pdfDownloadUrl = `https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api/crm/quote-pdf?quoteId=${encodeURIComponent(quoteId)}`;
+    const pdfDownloadUrl = publicApiUrl(req, `/crm/quote-pdf?quoteId=${encodeURIComponent(quoteId)}`);
     let pdfDownloadUrlUpdate = null;
     if (pdfDownloadUrlFieldApiName) {
       try {
@@ -1530,6 +2095,7 @@ app.post("/crm/push-quote", async (req, res) => {
 
     res.json({
       success: true,
+      operation: isUpdatingExisting ? "updated" : "created",
       quoteId,
       quoteNumber,
       displayQuoteNumber,
@@ -1539,6 +2105,7 @@ app.post("/crm/push-quote", async (req, res) => {
       officialSubject,
       existingQuoteCount: quotesOtherThanThisOne.length,
       dealStageUpdate,
+      dealOwnerUpdate,
       dealUrl,
       dealId,
       accountId,
@@ -1548,6 +2115,7 @@ app.post("/crm/push-quote", async (req, res) => {
       pdfDownloadUrl,
       pdfDownloadUrlUpdate,
       approvalStatusUpdate,
+      ...approvalView({...existingCrmQuote,...approvalTransition.fields}),
     });
   } catch (err) {
     console.error("CRM push error:", err);
@@ -1647,7 +2215,7 @@ app.post("/crm/upload-quote-pdf", async (req, res) => {
       };
     }
 
-    const pdfDownloadUrl = `https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api/crm/quote-pdf?quoteId=${encodeURIComponent(quoteId)}`;
+    const pdfDownloadUrl = publicApiUrl(req, `/crm/quote-pdf?quoteId=${encodeURIComponent(quoteId)}`);
     let pdfDownloadUrlUpdate = null;
     if (pdfDownloadUrlFieldApiName) {
       const urlUpdateRes = await fetch(`https://www.zohoapis.com/crm/v8/Quotes/${quoteId}`, {

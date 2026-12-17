@@ -1,0 +1,14 @@
+{
+  "environment": "Development",
+  "backupSaved": true,
+  "unrelatedModulesUnchanged": [
+    "quoteReads.js",
+    "userRoles.js",
+    "crmApproval.js",
+    "requirementMailingList.js"
+  ],
+  "unitTestsPassed": 39,
+  "desktopFlowsPassed": 8,
+  "mailerChanged": false,
+  "productionChanged": false
+}

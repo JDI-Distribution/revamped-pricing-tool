@@ -1,0 +1,712 @@
+[
+  {
+    "id": "PRD-01",
+    "category": "PRD - Product definition",
+    "input": "Internal SKU",
+    "unit": "Text",
+    "scope": "Each of 15 configurations",
+    "type": "Direct",
+    "calculation": "-",
+    "row": 5
+  },
+  {
+    "id": "PRD-02",
+    "category": "PRD - Product definition",
+    "input": "Blend used by each configuration",
+    "unit": "Text",
+    "scope": "Each of 15 configurations",
+    "type": "Calculation",
+    "calculation": "Links each configuration to its blend cost, loss and testing",
+    "row": 6
+  },
+  {
+    "id": "PRD-03",
+    "category": "PRD - Product definition",
+    "input": "Confirmed net fill",
+    "unit": "g per unit",
+    "scope": "Each of 15 configurations",
+    "type": "Direct",
+    "calculation": "Material cost per unit",
+    "row": 7
+  },
+  {
+    "id": "PRD-04",
+    "category": "PRD - Product definition",
+    "input": "Make or buy (blended in-house, or purchased as finished candy)",
+    "unit": "Make / Buy",
+    "scope": "Each of 11 blends",
+    "type": "Calculation",
+    "calculation": "Decides which ING, YLD and LBR inputs apply",
+    "row": 8
+  },
+  {
+    "id": "ING-01",
+    "category": "ING - Ingredients and landed product cost",
+    "input": "Synthetic cost per lb for each blend, as supplied 12/10",
+    "unit": "$/lb",
+    "scope": "Each of 11 blends",
+    "type": "Direct",
+    "calculation": "Material cost per unit (pending landed validation)",
+    "row": 9
+  },
+  {
+    "id": "ING-02",
+    "category": "ING - Ingredients and landed product cost",
+    "input": "What the synthetic $/lb includes and how it was built up (e.g. 3.90 + 0.79), and whether it is landed",
+    "unit": "Text and $/lb",
+    "scope": "Each of 11 blends",
+    "type": "Calculation",
+    "calculation": "Validates ING-01 against ING-03 to ING-07",
+    "row": 10
+  },
+  {
+    "id": "ING-03",
+    "category": "ING - Ingredients and landed product cost",
+    "input": "Formula: each ingredient and its percent of the blend",
+    "unit": "% of blend weight",
+    "scope": "Each of 11 blends",
+    "type": "Calculation",
+    "calculation": "Landed blend $/lb",
+    "row": 11
+  },
+  {
+    "id": "ING-04",
+    "category": "ING - Ingredients and landed product cost",
+    "input": "Purchase price for each ingredient, or for the finished candy if purchased",
+    "unit": "$/lb",
+    "scope": "Each ingredient or purchased candy",
+    "type": "Calculation",
+    "calculation": "Landed blend $/lb",
+    "row": 12
+  },
+  {
+    "id": "ING-05",
+    "category": "ING - Ingredients and landed product cost",
+    "input": "Supplier, quote date, quote expiration and minimum order",
+    "unit": "Text / date / lb",
+    "scope": "Each ingredient or purchased candy",
+    "type": "Calculation",
+    "calculation": "Support for ING-04",
+    "row": 13
+  },
+  {
+    "id": "ING-06",
+    "category": "ING - Ingredients and landed product cost",
+    "input": "Inbound freight: cost per shipment and lb per shipment",
+    "unit": "$ and lb",
+    "scope": "Each supplier",
+    "type": "Calculation",
+    "calculation": "Freight $/lb added to ING-04",
+    "row": 14
+  },
+  {
+    "id": "ING-07",
+    "category": "ING - Ingredients and landed product cost",
+    "input": "Duty or tariff rate, if imported",
+    "unit": "% of value",
+    "scope": "Each imported ingredient or candy",
+    "type": "Calculation",
+    "calculation": "Duty $/lb added to ING-04",
+    "row": 15
+  },
+  {
+    "id": "YLD-01",
+    "category": "YLD - Yield, loss and overfill",
+    "input": "Target overfill",
+    "unit": "g per unit",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Direct",
+    "calculation": "Material cost per unit",
+    "row": 16
+  },
+  {
+    "id": "YLD-02",
+    "category": "YLD - Yield, loss and overfill",
+    "input": "Blending / process loss",
+    "unit": "%",
+    "scope": "Each of 11 blends",
+    "type": "Calculation",
+    "calculation": "Combined loss % with YLD-03",
+    "row": 17
+  },
+  {
+    "id": "YLD-03",
+    "category": "YLD - Yield, loss and overfill",
+    "input": "Filling / packaging loss",
+    "unit": "%",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Combined loss % with YLD-02",
+    "row": 18
+  },
+  {
+    "id": "YLD-04",
+    "category": "YLD - Yield, loss and overfill",
+    "input": "Packaging component waste (jars, caps, labels, film)",
+    "unit": "%",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Grosses up unit packaging cost",
+    "row": 19
+  },
+  {
+    "id": "PKG-01",
+    "category": "PKG - Unit packaging components",
+    "input": "Shaker jar",
+    "unit": "$ per each",
+    "scope": "Shaker",
+    "type": "Calculation",
+    "calculation": "Jar cost with inbound freight (PKG-07)",
+    "row": 20
+  },
+  {
+    "id": "PKG-02",
+    "category": "PKG - Unit packaging components",
+    "input": "Cap",
+    "unit": "$ per each",
+    "scope": "Shaker",
+    "type": "Calculation",
+    "calculation": "Cap cost with inbound freight (PKG-07)",
+    "row": 21
+  },
+  {
+    "id": "PKG-03",
+    "category": "PKG - Unit packaging components",
+    "input": "Induction seal / liner",
+    "unit": "$ per each",
+    "scope": "Shaker",
+    "type": "Calculation",
+    "calculation": "Seal cost with inbound freight (PKG-07)",
+    "row": 22
+  },
+  {
+    "id": "PKG-04",
+    "category": "PKG - Unit packaging components",
+    "input": "Label(s): front, back or wrap",
+    "unit": "$ per each",
+    "scope": "Each of 15 configurations (artwork differs)",
+    "type": "Calculation",
+    "calculation": "Label cost with inbound freight (PKG-07)",
+    "row": 23
+  },
+  {
+    "id": "PKG-05",
+    "category": "PKG - Unit packaging components",
+    "input": "Sachet: pre-made pouch price, or film price per roll and pouches per roll",
+    "unit": "$ per each, or $ per roll and count",
+    "scope": "Sachet",
+    "type": "Calculation",
+    "calculation": "Sachet cost per unit",
+    "row": 24
+  },
+  {
+    "id": "PKG-06",
+    "category": "PKG - Unit packaging components",
+    "input": "Other unit packaging (shrink band, hang tab, etc.)",
+    "unit": "$ per each",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Other unit packaging cost",
+    "row": 25
+  },
+  {
+    "id": "PKG-07",
+    "category": "PKG - Unit packaging components",
+    "input": "Supplier, quote date, minimum order and inbound freight for each component",
+    "unit": "Text / $",
+    "scope": "Each component",
+    "type": "Calculation",
+    "calculation": "Support for PKG-01 to PKG-06; freight added to each",
+    "row": 26
+  },
+  {
+    "id": "SHP-01",
+    "category": "SHP - Shipping packaging and pack counts",
+    "input": "Shipper case (the case the retail units ship in; open-stock shippers are master cases, no inner case)",
+    "unit": "$ per each",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Shipper case $ per unit, with inbound freight",
+    "row": 27
+  },
+  {
+    "id": "SHP-02",
+    "category": "SHP - Shipping packaging and pack counts",
+    "input": "Pallet",
+    "unit": "$ per each",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Pallet $ per unit",
+    "row": 28
+  },
+  {
+    "id": "SHP-03",
+    "category": "SHP - Shipping packaging and pack counts",
+    "input": "Stretch wrap, corner boards, case and pallet labels",
+    "unit": "$ per pallet",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Pallet $ per unit",
+    "row": 29
+  },
+  {
+    "id": "SHP-04",
+    "category": "SHP - Shipping packaging and pack counts",
+    "input": "Units per shipper case",
+    "unit": "Count",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Direct",
+    "calculation": "Shipper $ per unit; $ per case (output)",
+    "row": 30
+  },
+  {
+    "id": "SHP-05",
+    "category": "SHP - Shipping packaging and pack counts",
+    "input": "Shipper cases per pallet (Ti x Hi)",
+    "unit": "Count",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Pallet $ per unit; storage pallets",
+    "row": 31
+  },
+  {
+    "id": "DIM-01",
+    "category": "DIM - Packout physical specs",
+    "input": "Unit dimensions (L x W x H)",
+    "unit": "Inches",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Direct",
+    "calculation": "-",
+    "row": 32
+  },
+  {
+    "id": "DIM-02",
+    "category": "DIM - Packout physical specs",
+    "input": "Unit gross weight",
+    "unit": "lb",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Shipper case gross weight",
+    "row": 33
+  },
+  {
+    "id": "DIM-03",
+    "category": "DIM - Packout physical specs",
+    "input": "Shipper case dimensions (L x W x H)",
+    "unit": "Inches",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Direct",
+    "calculation": "Pallet build",
+    "row": 34
+  },
+  {
+    "id": "DIM-04",
+    "category": "DIM - Packout physical specs",
+    "input": "Shipper case gross weight",
+    "unit": "lb",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Direct",
+    "calculation": "-",
+    "row": 35
+  },
+  {
+    "id": "DIM-05",
+    "category": "DIM - Packout physical specs",
+    "input": "Pallet dimensions and maximum height",
+    "unit": "Inches",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Pallet build; storage pallets",
+    "row": 36
+  },
+  {
+    "id": "LBR-01",
+    "category": "LBR - Labor",
+    "input": "Fully burdened hourly labor rate (wage, employer payroll taxes, workers comp, benefits)",
+    "unit": "$ per hour",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "All labor $ per unit",
+    "row": 37
+  },
+  {
+    "id": "LBR-02",
+    "category": "LBR - Labor",
+    "input": "Blending labor: minutes per batch and batch size",
+    "unit": "Minutes and lb",
+    "scope": "Each blend made in-house",
+    "type": "Calculation",
+    "calculation": "Blending labor $ per unit",
+    "row": 38
+  },
+  {
+    "id": "LBR-03",
+    "category": "LBR - Labor",
+    "input": "Fill and pack line rate (production throughput)",
+    "unit": "Units per hour",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Fill / pack labor $ per unit",
+    "row": 39
+  },
+  {
+    "id": "LBR-04",
+    "category": "LBR - Labor",
+    "input": "Crew size on the line",
+    "unit": "People",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Fill / pack labor $ per unit",
+    "row": 40
+  },
+  {
+    "id": "LBR-05",
+    "category": "LBR - Labor",
+    "input": "Changeover / setup time per run",
+    "unit": "Minutes",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Setup labor spread over run size",
+    "row": 41
+  },
+  {
+    "id": "LBR-06",
+    "category": "LBR - Labor",
+    "input": "Sanitation time per run",
+    "unit": "Minutes",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Sanitation labor spread over run size",
+    "row": 42
+  },
+  {
+    "id": "LBR-07",
+    "category": "LBR - Labor",
+    "input": "Run size",
+    "unit": "Units",
+    "scope": "Each of 15 configurations",
+    "type": "Calculation",
+    "calculation": "Spreads setup and sanitation labor",
+    "row": 43
+  },
+  {
+    "id": "LBR-08",
+    "category": "LBR - Labor",
+    "input": "Case pack and palletize time",
+    "unit": "Minutes per master",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Case pack labor $ per unit",
+    "row": 44
+  },
+  {
+    "id": "QA-01",
+    "category": "QA - Receiving, QA and testing",
+    "input": "Receiving and inspection time per inbound shipment",
+    "unit": "Minutes",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Receiving labor $ per unit",
+    "row": 45
+  },
+  {
+    "id": "QA-02",
+    "category": "QA - Receiving, QA and testing",
+    "input": "Lab tests required and cost per test",
+    "unit": "$ per test",
+    "scope": "Each of 11 blends",
+    "type": "Calculation",
+    "calculation": "Testing $ per unit",
+    "row": 46
+  },
+  {
+    "id": "QA-03",
+    "category": "QA - Receiving, QA and testing",
+    "input": "Lot size (how much product one set of tests covers)",
+    "unit": "lb",
+    "scope": "Each of 11 blends",
+    "type": "Calculation",
+    "calculation": "Testing $ per unit",
+    "row": 47
+  },
+  {
+    "id": "QA-04",
+    "category": "QA - Receiving, QA and testing",
+    "input": "Retained samples per lot",
+    "unit": "Units",
+    "scope": "Each of 11 blends",
+    "type": "Calculation",
+    "calculation": "Retained sample cost per unit",
+    "row": 48
+  },
+  {
+    "id": "OVH-01",
+    "category": "OVH - Manufacturing overhead and administration",
+    "input": "Annual manufacturing overhead pool (production share of rent, utilities, equipment depreciation, maintenance, supplies)",
+    "unit": "$ per year",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Overhead rate",
+    "row": 49
+  },
+  {
+    "id": "OVH-02",
+    "category": "OVH - Manufacturing overhead and administration",
+    "input": "Overhead allocation basis and annual total (direct labor hours or units)",
+    "unit": "Hours or units per year",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Overhead rate",
+    "row": 50
+  },
+  {
+    "id": "OVH-03",
+    "category": "OVH - Manufacturing overhead and administration",
+    "input": "Order administration time per PO (customer service, operations, accounting)",
+    "unit": "Minutes per PO",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Administration $ per unit",
+    "row": 51
+  },
+  {
+    "id": "OVH-04",
+    "category": "OVH - Manufacturing overhead and administration",
+    "input": "POs per year",
+    "unit": "Count",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Administration $ per unit",
+    "row": 52
+  },
+  {
+    "id": "STO-01",
+    "category": "STO - Storage and carrying cost",
+    "input": "Storage cost",
+    "unit": "$ per pallet per month",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Storage $ per unit",
+    "row": 53
+  },
+  {
+    "id": "STO-02",
+    "category": "STO - Storage and carrying cost",
+    "input": "Months held (raw materials and finished goods)",
+    "unit": "Months",
+    "scope": "Each format (shaker, sachet)",
+    "type": "Calculation",
+    "calculation": "Storage $ per unit; carrying cost",
+    "row": 54
+  },
+  {
+    "id": "STO-03",
+    "category": "STO - Storage and carrying cost",
+    "input": "Cost of capital on inventory",
+    "unit": "% per year",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Carrying cost per unit",
+    "row": 55
+  },
+  {
+    "id": "CDU-01",
+    "category": "CDU - CDU display (optional 12-count shaker display)",
+    "input": "CDU display carton cost",
+    "unit": "$ per display",
+    "scope": "CDU",
+    "type": "Calculation",
+    "calculation": "CDU manufacturing $ per unit",
+    "row": 56
+  },
+  {
+    "id": "CDU-02",
+    "category": "CDU - CDU display (optional 12-count shaker display)",
+    "input": "CDU assembly time",
+    "unit": "Minutes per display",
+    "scope": "CDU",
+    "type": "Calculation",
+    "calculation": "Assembly $ per display (with LBR-01)",
+    "row": 57
+  },
+  {
+    "id": "CDU-03",
+    "category": "CDU - CDU display (optional 12-count shaker display)",
+    "input": "Units per CDU",
+    "unit": "Count",
+    "scope": "CDU",
+    "type": "Direct",
+    "calculation": "CDU $ per unit",
+    "row": 58
+  },
+  {
+    "id": "CDU-04",
+    "category": "CDU - CDU display (optional 12-count shaker display)",
+    "input": "CDU (inner) dimensions and gross weight; CDUs per master carton; master carton cost, dimensions and gross weight; Ti x Hi",
+    "unit": "Count / inches / lb / $",
+    "scope": "CDU",
+    "type": "Calculation",
+    "calculation": "CDU master / pallet $ per unit",
+    "row": 59
+  },
+  {
+    "id": "CDU-05",
+    "category": "CDU - CDU display (optional 12-count shaker display)",
+    "input": "Other incremental CDU cost",
+    "unit": "$ per display",
+    "scope": "CDU",
+    "type": "Calculation",
+    "calculation": "CDU manufacturing $ per unit",
+    "row": 60
+  },
+  {
+    "id": "CDU-06",
+    "category": "CDU - CDU display (optional 12-count shaker display)",
+    "input": "CDU print plate / die charge",
+    "unit": "$ one-time",
+    "scope": "CDU",
+    "type": "Calculation",
+    "calculation": "One-time CDU cost",
+    "row": 61
+  },
+  {
+    "id": "ONE-01",
+    "category": "ONE - One-time development and setup costs",
+    "input": "R&D and sample development, including sample order #75053 and sample shipping",
+    "unit": "$ one-time",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "One-time cost per unit (needs volume)",
+    "row": 62
+  },
+  {
+    "id": "ONE-02",
+    "category": "ONE - One-time development and setup costs",
+    "input": "Artwork and graphic design",
+    "unit": "$ one-time",
+    "scope": "Program or each configuration",
+    "type": "Calculation",
+    "calculation": "One-time cost per unit (needs volume)",
+    "row": 63
+  },
+  {
+    "id": "ONE-03",
+    "category": "ONE - One-time development and setup costs",
+    "input": "Print plates, dies and label setup",
+    "unit": "$ one-time",
+    "scope": "Each of 15 configurations",
+    "type": "Calculation",
+    "calculation": "One-time cost per unit (needs volume)",
+    "row": 64
+  },
+  {
+    "id": "ONE-04",
+    "category": "ONE - One-time development and setup costs",
+    "input": "GS1 UPC / GTIN fees",
+    "unit": "$ one-time",
+    "scope": "Each of 15 configurations",
+    "type": "Calculation",
+    "calculation": "One-time cost per unit (needs volume)",
+    "row": 65
+  },
+  {
+    "id": "ONE-05",
+    "category": "ONE - One-time development and setup costs",
+    "input": "Initial regulatory or lab testing",
+    "unit": "$ one-time",
+    "scope": "Each of 11 blends",
+    "type": "Calculation",
+    "calculation": "One-time cost per unit (needs volume)",
+    "row": 66
+  },
+  {
+    "id": "ONE-06",
+    "category": "ONE - One-time development and setup costs",
+    "input": "Other program administration",
+    "unit": "$ one-time",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "One-time cost per unit (needs volume)",
+    "row": 67
+  },
+  {
+    "id": "VOL-01",
+    "category": "VOL - Volume",
+    "input": "Planning units",
+    "unit": "Units",
+    "scope": "Each of 15 configurations, plus each CDU option",
+    "type": "Direct",
+    "calculation": "Spreads one-time and program costs per unit",
+    "row": 68
+  },
+  {
+    "id": "PGM-01",
+    "category": "PGM - Customer program costs (KeHE / Albertsons)",
+    "input": "New store / new item charge, and what it is charged per (store, item, or item per store)",
+    "unit": "$ and basis",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Program cost per unit (needs volume)",
+    "row": 69
+  },
+  {
+    "id": "PGM-02",
+    "category": "PGM - Customer program costs (KeHE / Albertsons)",
+    "input": "Number of stores / divisions in the program",
+    "unit": "Count",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Program cost per unit (needs volume)",
+    "row": 70
+  },
+  {
+    "id": "PGM-03",
+    "category": "PGM - Customer program costs (KeHE / Albertsons)",
+    "input": "Slotting",
+    "unit": "$ per SKU per store",
+    "scope": "Each of 15 configurations",
+    "type": "Calculation",
+    "calculation": "Program cost per unit (needs volume)",
+    "row": 71
+  },
+  {
+    "id": "PGM-04",
+    "category": "PGM - Customer program costs (KeHE / Albertsons)",
+    "input": "Free fill quantity",
+    "unit": "Units per SKU per store",
+    "scope": "Each of 15 configurations",
+    "type": "Calculation",
+    "calculation": "Free units x unit cost",
+    "row": 72
+  },
+  {
+    "id": "PGM-05",
+    "category": "PGM - Customer program costs (KeHE / Albertsons)",
+    "input": "KeHE item setup and other flat fees",
+    "unit": "$",
+    "scope": "Program or each configuration",
+    "type": "Calculation",
+    "calculation": "Program cost per unit (needs volume)",
+    "row": 73
+  },
+  {
+    "id": "PGM-06",
+    "category": "PGM - Customer program costs (KeHE / Albertsons)",
+    "input": "Percent-of-invoice deductions (KeHE fees, promotions, unsaleables)",
+    "unit": "% of invoice",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Needs a price to convert to $",
+    "row": 74
+  },
+  {
+    "id": "PGM-07",
+    "category": "PGM - Customer program costs (KeHE / Albertsons)",
+    "input": "Expected compliance chargebacks",
+    "unit": "$ or % of invoice",
+    "scope": "Program (one value)",
+    "type": "Calculation",
+    "calculation": "Program cost per unit (needs volume)",
+    "row": 75
+  }
+]

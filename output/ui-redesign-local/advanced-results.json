@@ -1,0 +1,21 @@
+{
+  "passed": [
+    "Final Review choice",
+    "requirements dialog",
+    "manufacturing calculator",
+    "Customer proposal/download",
+    "mock Save/reopen",
+    "Bulk price/margin reciprocity",
+    "Bulk UOM conversion",
+    "negative margin",
+    "Bulk proposal/download",
+    "mode chooser/database/owner form"
+  ],
+  "liveWrites": 0,
+  "mockWrites": 1,
+  "errors": [],
+  "consoleErrors": [
+    "[PDF] Logo failed to load for brand \"jdi\" from /app/logo_jdi.png"
+  ],
+  "knownLocalAssetWarning": "Existing PDF logo_jdi.png path differs from public logo-jdi.png; renderer unchanged"
+}

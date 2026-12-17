@@ -1,0 +1,89 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "promoted-and-source-verified",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx7x8i5c.js",
+          "sha256": "5a1bd5abc2af3df5701baf3669132d65d4f948be69433ef926f2ac169424fe16"
+        },
+        {
+          "path": "/app/assets/indexmx7x8i5c.css",
+          "sha256": "6f87db854738d4964a08dee0deda611ab42734d3faa6280a174d1954a49febf1"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "885c6cfac0f6466f4bcc9fc09a1d84a99f4180f77bbd73ecf7302d84a9384d4f",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmwzfv5ct.js",
+          "sha256": "42490de58d813a7f995c89f0b2c97cf20f43c4f68eda7256ead936dd42cb3a13"
+        },
+        {
+          "path": "/app/assets/indexmwzfv5ct.css",
+          "sha256": "dea2ad3d41f3f7ca31c9a17701eaddd9f58018e0e7c4705fba1421f9bb67fcb0"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "c8c91c188d0f47b095ae623831ccdb4a8bc7c4a623ae2b973833f09b84a13038",
+          "matchesLocal": false
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "missing": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": true,
+  "consoleDeploymentId": "56569000000616001",
+  "consoleCommitMessage": "CRM launch flow and requirements tracker",
+  "reviewedDiff": {
+    "updated": [
+      "quotes-api",
+      "Web Client Hosting 0.0.48"
+    ],
+    "added": [],
+    "deleted": [],
+    "dataStoreChanges": 0,
+    "otherComponentChanges": 0,
+    "devOpsSelected": false,
+    "projectSettingsSelected": false
+  },
+  "verifiedAt": "2026-12-03T19:12:28.261Z",
+  "consoleDeploymentStatus": "Completed: 2/2 Successfully Deployed; 0 failed",
+  "validation": {
+    "focusedTests": 31,
+    "desktopCrmFlows": [
+      "new CRM root -> pricing type -> Customer project -> scratch",
+      "new CRM root -> pricing type -> Customer project -> clone",
+      "CRM edit bypasses pricing type and loads existing quote"
+    ],
+    "productionAssets": "JS/CSS and API index.js, quoteReads.js, userRoles.js SHA-256 match the audited Development release",
+    "smokeTestIsolation": "Production assets in desktop browser; page shell, sign-in SDK and all app APIs mocked; no real quote/CRM writes",
+    "mobileChecks": false
+  }
+}

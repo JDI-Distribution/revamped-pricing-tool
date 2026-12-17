@@ -1,0 +1,13 @@
+{
+  "hundredQuoteColdListRequests": 2,
+  "detailFanout": 0,
+  "warmNavigationListRequests": 0,
+  "automaticCrmCalls": 0,
+  "explicitCrmCalls": 10,
+  "maxCrmConcurrency": 4,
+  "customerPackagingFetchesAcrossTwoVisits": 1,
+  "eagerAuditFetches": 0,
+  "unusedBulkCatalogReads": 0,
+  "writes": 0,
+  "errors": []
+}

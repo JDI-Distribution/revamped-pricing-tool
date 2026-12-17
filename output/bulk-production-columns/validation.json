@@ -1,0 +1,12 @@
+{
+  "columnarTiers": true,
+  "columnarChargeCalculations": true,
+  "laborReconciliation": true,
+  "throughputUomConversion": true,
+  "hourlyRateStable": true,
+  "selectedTierTotals": true,
+  "saveReload": true,
+  "pendingVersusZero": true,
+  "responsive": true,
+  "errors": []
+}

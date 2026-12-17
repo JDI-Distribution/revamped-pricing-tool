@@ -1,0 +1,39 @@
+{
+  "environment": "Development",
+  "status": "development-deployed-and-verified",
+  "schema": {
+    "environment": "Development",
+    "tableId": "56569000000639001",
+    "created": true,
+    "seedComplete": true,
+    "initialContacts": 13,
+    "mailerConfigured": false
+  },
+  "tests": {
+    "backend": 12,
+    "frontendUnit": 19,
+    "desktop": 6
+  },
+  "mailerConfigured": false,
+  "realEmailsSent": false,
+  "productionChanged": false,
+  "assets": [
+    {
+      "path": "/app/assets/indexmxnkyv9j.js",
+      "sha256": "d20b8c8ea463bd53be5fa2d2611a74738fc044d2dadfa7bd1512efd2ad95127b"
+    },
+    {
+      "path": "/app/assets/indexmxnkyv9j.css",
+      "sha256": "c1823327ccc096c9e3cbf64c0835a2c49b25a5919ccf05731c6aa156f6fd85d1"
+    }
+  ],
+  "apiFiles": {
+    "index.js": "76d8c036bed09dbdea86a9321e2d2cdc40b166be4ce2683df6c24329b97b5f65",
+    "requirementNotifications.js": "320a1cad19925f10392ae78f7d911579ddbf1bd314fbbda2b1f2edded879fd20",
+    "requirementMailingList.js": "d1545193be4e21da153a02b3dccad1aaf60e00a52453d0c2e68aed0e7fada9da"
+  },
+  "contactCount": 13,
+  "uniqueEmails": true,
+  "anonymousAccessRejected": true,
+  "verifiedAt": "2026-12-14T18:08:41.691Z"
+}

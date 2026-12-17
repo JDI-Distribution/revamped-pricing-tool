@@ -1,0 +1,85 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "promoted-and-source-verified",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx877c7u.js",
+          "sha256": "246116c679fff5f1df93fa46e91cd1ac43c56256d7e7eb692ff5778bd41c9723"
+        },
+        {
+          "path": "/app/assets/indexmx877c7u.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "acece680785c1d2b9808bdfd62929b50e5db3165a9ea2d9c2e6aafeb1fcd6716",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx86i6gm.js",
+          "sha256": "0440c31e5412338fb72ae2cd755b812a9e3721dc93f243247c584431d2177710"
+        },
+        {
+          "path": "/app/assets/indexmx86i6gm.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "646eb9c8bd46f8fe88282f4f291690d6fc62e0e3b9bca2b4385bd597d2a2d24c",
+          "matchesLocal": false
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": true,
+  "console": {
+    "deploymentId": "56569000000616018",
+    "status": "Deployment Successful",
+    "commitMessage": "Bulk Send to CRM 2026-12-03",
+    "reviewedDiff": {
+      "quotes-api": "Updated",
+      "Web Client Hosting": "Updated",
+      "otherEntitiesChanged": 0
+    }
+  },
+  "validation": {
+    "frontendFocusedTests": 21,
+    "backendRouteTests": 2,
+    "build": "passed",
+    "customerCrmLaunchRegression": "passed scratch/clone/edit desktop",
+    "desktopLocal": "passed saved/new/PDF failure/pending/no-deal/edit-link",
+    "mockedCrmApis": true,
+    "liveCrmWrites": false,
+    "desktopDevelopment": "passed saved/new/PDF-failure/pending/no-deal/edit-link",
+    "desktopProduction": "passed saved/new/PDF-failure/pending/no-deal/edit-link"
+  },
+  "verifiedAt": "2026-12-03T23:51:48.520Z"
+}

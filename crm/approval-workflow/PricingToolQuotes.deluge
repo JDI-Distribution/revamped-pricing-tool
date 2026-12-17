@@ -1,0 +1,36 @@
+string related_list.PricingToolQuotes(string dealId)
+{
+    rows = "";
+    rowNo = 0;
+    pages = {1,2,3,4,5,6,7,8,9,10};
+    for each pageNo in pages
+    {
+        quotes = zoho.crm.getRelatedRecords("Quotes","Deals",dealId.toLong(),pageNo,200);
+        for each quote in quotes
+        {
+            quoteId = quote.get("id");
+            toolUrl = "https://jdi-pricing-tool-914416811.catalystserverless.com/app/#/?source=crm&amp;mode=edit&amp;crmQuoteId=" + quoteId + "&amp;crmDealId=" + dealId;
+            crmUrl = "https://crm.zoho.com/crm/org648627170/tab/Quotes/" + quoteId;
+            subject = ifnull(quote.get("Subject"),"Quote").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+            internal = ifnull(quote.get("Approval_Status"),"").replaceAll("&","&amp;").replaceAll("<","&lt;");
+            customer = ifnull(quote.get("Quote_Stage"),"").replaceAll("&","&amp;").replaceAll("<","&lt;");
+            modified = ifnull(quote.get("Modified_Time"),"");
+            modifiedBy = "";
+            if(quote.get("Modified_By") != null)
+            {
+                modifiedBy = ifnull(quote.get("Modified_By").get("name"),"").replaceAll("&","&amp;").replaceAll("<","&lt;");
+            }
+            validUntil = ifnull(quote.get("Valid_Till"),"");
+            rows = rows + "<row no=\"" + rowNo + "\"><FL val=\"Link\" link=\"true\" url=\"" + toolUrl + "\">Link</FL>";
+            rows = rows + "<FL val=\"Quote Name\" link=\"true\" url=\"" + crmUrl + "\">" + subject + "</FL>";
+            rows = rows + "<FL val=\"Internal Approval Status\">" + internal + "</FL><FL val=\"Customer Approval Status\">" + customer + "</FL>";
+            rows = rows + "<FL val=\"Modified Time\">" + modified + "</FL><FL val=\"Modified By\">" + modifiedBy + "</FL><FL val=\"Valid Until\">" + validUntil + "</FL></row>";
+            rowNo = rowNo + 1;
+        }
+        if(quotes.size() < 200)
+        {
+            break;
+        }
+    }
+    return "<record>" + rows + "</record>";
+}

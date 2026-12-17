@@ -1,0 +1,1 @@
+﻿const fs=require('fs');const rows=JSON.parse(fs.readFileSync('output/dutch-bros-live-audit/baselines.json'));for(const r of rows){const w=r.quote_data.bulkWorksheet;if(w)console.log(JSON.stringify({id:r.ROWID,title:w.title,lines:w.lines.map(l=>({sku:l.product.sku,charges:l.charges.map(c=>({description:c.description,note:c.note}))}))},null,2));}

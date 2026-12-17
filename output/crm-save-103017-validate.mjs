@@ -1,0 +1,5 @@
+﻿import fs from 'node:fs';import {fileURLToPath} from 'node:url';
+import {createServer} from '../app/node_modules/vite/dist/node/index.js';
+const server=await createServer({root:fileURLToPath(new URL('../app/',import.meta.url)),server:{middlewareMode:true},appType:'custom'});
+try{const {bulkPdfErrors,selectedBulkPdfOptions}=await server.ssrLoadModule('/src/lib/bulkPdfSelection.ts');const {calculateBulkTier,simpleBulkLine}=await server.ssrLoadModule('/src/lib/bulkPricing.ts');const d=JSON.parse(fs.readFileSync('output/crm-save-103017-2026-12-08/decoded.json'));const w=d.bulkWorksheet;const report={errors:bulkPdfErrors(w,selectedBulkPdfOptions(w),'customer'),tiers:w.lines.flatMap(simpleBulkLine).flatMap(l=>l.tiers.map(t=>{const r=calculateBulkTier(l,t);return {sku:l.product.sku,selected:t.id===l.selectedTierId,quantity:r.quantity,suggestedQuantity:r.suggestedQuantity,packages:r.packages,errors:r.errors,pending:r.pendingCosts,incomplete:r.incomplete};}))};fs.writeFileSync('output/crm-save-103017-2026-12-08/validation.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));}finally{await server.close();}
+

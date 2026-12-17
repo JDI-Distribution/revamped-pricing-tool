@@ -1,0 +1,78 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "promoted-and-source-verified",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx80q3mp.js",
+          "sha256": "1f59638b3883dde5bfa882e05743a37f6227c4615a45f00d5cb68c5b1e4b5b0a"
+        },
+        {
+          "path": "/app/assets/indexmx80q3mp.css",
+          "sha256": "a28e1e13f70d7f89ff1cf2fe5ef6c0ea959deac9e8b2c2b75a1ebd91cf56babd"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "646eb9c8bd46f8fe88282f4f291690d6fc62e0e3b9bca2b4385bd597d2a2d24c",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmx7xt3iw.js",
+          "sha256": "fa5503be45e483aceb0c671c480efd82ee755a00b9de1a0fc2c1d1b2c55eb833"
+        },
+        {
+          "path": "/app/assets/indexmx7xt3iw.css",
+          "sha256": "42e346371aaa1f765ddecaebd837a34ff99e696a006dd7ae020bed0f4177664d"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "885c6cfac0f6466f4bcc9fc09a1d84a99f4180f77bbd73ecf7302d84a9384d4f",
+          "matchesLocal": false
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": true,
+  "verifiedAt": "2026-12-03T23:02:41.873Z",
+  "console": {
+    "deploymentId": "56569000000616009",
+    "status": "Deployment Successful",
+    "reviewedDiff": {
+      "quotes-api": "Updated",
+      "Web Client Hosting": "Updated",
+      "otherEntitiesChanged": 0
+    }
+  },
+  "desktopSmokeChecks": [
+    "manual",
+    "deal",
+    "contact"
+  ]
+}

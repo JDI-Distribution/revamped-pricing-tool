@@ -1,0 +1,14 @@
+{
+  "productionBackupSha256": "98f2c2e3541006fadeea84dc4d14fbb05c04152e154f4a755d22044f654abbe9",
+  "releaseSha256": "eac137fd5fc6d2efe7567dc4cea81c6b3eaef8d2094bd26f4eac24f24dff0142",
+  "changedFiles": [
+    "frontend/dist/index.html",
+    "frontend/src/App.jsx"
+  ],
+  "newFiles": [
+    "frontend/dist/assets/index-BMQTrCgc.js",
+    "frontend/src/recipeLinks.js"
+  ],
+  "backendAndAllOtherOriginalFilesUnchanged": true,
+  "asset": "index-BMQTrCgc.js"
+}

@@ -14,7 +14,7 @@ Internal pricing and quoting tool for JDI Distribution. Builds PDF and XLSX cust
 | Excel generation | SheetJS (xlsx) |
 | State management | React Context (`ProjectContext`) |
 | Backend / persistence | Zoho Catalyst serverless functions |
-| Deployment | Zoho Catalyst (uploaded as `dist/out.zip`) |
+| Deployment | Zoho Catalyst Development, then console promotion to Production |
 
 ---
 
@@ -68,9 +68,9 @@ revamped-pricing-tool/
 │   │   └── main.tsx                        # App entry point + router
 │   ├── scripts/
 │   │   ├── lowercase-assets.mjs            # Post-build: lowercase asset filenames
-│   │   └── zip-dist.mjs                    # Post-build: creates dist/out.zip for Catalyst upload
+│   │   └── zip-dist.mjs                    # Post-build: creates the Development upload ZIP
 │   └── dist/
-│       └── out.zip                         # ← Upload this to Zoho Catalyst after each build
+│       └── out-development.zip             # Upload to Catalyst Development only
 ├── functions/
 │   └── quotes-api/
 │       └── index.js                        # Catalyst serverless: CRUD for saved quotes + CRM push
@@ -148,16 +148,52 @@ Both serialize:
 
 ```bash
 cd app
-npm run build
-# Outputs: dist/out.zip
-# Upload dist/out.zip to Zoho Catalyst
+npm run build:development
+# Outputs: dist/out-development.zip
+# Upload to Catalyst Development, test, then promote through the Catalyst console
 ```
+
+See [`CATALYST_ENVIRONMENTS.md`](CATALYST_ENVIRONMENTS.md) for the Development/Production release workflow and environment-variable checklist.
 
 The build pipeline runs:
 1. `tsc -b` — TypeScript type check
 2. `vite build` — Bundle
 3. `scripts/lowercase-assets.mjs` — Normalize asset filenames
 4. `scripts/zip-dist.mjs` — Package into `out.zip`
+
+---
+
+## Recipe Book connection
+
+Purchasing and Materials includes an optional **Recipe name** search. The pricing API's authenticated `GET /recipe-book/recipes?q=...` route reads recipe names and IDs from `https://recipebook.catalystappsail.com/api/analyses`. Search covers the full list and returns up to 50 matches. Packaging-database-only accounts cannot use this route. No Recipe Book credentials are forwarded, and recipe ingredients or costs are not imported.
+
+The selected `recipeId` and `recipeName` are stored in the quote's existing `formData` snapshot and browser draft. Links use Recipe Book's `/?id=<recipeId>` URL. Recipe Book must support opening that ID on initial page load for the link to open the exact recipe; the current public client writes that URL but initial-load support remains unverified. Search failures preserve the existing selection.
+
+## Packaging Cost Database Access
+
+The Purchasing-only module is available at:
+
+`https://jdi-pricing-tool-914416811.development.catalystserverless.com/app/#/packaging-cost-database`
+
+Set `JDI_PACKAGING_DB_USERS` on the `quotes-api` Catalyst function to a comma-separated list of Purchasing employee email addresses. These users can sign in to the Packaging Cost Database, while the server rejects their quote, CRM, pricing, and Shopify API requests. Add an employee to `JDI_PRICING_APP_USERS` instead when they need the full tool; full-tool users automatically retain access to the Packaging Cost Database.
+
+Example:
+
+```text
+JDI_PACKAGING_DB_USERS=purchasing.user@jdidistribution.com,buyer@jdidistribution.com
+```
+
+The `Packaging_Cost_Database` table must include these additional columns:
+
+| API name | Data type | Required | Purpose |
+|---|---|---|---|
+| `Vendor` | Text | No | Supplier name |
+| `Subcategory` | Text | No | Purchasing subcategory |
+| `Recent_Landed_Cost_Ea` | Double | No | Immediately previous landed cost |
+| `Average_Landed_Cost_Ea` | Double | No | Running average of recorded landed costs |
+| `Landed_Cost_Sample_Count` | BigInt | No | Number of costs included in the running average |
+
+Keep `Landed_Cost_Ea` as the current landed cost for backward compatibility. The module reads creation and modification timestamps from Catalyst's built-in `CREATEDTIME` and `MODIFIEDTIME` columns; per-record creator emails are linked through `Packaging_Cost_Audit` entries.
 
 ---
 

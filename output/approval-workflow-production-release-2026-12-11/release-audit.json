@@ -1,0 +1,79 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "promoted-and-source-verified",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmxjca72t.js",
+          "sha256": "1e3f0f481676bdfaa0f06d3615de32188731d4f37310c752aa018de1c0f99437"
+        },
+        {
+          "path": "/app/assets/indexmxjca72t.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "1cb1640c1f271e46061e788c4eab543a7c2f2838240ac71dfac18543f8e95dea",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        },
+        "crmDealAssociation.js": {
+          "sha256": "2609b046d57423386beef163156d4f6ea2633c5008fa50e97ca09a04a55c3fbf",
+          "matchesLocal": true
+        },
+        "crmApproval.js": {
+          "sha256": "0fe6e1aa2fdea264fd0082fff8c8562b40c742ea8f6bcef49653becc285dcf85",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmxf79fn7.js",
+          "sha256": "a0353846354e5e3d4a34118e826e1aceecac48cc9820430354dcd86260774daf"
+        },
+        {
+          "path": "/app/assets/indexmxf79fn7.css",
+          "sha256": "4a91cc2463f11d25c556b830d82eae3bb778b6312ed613df750ae9bbf4ecc98a"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "ccb5d558d233efc51b30baa957e07283a90c1582ac187d39f87db19a33b348b9",
+          "matchesLocal": false
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        },
+        "userRoles.js": {
+          "sha256": "8b82a3f3642b39e8c26a7eb4de15912280db70942a517c1e333d94591a3dbb68",
+          "matchesLocal": true
+        },
+        "crmDealAssociation.js": {
+          "sha256": "2609b046d57423386beef163156d4f6ea2633c5008fa50e97ca09a04a55c3fbf",
+          "matchesLocal": true
+        },
+        "crmApproval.js": {
+          "missing": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": true,
+  "verifiedAt": "2026-12-11T19:00:41.489Z"
+}

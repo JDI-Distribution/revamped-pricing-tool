@@ -1,0 +1,12 @@
+Saved quotes design plan - frontend-design skill
+Palette: JDI red #e8473f; white #ffffff; section gray #f5f5f5; divider #e7e7e7; ink #172033; secondary #667085.
+Type: retain DM Sans for continuity; 22px page heading, 13px quote names, 12px supporting data. Sentence-case labels and tabular dates.
+Layout: left-aligned quote workspace with a quiet gray filter strip, a single selection toolbar and company groups separated by space. Horizontal overflow is contained to data tables on narrow screens.
+[Saved Quotes / count]                                      [Refresh]
+[Company] [Sales rep] [Customer stage] [Sort] [Date range]
+[Expand / Collapse]                            [Select visible]
+[Company name / count]                         [Select company]
+ Quote name                  Company / Contact / Date / Owner
+ Quote name                  Company / Contact / Date / Owner
+Principles: names are text actions, not fields or cards. Red signals interactive emphasis and selection, not decorative company stripes. Keep actions explicit on keyboard focus and use a quiet row hover.
+Brief review: rejected a generic card-per-quote layout and an oversized stats header. Preserve the existing grouped operational list, filters, selection, rename and share flows; reduce nested borders and duplicated controls instead. No data/fetch/calculation changes.

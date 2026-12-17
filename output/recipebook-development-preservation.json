@@ -1,0 +1,8 @@
+{
+  "url": "https://recipebook.development.catalystappsail.com",
+  "deploymentId": "33856000000441002",
+  "sha256": "65ff436e65a10cb94b55d940bfb68428fb20af186edb61347ed48cd2b5bfda25",
+  "configurationSha256": "40757891449029975ad14c7167dbb252b5948079600baf0e159c59fd54022249",
+  "stack": "python_3_9",
+  "name": "backend"
+}

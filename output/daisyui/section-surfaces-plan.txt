@@ -1,0 +1,11 @@
+White section boxes on a gray canvas, 2026-11-24
+Palette: canvas #edf0f4, white #fff, border #dce1e8, ink #172033, supporting #667085, action #cf3f38.
+Type: retain DM Sans and compact worksheet scale.
+Layout: existing navigation and operational matrices; white main section bodies and headings, white summary, gray space between sections. Small corners, no decorative shadows. Preserve white section interiors rather than gray strips between field groups.
+[White navbar]
+[White navigation] [White approval] [White live summary]
+                   gray gap
+                   [White section + white header]
+                   gray gap
+                   [White section + white header]
+Review: match the reference's surface separation while retaining the quote workflow, responsive layout, status colors, current typography and calculations. Do not copy its blue branding or move operational fields into a settings layout.

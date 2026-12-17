@@ -1,0 +1,21 @@
+{
+  "sharedApprovalBar": true,
+  "manualCustomerTracking": true,
+  "reviewerAndDate": true,
+  "perSkuRecipeSearchAndLinks": true,
+  "recipeSelectionNoPricingEffect": true,
+  "independentCustomerMode": true,
+  "saveReload": true,
+  "pendingNotZero": true,
+  "approvalDoesNotBypassValidation": true,
+  "exportsInAdditionalCosts": true,
+  "ppuTerminology": true,
+  "responsiveWidths": [
+    1536,
+    1280,
+    768,
+    390,
+    360
+  ],
+  "errors": []
+}

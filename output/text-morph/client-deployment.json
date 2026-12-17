@@ -1,0 +1,14 @@
+{
+  "environment": "Development",
+  "assets": [
+    {
+      "asset": "/app/assets/indexmwzfv5ct.js",
+      "sha256": "42490de58d813a7f995c89f0b2c97cf20f43c4f68eda7256ead936dd42cb3a13"
+    },
+    {
+      "asset": "/app/assets/indexmwzfv5ct.css",
+      "sha256": "dea2ad3d41f3f7ca31c9a17701eaddd9f58018e0e7c4705fba1421f9bb67fcb0"
+    }
+  ],
+  "verified": true
+}

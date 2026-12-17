@@ -1,0 +1,27 @@
+{
+  "environment": "Development",
+  "projectId": "56569000000131004",
+  "deployedAt": "2026-12-17T22:14:08.852Z",
+  "clientMatchesTestedBuild": true,
+  "openSansFontVerified": true,
+  "economicsRail": "390-480 CSS pixels",
+  "indexMatches": true,
+  "assets": [
+    {
+      "path": "/app/assets/indexmxs484bf.js",
+      "sha256": "8a5c5063b05ae90ab62fc40fe84fad91e562986736adc38379b5c260faa536b4"
+    },
+    {
+      "path": "/app/assets/indexmxs484bf.css",
+      "sha256": "7f1fd7efe3f854a5fb89adfce735bdf9b2abfd85de5e868e481a1b560356d4dd"
+    },
+    {
+      "path": "/app/assets/open_sans_latin_wght_normal.woff2",
+      "sha256": "d8e4fe0452aa2076429a9bb5d8757d00a994dd95986cf950e9a1a371b9a072a0"
+    }
+  ],
+  "configurationRestored": true,
+  "functionsDeployed": false,
+  "productionChanged": false,
+  "liveQuoteWrites": 0
+}

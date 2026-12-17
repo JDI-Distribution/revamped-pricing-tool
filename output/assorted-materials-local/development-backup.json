@@ -1,0 +1,13 @@
+{
+  "environment": "Development",
+  "files": [
+    {
+      "path": "/app/assets/indexmxozw1bu.js",
+      "sha256": "ab5931841810eafcf01dac6b4094a707310b84fd7916680fbc009a01652dfbc7"
+    },
+    {
+      "path": "/app/assets/indexmxozw1bu.css",
+      "sha256": "dac6050e2f76c493962ebb4f2bdd09068d1dfac9f4bef70c4de49a5f84f0786d"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+DaisyUI frontend-design plan (skill rerun read in full)
+Palette: JDI action red #cf3f38, white #fff, workspace gray #f7f7f7, rules #dce1e8, ink #172033, supporting gray #667085. Warning/status colors remain semantic.
+Type: DM Sans retained for JDI continuity. 22px page titles, 15px section titles, 12-13px worksheet labels, tabular data; sentence case.
+Layout: operational worksheet with a calm navigation rail and one live summary. Actual daisyUI menu, card, table, input, select, checkbox/radio, join, collapse, badge, button and modal patterns; compact density and 4px theme radii. PDF Download remains deliberately round.
+[Menu] [Approval / reviewer]              [Live cost summary]
+       [Card title / section actions]    [Daisy table / cost rows]
+       [Fieldsets + white inputs]        [Aligned economics]
+       [Component matrix / disclosures]
+Brief critique: retaining only compatibility wrappers would hide daisyUI underneath old layouts. Apply library component classes directly to tables, cards, field controls and native collapses, and use its shared theme at the root so dialogs/portals match. Avoid making every field a card or adding dashboard stats/hero. Preserve native refs/events, raw numeric buffers, selected UOMs, saved worksheets and calculation engine.

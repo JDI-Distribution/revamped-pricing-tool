@@ -1,0 +1,7 @@
+Customer project-specific design plan
+Palette: JDI red #e8473f; white #fff; section gray #f7f7f7; neutral rules #e7e7e7; ink #172033; supporting gray #667085. Retain DM Sans and compact worksheet data.
+[Main section] [Shared neutral subsection header / Required]
+[White input + UOM] [Calculated quantity]
+[Quiet cost details / review register]
+[Quote overview / action bar] [Neutral review tables / flat lead-time figures]
+Review: collapsed testing/material/inventory forms and the separate Quote Overview escaped the first overview-only screenshots. Use the shared FieldGroupHeader for collapsible Customer subsections, remove decorative icon tiles and inset input shadows, normalize legacy co-packing fields, neutralize review tables and flatten lead-time/custom-quantity metrics. Keep status/warning meanings, all formulas, save/export actions and data stable. No hero or decorative statistics.

@@ -1,0 +1,11 @@
+A shared link such as `/?id=a_1786992664513` currently opens the home screen because startup never reads the recipe ID. This change opens the linked recipe after authentication and reference-data loading, and retains the ID in the same tab for up to 30 minutes if Catalyst login redirects back to the home page.
+
+Loaded recipes remain clean, so following or refreshing a link does not trigger autosave. The browser history entry is replaced with the loaded recipe, missing/inaccessible recipes show an error, and malformed IDs are ignored. Recipe data continues through the existing authenticated API.
+
+Validation:
+- `cd frontend && npm test`: 5 tests pass.
+- `cd frontend && npm run build`: passes.
+- Browser checks against the built app with mocked API/authentication: direct URL, refresh, login returning to `/`, missing recipe, invalid ID, and ordinary home load.
+- Opening a recipe caused no save requests or unsaved-changes warning; a subsequent edit still marked it dirty.
+
+Deployment: rebuild the frontend and deploy Recipe Book through its existing Catalyst AppSail workflow. This PR has not been deployed to the live Recipe Book service. Generated bundles and deployment credentials are excluded.

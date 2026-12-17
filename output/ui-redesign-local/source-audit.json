@@ -1,0 +1,141 @@
+{
+  "existingFilesChanged": [
+    "app/src/App.tsx",
+    "app/src/globals.css",
+    "app/src/components/ConversionCalculator.tsx",
+    "app/src/components/HorizontalScrollArea.tsx",
+    "app/src/components/InputHelp.tsx",
+    "app/src/components/MainSectionHeader.tsx",
+    "app/src/components/ManufacturingMoqCalculator.tsx",
+    "app/src/components/MarginCalculator.tsx",
+    "app/src/components/SectionSidebar.tsx",
+    "app/src/lib/SectionRequiredContext.tsx",
+    "app/src/pages/BulkPricingPage.tsx",
+    "app/src/pages/Home.tsx",
+    "app/src/pages/PackagingCostDatabasePage.tsx",
+    "app/src/pages/PricingEntry.tsx",
+    "app/src/pages/QuotePage.tsx",
+    "app/src/pages/RequirementResponsePage.tsx",
+    "app/src/pages/SavedQuotesPage.tsx",
+    "app/src/components/crm/CrmQuoteSelectorPage.tsx",
+    "app/src/components/design-system/controls.tsx",
+    "app/src/components/design-system/DesignSystemProvider.tsx",
+    "app/src/components/design-system/Dialog.tsx",
+    "app/src/components/design-system/FieldGroupHeader.tsx",
+    "app/src/components/motion-primitives/text-morph.tsx",
+    "app/src/components/navbar/Navbar.tsx",
+    "app/src/components/navbar/NavbarSaveButton.tsx",
+    "app/src/components/navbar/UnsavedChangesFlag.tsx",
+    "app/src/components/project/AssortmentCostNotice.tsx",
+    "app/src/components/project/BulkAdditionalCosts.tsx",
+    "app/src/components/project/BulkCostBreakdown.tsx",
+    "app/src/components/project/BulkCustomerSections.tsx",
+    "app/src/components/project/BulkPackagingStructure.tsx",
+    "app/src/components/project/BulkProjectSummary.tsx",
+    "app/src/components/project/BulkQuantityTiers.tsx",
+    "app/src/components/project/BulkSharedSetupDialog.tsx",
+    "app/src/components/project/BulkUomContext.tsx",
+    "app/src/components/project/BulkUomInput.tsx",
+    "app/src/components/project/CompanySearchInput.tsx",
+    "app/src/components/project/CoPackingDetails.tsx",
+    "app/src/components/project/CoPackingProcesses.tsx",
+    "app/src/components/project/CpoOutputsPanel.tsx",
+    "app/src/components/project/DistributionSection.tsx",
+    "app/src/components/project/FillRateOverridePopover.tsx",
+    "app/src/components/project/InternalCostWorksheet.tsx",
+    "app/src/components/project/InvalidPriceAdjustmentAlert.tsx",
+    "app/src/components/project/LeadTimeSection.tsx",
+    "app/src/components/project/PackagingItemPicker.tsx",
+    "app/src/components/project/PackagingLevels.tsx",
+    "app/src/components/project/PackagingStepWorkspace.tsx",
+    "app/src/components/project/PalletToolPopover.tsx",
+    "app/src/components/project/PendingCostNotice.tsx",
+    "app/src/components/project/ProjectDetails.tsx",
+    "app/src/components/project/ProjectInfoSection.tsx",
+    "app/src/components/project/QuoteApprovalBar.tsx",
+    "app/src/components/project/RecipeNameField.tsx",
+    "app/src/components/project/RequirementMailingList.tsx",
+    "app/src/components/project/RequirementProgress.tsx",
+    "app/src/components/project/RequirementsTracker.tsx",
+    "app/src/components/project/RequirementValueEntry.tsx",
+    "app/src/components/project/SummaryTables.tsx",
+    "app/src/components/quote/BulkPdfExportDialog.tsx",
+    "app/src/components/quote/ManageQuotes.tsx",
+    "app/src/components/quote/PdfPreviewModal.tsx",
+    "app/src/components/quote/PdfTextEditorModal.tsx",
+    "app/src/components/quote/SavedQuoteCompanySidebar.tsx",
+    "app/src/components/quote/SavedQuoteSearchBox.tsx",
+    "app/src/components/quote/SaveQuoteButton.tsx",
+    "app/src/components/quote/XlsxMoqModal.tsx",
+    "app/src/components/ui/CurrencyInput.tsx",
+    "app/src/components/ui/DatePicker.tsx",
+    "app/package.json",
+    "app/package-lock.json"
+  ],
+  "existingLibFilesChanged": [
+    "app/src/lib/SectionRequiredContext.tsx"
+  ],
+  "unchangedFailureSet": true,
+  "baselineFailures": [
+    [
+      "bulkMarginOutput.test.ts",
+      "Bulk margin dollars in drafts keeps order minimum/increment warnings without hiding complete draft margin"
+    ],
+    [
+      "bulkPackaging.test.ts",
+      "Bulk fill UOM and individual quantity keeps individual counts separate from outer packages, costs, adjustments and save/reopen"
+    ],
+    [
+      "bulkPackaging.test.ts",
+      "Bulk packaging structure offers an explicit package adjustment when structure changes rather than silently changing pounds"
+    ],
+    [
+      "bulkSimplePricing.test.ts",
+      "simple Bulk pricing applies package adjustments in the chosen weight UOM instead of treating the suggested pounds as kilograms"
+    ],
+    [
+      "bulkSimplePricing.test.ts",
+      "simple Bulk pricing suggests package adjustments without silently increasing quantity"
+    ],
+    [
+      "calculations.test.ts",
+      "TC1 - Bartesian 4oz Sachets 6600 MOQ Materials"
+    ],
+    [
+      "calculations.test.ts",
+      "TC1 - Bartesian 4oz Sachets 6600 MOQ PPU"
+    ],
+    [
+      "calculations.test.ts",
+      "TC1 - Bartesian 4oz Sachets 6600 MOQ Pallets & Fees"
+    ],
+    [
+      "calculations.test.ts",
+      "TC1 - Bartesian 4oz Sachets 6600 MOQ TOTALS"
+    ],
+    [
+      "calculations.test.ts",
+      "TC2 - DecoPac 25g Pump 3000 MOQ Materials"
+    ],
+    [
+      "calculations.test.ts",
+      "TC2 - DecoPac 25g Pump 3000 MOQ PPU"
+    ],
+    [
+      "calculations.test.ts",
+      "TC2 - DecoPac 25g Pump 3000 MOQ TOTALS"
+    ],
+    [
+      "calculations.test.ts",
+      "TC3 - DecoPac 10g Pump 3600 MOQ 9pk Materials"
+    ],
+    [
+      "calculations.test.ts",
+      "TC3 - DecoPac 10g Pump 3600 MOQ 9pk PPU"
+    ],
+    [
+      "calculations.test.ts",
+      "TC3 - DecoPac 10g Pump 3600 MOQ 9pk TOTALS"
+    ]
+  ]
+}

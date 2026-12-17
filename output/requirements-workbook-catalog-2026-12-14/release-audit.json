@@ -1,0 +1,24 @@
+{
+  "environment": "Development",
+  "verified": true,
+  "assets": [
+    {
+      "path": "/app/assets/indexmxnlk9g8.js",
+      "sha256": "217c80ac8c69045f04b6796a2a344c61c9245a147c1413e1d14939eb96b70f17"
+    },
+    {
+      "path": "/app/assets/indexmxnlk9g8.css",
+      "sha256": "c1823327ccc096c9e3cbf64c0835a2c49b25a5919ccf05731c6aa156f6fd85d1"
+    }
+  ],
+  "inputCount": 71,
+  "categoryCount": 14,
+  "tests": {
+    "unit": 21,
+    "desktop": 6
+  },
+  "sourceWorkbookChanged": false,
+  "mailerConfigured": false,
+  "productionChanged": false,
+  "verifiedAt": "2026-12-14T18:24:26.682Z"
+}

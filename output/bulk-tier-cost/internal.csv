@@ -1,0 +1,10 @@
+﻿"INTERNAL BULK WORKSHEET"
+"SKU","Product","Packaging","Selected tier","Quantity (lb)","Landed cost / lb","Additional known cost","Total cost / known-cost subtotal","Gross margin (%)","Sell / lb","Selling total","Package count","Cost / package","Sell / package","Calculation status","Base cost status","Base source / note","Entered quantity","Entry unit","lb / package","Package increment","Order minimum (lb)","Issues","Landed cost source"
+"BULK-1","Tier-priced product","10 lb bag","No","100","2.5","0.0000","250.0000","20.0000","3.1250","312.5000","10","25.0000","31.2500","Estimated","Estimated","","100","lb","10","1","0","","SKU default"
+"BULK-1","Tier-priced product","10 lb bag","Yes","200","1.5","0.0000","300.0000","20.0000","1.8750","375.0000","20","15.0000","18.7500","Estimated","Estimated","","200","lb","10","1","0","","Quantity tier"
+
+"COST BREAKDOWN - each quantity tier is an alternative, not cumulative"
+"SKU","Quantity (lb)","Description","Basis","Rate (blank = pending)","Charged quantity","Known cost","Status","Source / note"
+"BULK-1","100","Base landed product cost","per lb","2.5","100","250.0000","Estimated",""
+"BULK-1","200","Base landed product cost","per lb","1.5","200","300.0000","Estimated","Quantity-tier rate"
+"Additional charges must exclude costs already included in landed cost. Gross margin is profit divided by revenue, not markup."

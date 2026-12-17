@@ -1,0 +1,12 @@
+{
+  "automaticWeight": 4333140,
+  "processCount": 6,
+  "largeManualWeights": true,
+  "decimals": true,
+  "conversionPrecision": true,
+  "savedManualReload": true,
+  "upstreamPropagation": true,
+  "manualZero": true,
+  "explicitAutoReset": true,
+  "errors": []
+}

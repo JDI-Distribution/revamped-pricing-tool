@@ -1,0 +1,10 @@
+daisyUI redesign validation
+- Ran and read the frontend-design skill completely; plan/brief review in design-plan.txt. Supporting files C:\Users\JDIDEM~1\AppData\Local\Temp\skills-use-OI0VfF\frontend-design; no relative supporting files needed.
+- Installed daisyUI 5.8.1 and removed Ant Design, @ant-design/cssinjs and dayjs. No Ant imports or component/CSS dependencies remain in source.
+- Real daisyUI d- prefixed buttons, inputs, textarea, selects, cards, menus, badges, native modal dialogs, joins, tables, checkbox/radio and collapse patterns across both modes, saved quotes and utility screens. Theme lives in globals.css with JDI red, neutral whites/grays and 4px corners. Native date input uses explicit Apply/Cancel and range validation.
+- CSS prefix prevents collisions with existing field names and layout utilities. Matrices retain sticky labels, exact cell semantics and synchronized scrolling.
+- Build/TypeScript passed. Native-control behavior verified: decimal buffers, UOM conversion without repricing, fieldset disabled controls, approvals, date-only strings and confirmation/range constraints, focusable help, save-dialog native focus containment, Escape/backdrop dismissal and focus return, sidebar arrow-key navigation, PDF preview/edit/download/back.
+- Save regression passed: independent Save New copies, same-ID Save, rename with dirty inputs, duplicate/server failures, locking and legacy reload. Bulk labor/label/pending-zero regression passed.
+- Saved-list design and fetch audit passed: 100 quotes in two batches, no detail fanout/automatic CRM writes; reference caching and bounded explicit refresh intact.
+- Populated 13-section desktop/mobile review passed; Customer/Bulk calculated economics unchanged by layout and collapse changes, zero server writes.
+- Main JS gzip decreased from about 870 KB to 656 KB; CSS increased from about 14 KB to 23 KB gzip. Existing Vite large-chunk warning remains.

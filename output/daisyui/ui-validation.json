@@ -1,0 +1,15 @@
+{
+  "sharedTheme": true,
+  "antMenusAndDrawer": true,
+  "approvalSelects": true,
+  "decimalEditBuffers": true,
+  "uomConversionNoRepricing": true,
+  "inheritedDisabledSelect": true,
+  "tooltipKeyboardAndBounds": true,
+  "customerCalendarConfirmationAndIsoDates": true,
+  "currencyPrecision": true,
+  "customerAndBulkNameDialogs": true,
+  "noWritesOnUiChanges": true,
+  "responsive": true,
+  "errors": []
+}

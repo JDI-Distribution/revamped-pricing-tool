@@ -1,0 +1,70 @@
+{
+  "project": "jdi-pricing-tool",
+  "projectId": "56569000000131004",
+  "status": "promoted-and-source-verified",
+  "environments": {
+    "Development": {
+      "origin": "https://jdi-pricing-tool-914416811.development.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmwzfv5ct.js",
+          "sha256": "42490de58d813a7f995c89f0b2c97cf20f43c4f68eda7256ead936dd42cb3a13"
+        },
+        {
+          "path": "/app/assets/indexmwzfv5ct.css",
+          "sha256": "dea2ad3d41f3f7ca31c9a17701eaddd9f58018e0e7c4705fba1421f9bb67fcb0"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "c8c91c188d0f47b095ae623831ccdb4a8bc7c4a623ae2b973833f09b84a13038",
+          "matchesLocal": true
+        },
+        "quoteReads.js": {
+          "sha256": "d065ff1cbbb195e44e750b71862e7c02911523334d66fd600410bea95aadaaee",
+          "matchesLocal": true
+        }
+      }
+    },
+    "Production": {
+      "origin": "https://jdi-pricing-tool-914416811.catalystserverless.com",
+      "assets": [
+        {
+          "path": "/app/assets/indexmurkvqmz.js",
+          "sha256": "d3ca374155d437785ba41ecf972abacdbff4c6dbcf501d9aed22860e43b424d5"
+        },
+        {
+          "path": "/app/assets/indexmurkvqmz.css",
+          "sha256": "0e23dd683967e63bc7b6e1119c2529a3b6fe3b3b03906685a3c6bc21d423f9fd"
+        }
+      ],
+      "apiFiles": {
+        "index.js": {
+          "sha256": "34ed21a95fa6da17653ce575e522be986579a03ab4dce039dc0cf77c09f18794",
+          "matchesLocal": false
+        },
+        "quoteReads.js": {
+          "missing": true
+        }
+      }
+    }
+  },
+  "dataMigration": false,
+  "apiChangeNeeded": true,
+  "consoleDeploymentId": "56569000000589002",
+  "consoleDiff": {
+    "updated": [
+      "Functions: quotes-api",
+      "Web Client Hosting: 0.0.48"
+    ],
+    "added": 0,
+    "deleted": 0,
+    "dataStoreChanges": 0,
+    "otherComponentChanges": 0,
+    "devOpsSelected": false,
+    "projectSettingsSelected": false
+  },
+  "verifiedAt": "2026-11-28T00:48:54.104Z",
+  "consoleDeploymentStatus": "Deployment Successful",
+  "consoleSuccessScreenshot": "console-1795826892577-1.png"
+}

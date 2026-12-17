@@ -1,0 +1,2 @@
+const base='C:/Users/JDID Employee/AppData/Roaming/npm/node_modules/zcatalyst-cli/lib';require(base+'/command_needs/auth').default();const AppSail=require(base+'/endpoints/lib/appsail').default;
+(async()=>{const apps=await new AppSail('33856000000079868',{envId:'914417719',env:'Production'}).getAllAppsails();console.log(JSON.stringify(apps.map(a=>({id:a.id,name:a.name,url:a.url,stack:a.stack,status:a.status,deployment:a.deployment,keys:Object.keys(a)})),null,2));})().catch(e=>{console.error(e.message);process.exitCode=1});

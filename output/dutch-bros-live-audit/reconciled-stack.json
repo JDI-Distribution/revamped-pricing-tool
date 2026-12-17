@@ -1,0 +1,91 @@
+{
+  "baselinePounds": 9552.946260075134,
+  "base": 22927.07102418032,
+  "oldRaw": 23619.468569110566,
+  "oldMaterial": 29324.468569110566,
+  "packOverageCost": 692.3975449302452,
+  "currentRate": 0.10334420000000022,
+  "requiredUnits": 50325.73565040001,
+  "reqGrams": 4780944.886788001,
+  "reqLb": 10540.187848965594,
+  "stack": [
+    {
+      "name": "Raw sprinkle product",
+      "total": 25296.450837517423,
+      "perShaker": 0.5546007813188947,
+      "per12Pack": 6.655209375826736
+    },
+    {
+      "name": "4 oz shakers",
+      "total": 14449.963701599998,
+      "perShaker": 0.31680179999999997,
+      "per12Pack": 3.8016216
+    },
+    {
+      "name": "Shaker labels",
+      "total": 2665.7691656399998,
+      "perShaker": 0.05844446999999999,
+      "per12Pack": 0.7013336399999999
+    },
+    {
+      "name": "Case labels",
+      "total": 104.845282605,
+      "perShaker": 0.00229863375,
+      "per12Pack": 0.027583605
+    },
+    {
+      "name": "9x5x5 cases",
+      "total": 2306.59621731,
+      "perShaker": 0.050569942500000006,
+      "per12Pack": 0.60683931
+    },
+    {
+      "name": "Filling and capping labor",
+      "total": 4310.334016148325,
+      "perShaker": 0.09450000035403676,
+      "per12Pack": 1.134000004248441
+    },
+    {
+      "name": "Packaging labor",
+      "total": 4242.28350443625,
+      "perShaker": 0.0930080571875,
+      "per12Pack": 1.1160966862500001
+    },
+    {
+      "name": "Setup and QA",
+      "total": 598,
+      "perShaker": 0.013110584933789353,
+      "per12Pack": 0.15732701920547223
+    },
+    {
+      "name": "Testing",
+      "total": 350,
+      "perShaker": 0.007673419275629221,
+      "per12Pack": 0.09208103130755065
+    },
+    {
+      "name": "Inbound handling",
+      "total": 5355,
+      "perShaker": 0.11740331491712708,
+      "per12Pack": 1.408839779005525
+    },
+    {
+      "name": "Outbound pallet preparation",
+      "total": 7140,
+      "perShaker": 0.15653775322283608,
+      "per12Pack": 1.878453038674033
+    },
+    {
+      "name": "Existing unverified 3-Day Shipping",
+      "total": 19024.7652,
+      "perShaker": 0.4171,
+      "per12Pack": 5.0052
+    }
+  ],
+  "sum": 85844.007925257,
+  "ppu": 1.8820487574598133,
+  "perCase": 22.58458508951776,
+  "withoutUnverifiedFreight": 66819.242725257,
+  "withoutFreightPpu": 1.4649487574598132,
+  "withoutFreightPerCase": 17.579385089517757
+}

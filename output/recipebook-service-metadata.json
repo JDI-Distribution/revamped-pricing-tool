@@ -1,0 +1,14 @@
+[
+  {
+    "id": "33856000000090027",
+    "name": "backend",
+    "url": "https://recipebook.development.catalystappsail.com",
+    "stack": "python_3_9",
+    "configuration": {
+      "memory": 256,
+      "startup_command": "sh -c 'cd backend && python3 -m gunicorn app:app --bind 0.0.0.0:$X_ZOHO_CATALYST_LISTEN_PORT --workers 2'",
+      "login_redirect": "/index.html",
+      "port": 9000
+    }
+  }
+]

@@ -1,0 +1,9 @@
+﻿"INTERNAL BULK WORKSHEET"
+"SKU","Product","Packaging","Selected tier","Quantity (lb)","Landed cost / lb","Additional known cost","Total cost / known-cost subtotal","Gross margin (%)","Sell / lb","Selling total","Package count","Cost / package","Sell / package","Calculation status","Base cost status","Base source / note","Entered quantity","Entry unit","lb / package","Package increment","Order minimum (lb)","Issues"
+"BULK-1","Fractional weight package","Case","Yes","8.25","0","0.0000","0.0000","","","","4","0.0000","","INCOMPLETE - known-cost subtotal","Confirmed","Supplier cost reference","4","packages","2.0625","2","8.25","Setup pending: pending"
+
+"COST BREAKDOWN - each quantity tier is an alternative, not cumulative"
+"SKU","Quantity (lb)","Description","Basis","Rate (blank = pending)","Charged quantity","Known cost","Status","Source / note"
+"BULK-1","8.25","Base landed product cost","per lb","0","8.25","0.0000","Confirmed","Supplier cost reference"
+"BULK-1","8.25","Setup pending","Fixed cost for this quantity","","1","","Pending",""
+"Additional charges must exclude costs already included in landed cost. Gross margin is profit divided by revenue, not markup."

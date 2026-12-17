@@ -1,0 +1,37 @@
+{
+  "environment": "Development",
+  "status": "development-deployed-and-verified",
+  "mailerConfigured": false,
+  "realNotificationsSent": false,
+  "productionPromotion": false,
+  "apiBaselineMatched": true,
+  "tests": {
+    "unit": 24,
+    "backend": 6,
+    "desktop": [
+      "Customer project user/admin",
+      "Bulk user/admin"
+    ]
+  },
+  "assets": [
+    {
+      "path": "/app/assets/indexmxjjaqqc.js",
+      "sha256": "f8b746e8f3a7c02f02dcfec45db5a465f2e59dc6bb2119d3040b10c571eb0352"
+    },
+    {
+      "path": "/app/assets/indexmxjjaqqc.css",
+      "sha256": "461b849d3f02a35e86b2e648841bbac781b001922ec497c73f3e698d7e878052"
+    }
+  ],
+  "apiFiles": {
+    "index.js": {
+      "sha256": "76d8c036bed09dbdea86a9321e2d2cdc40b166be4ce2683df6c24329b97b5f65",
+      "matchesLocal": true
+    },
+    "requirementNotifications.js": {
+      "sha256": "665adcd4d258dd77e3a0250adc40a60f549cb9586afc9c3034449c3b5cd77089",
+      "matchesLocal": true
+    }
+  },
+  "verifiedAt": "2026-12-11T22:08:11.459Z"
+}

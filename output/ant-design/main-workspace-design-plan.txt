@@ -1,0 +1,10 @@
+Main pricing workspace plan - frontend-design skill (already read in full)
+Palette: JDI red #e8473f; canvas white #ffffff; section gray #f7f7f7; rule #e7e7e7; ink #172033; supporting gray #667085.
+Type: DM Sans retained for JDI continuity, 15px main sections, 13px group headings, 12px labels/data; sentence case and tabular figures. Editable matrix labels retain red meaning without all-cap visual shouting.
+Layout: left-aligned operational worksheet, stable section navigation, same-width sticky live cost summary. Flat white field groups sit inside subtle gray main sections. Approval strip remains aligned to summary top.
+[Sections] [Approval / reviewer / date]       [Project cost summary]
+           [Main section header]             [Line items / quantities]
+           [Field group heading]             [Cost breakdown]
+           [White editable inputs]           [Economics in aligned rows]
+Principles: fewer decorative boxes, status color only where it conveys status, no unrelated hero/stat cards. Keep packaging/process matrices, action locations, help, collapse and precision intact.
+Brief critique: a dashboard-style hero or card-per-field redesign would waste worksheet space. Retain the operational columns, simplify nested field groups and use a shared neutral subsection treatment. Keep totals and manual pricing visibly separate. No calculation/state changes.

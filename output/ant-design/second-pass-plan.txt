@@ -1,0 +1,6 @@
+Second design audit plan - frontend-design re-run
+Palette: JDI red #e8473f, canvas #ffffff, section #f7f7f7, table header #f1f2f3, divider #e0e3e7, ink #172033.
+Type: DM Sans, 15px section titles, 12-13px worksheet data, sentence-case labels. Retain numeric precision and meaningful sequence numbering.
+Layout: [section header / quiet controls] [gray column headings] [white inputs / plain calculated values] [flat details / totals]. All alignment left except numeric outputs right; sticky labels and independent horizontal scrolling unchanged.
+Findings: dark production/packaging/tier headers, blue financial summary skins, yellow recipe editors, bright department cards, margin pills, boxed accordion controls and preview toolbar toggle colors survived previous passes.
+Review: applying only scoped CSS allowed component-local legacy styles to remain. Revise the actual source styles and shared controls. Preserve warning/error/status colors, red editable-field labels and semantic recipe ingredient color keys. No default hero, no decorative statistics, no card-per-cost layout.

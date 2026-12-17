@@ -1,0 +1,13 @@
+{
+  "quoteId": "114570000000020023",
+  "environment": "Production",
+  "storedCrmDealId": "2612569000076067032",
+  "storedCrmAccountId": "2612569000076067032",
+  "observedCrmAccountId": "2612569000076067032",
+  "observedCrmDealId": "2612569000192562120",
+  "observedDealName": "Bloomin Brands - Black Rimming Salt",
+  "observedDealOwner": "Greg Portnoy",
+  "quoteSalesRepresentative": "Justin Jordan",
+  "cause": "Account ID stored as Deal ID; owner assignment targets Deals/accountId. Editing free-text Deal Name leaves IDs unchanged. API ignores failed initial Deal lookup and reports later Owner update failure.",
+  "quoteOrCrmWritesPerformed": false
+}
