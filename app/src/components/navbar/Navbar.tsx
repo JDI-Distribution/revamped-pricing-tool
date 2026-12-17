@@ -1,46 +1,98 @@
-import { useState } from "react";
+import {StageSwitcher,useWorkflowStage} from '@/components/design-system/WorkflowStage';
+import {DropdownMenu,DropdownMenuTrigger,DropdownMenuContent,DropdownMenuGroup,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator} from '@/components/ui/dropdown-menu';
+import {Button} from '@/components/ui/button';
+import {customerRequirementSources} from '@/lib/requirementSources';
+import {customerMissingInputs} from '@/lib/missingQuoteInputs';
+import {useSectionRequired} from '@/lib/SectionRequiredContext';
+import RequirementsTracker from '@/components/project/RequirementsTracker';
+import type {RequirementsTrackerBinding} from '@/lib/projectRequirements';
+import {useUnsavedChanges} from "@/lib/UnsavedChanges";
+import {INTERNAL_COST_WORKSHEET_OPEN} from "@/lib/internalCostWorksheetTool";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronRight, ChevronLeft, FolderOpen, LogOut, Menu, X, UserCircle } from "lucide-react";
+import { ListChecks, FileSpreadsheet, Calculator, ChevronDown, Factory, FolderOpen, LogOut, Menu, UserCircle, Wrench } from 'lucide-react';
 import logo from "@/assets/JDI_Distribution_Logo.png";
+import crmLogo from "@/assets/zoho-crm.png";
 import MarginCalculator from "@/components/MarginCalculator";
 import ConversionCalculator from "@/components/ConversionCalculator";
+import ManufacturingMoqCalculator from "@/components/ManufacturingMoqCalculator";
 import NavbarSaveButton from "@/components/navbar/NavbarSaveButton";
 import { useProject } from "@/lib/ProjectContext";
 import { goToCatalystLogin, signOutOfCatalyst } from "@/lib/catalystAuth";
+import { isCatalystDevelopmentEnvironment } from "@/lib/api";
 
-const navLinks = [
-  { label: "Home",                  href: "/",                    drawer: null },
-  { label: "Analytics",             href: "/analytics",           drawer: null },
-  { label: "Margin Calculator",     href: "/margin-calculator",   drawer: "margin" as const },
-  { label: "Conversion Calculator", href: "/conversion-calculator", drawer: "conversion" as const },
-];
-
-const linkCls = "text-sm text-zinc-700 hover:text-zinc-950 transition-colors pb-1 border-b-2 border-transparent hover:border-[#e8473f]";
-
-export default function Navbar() {
+interface PricingWorkflow {
+  saveControl:ReactNode;
+  onSendToCrm?:()=>void;
+  canSendToCrm?:boolean;
+  crmSyncing?:boolean;
+  requirements?:RequirementsTrackerBinding;
+  onInternalWorksheet?:()=>void;
+  onNext:()=>void;
+  disabled?:boolean;
+}
+export default function Navbar({workflow,internalCostWorksheet=false}:{workflow?:PricingWorkflow;internalCostWorksheet?:boolean}={}) {
   const { pathname } = useLocation();
-  const isQuotePage  = pathname === "/quote";
+  const {setStage}=useWorkflowStage();
+  useEffect(()=>{setStage(pathname==='/quote'?'review':'build');},[pathname,setStage]);
   const isSavedPage  = pathname === "/saved-quotes";
+  const [requirementsOpen,setRequirementsOpen]=useState(false);
   const [menuOpen,      setMenuOpen]      = useState(false);
+  const [toolsOpen,     setToolsOpen]     = useState(false);
   const [marginOpen,    setMarginOpen]    = useState(false);
   const [conversionOpen, setConversionOpen] = useState(false);
-  const { currentUser, currentUserLoading } = useProject();
+  const [manufacturingMoqOpen, setManufacturingMoqOpen] = useState(false);
+  const desktopToolsRef = useRef<HTMLDivElement>(null);
+  const { currentUser, currentUserLoading, saveState, crmDealId, formData, setFormField, customer, packagingLevels, coPackingProcesses, additionalFees } = useProject();
+  const {notRequired}=useSectionRequired();
+  const requirements:RequirementsTrackerBinding|undefined=workflow?workflow.requirements:(['/','/customer-project','/quote'].includes(pathname)?{quoteId:saveState.savedQuoteId,sources:customerRequirementSources(formData,customer,packagingLevels,coPackingProcesses),missingInputs:customerMissingInputs({form:formData,customer,levels:packagingLevels,processes:coPackingProcesses,fees:additionalFees,notRequired}),value:formData.projectRequirements,onChange:value=>setFormField('projectRequirements',JSON.stringify(value)),projectName:saveState.savedQuoteName||'Untitled project',customerName:customer.customer}:undefined);
+  const {confirmLoss}=useUnsavedChanges();
+  const canSendToCrm = workflow?!!workflow.canSendToCrm&&!workflow.disabled:!!crmDealId;
+  const [customerCrmSyncing, setCrmSyncing] = useState(false);
+  const crmSyncing=workflow?!!workflow.crmSyncing:customerCrmSyncing;
+  const showDevelopmentBadge = isCatalystDevelopmentEnvironment();
+
+  useEffect(()=>{
+    const navbar=document.getElementById('navbar');if(!navbar)return;
+    const sync=()=>document.documentElement.style.setProperty('--jdi-navbar-height',`${navbar.getBoundingClientRect().height}px`);
+    sync();const observer=new ResizeObserver(sync);observer.observe(navbar);return()=>observer.disconnect();
+  },[]);
+
+  useEffect(() => {
+    const handleRequest = () => setCrmSyncing(true);
+    const handleResult = () => setCrmSyncing(false);
+    window.addEventListener("jdi:crm-sync-request", handleRequest);
+    window.addEventListener("jdi:crm-sync-result", handleResult);
+    return () => {
+      window.removeEventListener("jdi:crm-sync-request", handleRequest);
+      window.removeEventListener("jdi:crm-sync-result", handleResult);
+    };
+  }, []);
+
+  const requestCrmSync = () => {
+    if (!canSendToCrm || crmSyncing) return;
+    if(workflow){workflow.onSendToCrm?.();return;}
+    window.dispatchEvent(new CustomEvent("jdi:crm-sync-request", { detail: { quoteId: saveState.savedQuoteId || "" } }));
+  };
 
   const handleSignOut = async () => {
+    if(!await confirmLoss())return;
     const signedOut = await signOutOfCatalyst();
     if (!signedOut) window.location.href = "/app/";
   };
 
-  const handleNavClick = (drawer: string | null, e: React.MouseEvent) => {
-    if (drawer === "margin") {
-      e.preventDefault();
-      setMenuOpen(false);
-      setMarginOpen(true);
-    } else if (drawer === "conversion") {
-      e.preventDefault();
-      setMenuOpen(false);
-      setConversionOpen(true);
+  const openTool = (tool: "margin" | "conversion" | "manufacturing" | "internal" | "requirements") => {
+    setToolsOpen(false);
+    setMenuOpen(false);
+    if(tool==='internal'||tool==='requirements'){
+      const trigger=desktopToolsRef.current?.querySelector<HTMLButtonElement>('button');
+      trigger?.focus();
+      if(tool==='requirements')setRequirementsOpen(true);
+      else if(workflow?.onInternalWorksheet)workflow.onInternalWorksheet();else window.dispatchEvent(new Event(INTERNAL_COST_WORKSHEET_OPEN));
     }
+    if (tool === "margin") setMarginOpen(true);
+    if (tool === "conversion") setConversionOpen(true);
+    if (tool === "manufacturing") setManufacturingMoqOpen(true);
   };
 
   // Called when user applies a margin from the calculator
@@ -52,221 +104,26 @@ export default function Navbar() {
     setMarginOpen(false);
   };
 
-  return (
-    <>
-      <nav className="w-full bg-white border-b border-gray-100 sticky top-0 z-30">
-        {/* -- Main bar -- */}
-        <div className="px-4 md:px-6 py-3 flex items-center gap-4 md:gap-12">
-          {/* Logo */}
-          <Link to="/" onClick={() => setMenuOpen(false)}>
-            <img src={logo} alt="JDI Distribution" style={{ height: 36 }} className="md:h-10" />
-          </Link>
-
-          {/* Desktop nav links */}
-          <ul className="hidden md:flex items-center gap-8 lg:gap-12">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                {link.drawer ? (
-                  <button
-                    type="button"
-                    onClick={(e) => handleNavClick(link.drawer, e)}
-                    className={`${linkCls} ${
-                      (link.drawer === "margin" && marginOpen) || (link.drawer === "conversion" && conversionOpen)
-                        ? "border-[#e8473f] text-zinc-950"
-                        : ""
-                    }`}
-                  >
-                    {link.label}
-                  </button>
-                ) : (
-                  <Link
-                    to={link.href}
-                    className={`${linkCls} ${pathname === link.href ? "border-[#e8473f] text-zinc-950" : ""}`}
-                  >
-                    {link.label}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          {/* Desktop Saved Quotes */}
-          <Link
-            to="/saved-quotes"
-            className={`hidden md:flex items-center gap-1.5 ${linkCls} ${isSavedPage ? "border-[#e8473f] text-zinc-950" : ""}`}
-          >
-            <FolderOpen size={14} />
-            Saved Quotes
-          </Link>
-
-          {/* Desktop Save button */}
-          <div className="hidden md:flex items-center">
-            <NavbarSaveButton />
-          </div>
-
-          {/* Desktop Next / Back */}
-          <div className="hidden md:flex ml-auto items-center gap-2">
-            {currentUser?.authenticated ? (
-              <div className="flex h-9 items-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50" title={currentUser.email}>
-                <div className="flex items-center gap-2 px-2.5">
-                  <UserCircle size={15} className="text-zinc-500" />
-                  <div className="leading-tight">
-                    <div className="text-[0.7rem] font-semibold text-zinc-800 max-w-36 truncate">{currentUser.name || currentUser.email}</div>
-                    <div className="text-[0.58rem] text-zinc-500 max-w-36 truncate">{currentUser.email}</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="flex h-full items-center gap-1 border-l border-gray-200 bg-white px-2 text-[0.65rem] font-semibold text-zinc-600 hover:bg-red-50 hover:text-red-600"
-                  title="Sign out"
-                >
-                  <LogOut size={12} />
-                  Sign out
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={goToCatalystLogin}
-                className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 h-9 text-xs font-semibold text-zinc-700 hover:bg-gray-50"
-              >
-                <UserCircle size={15} />
-                {currentUserLoading ? "Checking..." : "Sign in"}
-              </button>
-            )}
-            {isQuotePage || isSavedPage ? (
-              <Link
-                to="/"
-                className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-zinc-800 text-sm font-medium px-5 h-9 rounded-lg transition-colors"
-              >
-                <ChevronLeft size={15} />
-                Back to Pricing
-              </Link>
-            ) : (
-              <Link
-                to="/quote"
-                className="flex items-center gap-2 bg-[#e8473f] hover:bg-[#d43f37] text-white text-sm font-medium px-5 h-9 rounded-lg transition-colors"
-              >
-                Next
-                <ChevronRight size={15} />
-              </Link>
-            )}
-          </div>
-
-          {/* Mobile: Save + action + hamburger */}
-          <div className="flex items-center gap-2 ml-auto md:hidden">
-            {currentUser?.authenticated ? (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-zinc-700"
-                title={`Sign out ${currentUser.name || currentUser.email}`}
-              >
-                <LogOut size={16} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={goToCatalystLogin}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-zinc-700"
-                aria-label="Sign in"
-                title={currentUserLoading ? "Checking signed-in user" : "Sign in"}
-              >
-                <UserCircle size={18} />
-              </button>
-            )}
-            {isQuotePage || isSavedPage ? (
-              <Link
-                to="/"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-1.5 bg-gray-100 text-zinc-800 text-xs font-medium px-3 h-9 min-w-11 justify-center rounded-lg transition-colors"
-              >
-                <ChevronLeft size={14} />
-                Back
-              </Link>
-            ) : (
-              <Link
-                to="/quote"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-1.5 bg-[#e8473f] text-white text-xs font-medium px-3 h-9 min-w-11 justify-center rounded-lg transition-colors"
-              >
-                Next
-                <ChevronRight size={14} />
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              className="flex items-center justify-center w-11 h-11 text-zinc-700 hover:text-zinc-950 transition-colors"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
+  return <>
+    <nav id="navbar" aria-label="Main navigation" className="sticky top-0 z-30 w-full border-b bg-background">
+      <div className="navbar-main-row flex items-center px-3">
+        <Link to="/" aria-label="JDI home" className="shrink-0"><img src={logo} alt="JDI Distribution" width={112} height={30}/></Link>
+        {showDevelopmentBadge&&<span className="hidden xl:inline text-[10px] text-muted-foreground border rounded px-1">DEV</span>}
+        <div className="hidden xl:flex items-center gap-1 shrink-0"><Button asChild variant="ghost" size="sm"><Link to="/pricing-mode">Pricing types</Link></Button><Button asChild variant="ghost" size="sm"><Link to="/saved-quotes"><FolderOpen/>Saved Quotes</Link></Button></div>
+        <div ref={desktopToolsRef} className="shrink-0"><DropdownMenu open={toolsOpen} onOpenChange={setToolsOpen}><DropdownMenuTrigger asChild><Button variant="ghost" size="sm"><Wrench/>Tools<ChevronDown/></Button></DropdownMenuTrigger><DropdownMenuContent align="start" className="w-60"><DropdownMenuGroup>
+          {requirements&&<DropdownMenuItem disabled={requirements.disabled} onSelect={()=>openTool('requirements')}><ListChecks/>Requirements tracker</DropdownMenuItem>}
+          {(internalCostWorksheet||workflow?.onInternalWorksheet)&&<DropdownMenuItem disabled={workflow?.disabled} onSelect={()=>openTool('internal')}><FileSpreadsheet/>Internal cost worksheet</DropdownMenuItem>}
+          <DropdownMenuItem onSelect={()=>openTool('manufacturing')}><Factory/>Manufacturing MOQ</DropdownMenuItem><DropdownMenuItem onSelect={()=>openTool('conversion')}><Calculator/>Conversion calculator</DropdownMenuItem><DropdownMenuItem onSelect={()=>openTool('margin')}><Calculator/>Margin calculator</DropdownMenuItem>
+        </DropdownMenuGroup></DropdownMenuContent></DropdownMenu></div>
+        <div className="navbar-desktop-save hidden min-w-0 flex-1 md:flex">{workflow?workflow.saveControl:<NavbarSaveButton/>}</div>
+        <div className="ml-auto flex items-center gap-1 shrink-0">
+          {!isSavedPage&&<Button variant="outline" size="sm" disabled={!canSendToCrm||crmSyncing} onClick={requestCrmSync} title={canSendToCrm?'Save and sync quote to the linked CRM deal':'Link a CRM deal to sync'}><img src={crmLogo} alt="" width={14} height={14}/><span className="hidden xl:inline">{crmSyncing?'Syncing?':'Sync to CRM'}</span><span className="xl:hidden">CRM</span></Button>}
+          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}><DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Navigation and account"><Menu/></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-72"><DropdownMenuGroup><DropdownMenuLabel>{currentUser?.name||'JDI Pricing'}</DropdownMenuLabel>{currentUser?.email&&<DropdownMenuLabel className="font-normal text-muted-foreground break-all">{currentUser.email}</DropdownMenuLabel>}<DropdownMenuItem asChild><Link to="/pricing-mode">Pricing types</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/">Home</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/saved-quotes">Saved Quotes</Link></DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator/><div className="p-2 md:hidden">{workflow?workflow.saveControl:<NavbarSaveButton/>}</div><DropdownMenuGroup>{currentUser?.authenticated?<DropdownMenuItem onSelect={()=>void handleSignOut()}><LogOut/>Sign out</DropdownMenuItem>:<DropdownMenuItem onSelect={goToCatalystLogin}><UserCircle/>{currentUserLoading?'Checking?':'Sign in'}</DropdownMenuItem>}</DropdownMenuGroup></DropdownMenuContent></DropdownMenu>
         </div>
-
-        {/* -- Mobile dropdown menu -- */}
-        {menuOpen && (
-          <div className="md:hidden border-t border-gray-100 bg-white shadow-lg">
-            <ul className="flex flex-col py-2">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  {link.drawer ? (
-                    <button
-                      type="button"
-                      onClick={(e) => { setMenuOpen(false); handleNavClick(link.drawer, e); }}
-                      className={`w-full text-left flex items-center px-5 py-3.5 text-sm font-medium transition-colors ${
-                        (link.drawer === "margin" && marginOpen) || (link.drawer === "conversion" && conversionOpen)
-                          ? "text-[#e8473f] bg-red-50"
-                          : "text-zinc-800 hover:bg-gray-50"
-                      }`}
-                    >
-                      {link.label}
-                    </button>
-                  ) : (
-                    <Link
-                      to={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={`flex items-center px-5 py-3.5 text-sm font-medium transition-colors ${
-                        pathname === link.href ? "text-[#e8473f] bg-red-50" : "text-zinc-800 hover:bg-gray-50"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  )}
-                </li>
-              ))}
-              <li>
-                <Link
-                  to="/saved-quotes"
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex items-center gap-2 px-5 py-3.5 text-sm font-medium transition-colors ${
-                    isSavedPage ? "text-[#e8473f] bg-red-50" : "text-zinc-800 hover:bg-gray-50"
-                  }`}
-                >
-                  <FolderOpen size={15} />
-                  Saved Quotes
-                </Link>
-              </li>
-            </ul>
-          </div>
-        )}
-      </nav>
-
-      {/* Margin Calculator modal */}
-      <MarginCalculator
-        open={marginOpen}
-        onClose={() => setMarginOpen(false)}
-        onApply={handleApplyMargin}
-      />
-
-      {/* Conversion Calculator modal */}
-      <ConversionCalculator
-        open={conversionOpen}
-        onClose={() => setConversionOpen(false)}
-      />
-
-    </>
-  );
+      </div><StageSwitcher bulk={!!workflow}/>
+    </nav>
+    <MarginCalculator open={marginOpen} onClose={()=>setMarginOpen(false)} onApply={handleApplyMargin}/><ConversionCalculator open={conversionOpen} onClose={()=>setConversionOpen(false)}/>
+    {requirements&&<RequirementsTracker {...requirements} canViewValues={!currentUserLoading&&currentUser?.authenticated===true&&currentUser?.appAccessAllowed===true&&currentUser?.isAdmin===true} open={requirementsOpen} onClose={()=>setRequirementsOpen(false)}/>}
+    <ManufacturingMoqCalculator open={manufacturingMoqOpen} onClose={()=>setManufacturingMoqOpen(false)}/>
+  </>;
 }

@@ -1,3 +1,6 @@
+import {Dialog,DialogContent,DialogTitle} from '@/components/ui/dialog';
+import {ActionButton} from "@/components/design-system/controls";
+import {TextArea,TextInput} from "@/components/design-system/controls";
 import { useState, useEffect, useRef } from "react";
 import { X, Download, ChevronLeft, ChevronRight, Check, FilePenLine } from "lucide-react";
 import { QuotePreview, CustomerInfo } from "@/lib/generateQuotePDF";
@@ -7,13 +10,16 @@ interface Props {
   onClose:          () => void;
   onRegenerate?:    (overrides: CustomerInfo, idx: number) => Promise<void>;
   initialCustomer?: CustomerInfo;
+  title?: string;
+  subtitle?: string;
+  onBack?: () => void;
 }
 
 // -- Styles --------------------------------------------------------------------
-const inp  = "w-full h-7 px-2 text-xs text-zinc-950 bg-white border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition placeholder:text-zinc-500";
-const ta   = "w-full px-2 py-1.5 text-xs text-zinc-950 bg-white border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition placeholder:text-zinc-500 resize-none";
-const lbl  = "block text-[0.58rem] font-semibold text-zinc-600 uppercase tracking-wider mb-0.5";
-const inpR = "w-full h-7 px-2 text-xs text-zinc-950 bg-white border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition text-right placeholder:text-zinc-500";
+const inp  = "w-full h-7 px-2 text-xs text-zinc-950 bg-white border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition placeholder:text-zinc-500";
+const ta   = "w-full px-2 py-1.5 text-xs text-zinc-950 bg-white border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition placeholder:text-zinc-500 resize-none";
+const lbl  = "mb-1 block text-xs font-medium text-zinc-600";
+const inpR = "w-full h-7 px-2 text-xs text-zinc-950 bg-white border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition text-right placeholder:text-zinc-500";
 
 // -- PDF zones: yStart/yEnd in mm on A4 (297mm tall) -> right-panel section ----
 const PDF_H = 297;
@@ -28,9 +34,9 @@ const ZONES = [
 
 function SecHead({ id, label, active }: { id: string; label: string; active: boolean }) {
   return (
-    <div id={id} className={`flex items-center gap-2 mb-2.5 scroll-mt-2 ${active ? "text-teal-700" : "text-teal-600"}`}>
-      <span className="text-[0.58rem] font-bold uppercase tracking-widest whitespace-nowrap">{label}</span>
-      <div className={`flex-1 h-px ${active ? "bg-teal-400" : "bg-teal-100"}`} />
+    <div id={id} className={`flex items-center gap-2 mb-2.5 scroll-mt-2 ${active ? "text-zinc-900" : "text-zinc-700"}`}>
+      <span className="text-[13px] font-semibold whitespace-nowrap">{label}</span>
+      <div className={`flex-1 h-px ${active ? "bg-zinc-300" : "bg-zinc-100"}`} />
     </div>
   );
 }
@@ -43,7 +49,7 @@ function F({ label, children }: { label: string; children: React.ReactNode }) {
 interface PricingRow { desc: string; qty: string; ppu: string; total: string; }
 type LtRow = { label: string; value: string };
 
-export default function PdfPreviewModal({ previews, onClose, onRegenerate, initialCustomer }: Props) {
+export default function PdfPreviewModal({ previews, onClose, onRegenerate, initialCustomer, title, subtitle, onBack }: Props) {
   const [index,        setIndex]        = useState(0);
   const [draft,        setDraft]        = useState<CustomerInfo | null>(null);
   const [ltRows,       setLtRows]       = useState<LtRow[]>([]);
@@ -60,7 +66,7 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
 
   // Seed edit state whenever the current preview changes (including on first open)
   useEffect(() => {
-    const customer = initialCustomer ?? { customer: "", customerId: "", name: "", phone: "", email: "", salesRep: "", productName: "", productCategory: "", projectOverview: "" };
+    const customer = initialCustomer ?? { customer: "", customerId: "", name: "", phone: "", email: "", salesRep: "", productName: "", productSku: "", productCategory: "", projectOverview: "" };
     setDraft({ ...customer });
     setLtRows(ltSnap?.body.map(row => ({
       label: row.cells[0]?.raw ?? "",
@@ -81,9 +87,20 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
     setSaved(false);
   }, [index, previews]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => () => {
-    setTimeout(() => previews.forEach(p => URL.revokeObjectURL(p.blobUrl)), 60_000);
-  }, [previews]);
+  const previewUrls=useRef(new Set<string>());
+  const previewMounted=useRef(false);
+  const previewKey=previews.map(preview=>preview.blobUrl).join('|');
+  previewUrls.current=new Set(previews.map(preview=>preview.blobUrl));
+  useEffect(()=>{
+    previewMounted.current=true;
+    const urls=previews.map(preview=>preview.blobUrl);
+    return ()=>{
+      previewMounted.current=false;
+      // Regenerating one preview or StrictMode remounting must not revoke a
+      // URL still displayed by this modal. Retired previews are released later.
+      setTimeout(()=>urls.forEach(url=>{if(!previewMounted.current||!previewUrls.current.has(url))URL.revokeObjectURL(url);}),60000);
+    };
+  },[previewKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -132,11 +149,10 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
     setRegenerating(true);
     try {
       // Append a sentinel TOTALS override row so the PDF's TOTALS row reflects edits
-      const totalsOverride = [null, null, null, fmtMoney(grandTotal)];
       const payload: CustomerInfo = {
         ...draft,
         ltOverrides:       ltRows.map(r => r.value),
-        lineItemOverrides: [...prRows.map(r => [r.desc, r.qty, r.ppu, r.total]), totalsOverride],
+        lineItemOverrides: prRows.map(r => [r.desc, null, null, null]),
       };
       await onRegenerate(payload, index);
       setSaved(true);
@@ -164,69 +180,67 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
   // -- Top bar -------------------------------------------------------------------
   const topBar = (
     <div className="shrink-0 h-12 bg-white border-b border-gray-100 flex items-center px-4 gap-3 shadow-sm z-10">
-      <button type="button" onClick={onClose}
+      <ActionButton type="button" aria-label="Close PDF preview" onClick={onClose}
         className="w-7 h-7 flex items-center justify-center rounded-full text-zinc-600 hover:bg-gray-100 transition-colors shrink-0">
         <X size={15} />
-      </button>
+      </ActionButton>
 
       {/* MOQ tabs */}
       {previews.length > 1 && (
         <div className="flex items-center gap-1 overflow-x-auto flex-1 min-w-0">
           {previews.map((p, i) => (
-            <button key={p.filename} type="button" onClick={() => setIndex(i)}
-              className={`shrink-0 h-7 px-3 text-[0.65rem] font-semibold rounded-full transition-colors whitespace-nowrap ${
+            <ActionButton key={p.filename} type="button" onClick={() => setIndex(i)}
+              className={`shrink-0 h-7 px-3 text-[0.65rem] font-semibold rounded transition-colors whitespace-nowrap ${
                 i === index ? "bg-[#e8473f] text-white" : "bg-gray-100 text-zinc-600 hover:bg-gray-200"
               }`}>
               MOQ {p.moqLabel}  -  {p.packLabel}pk
-            </button>
+            </ActionButton>
           ))}
         </div>
       )}
       {previews.length === 1 && (
         <span className="text-xs font-semibold text-zinc-900 flex-1 min-w-0 truncate">
-          Edit Quote <span className="font-normal text-zinc-600 text-[0.62rem]">- click a section strip on the PDF to jump to it</span>
+          {title||'Edit Quote'} <span className="hidden font-normal text-zinc-600 text-[0.62rem] sm:inline">{subtitle||'- click a section strip on the PDF to jump to it'}</span>
         </span>
       )}
 
       <div className="ml-auto flex items-center gap-2 shrink-0">
+        {onBack&&<ActionButton type="button" onClick={onBack} className="flex h-7 items-center gap-1 rounded-lg border border-gray-200 px-2 text-[0.65rem] font-semibold text-zinc-700"><ChevronLeft size={12}/>Back</ActionButton>}
         {onRegenerate && (
-          <button type="button" onClick={() => setEditOpen(o => !o)}
-            className={`flex items-center gap-1.5 h-7 px-3 text-[0.65rem] font-semibold rounded-lg transition-colors ${
-              editOpen ? "bg-teal-600 text-white" : "border border-gray-200 text-zinc-700 hover:border-teal-500 hover:text-teal-700"
-            }`}>
+          <ActionButton type="button" onClick={() => setEditOpen(o => !o)}
+            aria-pressed={editOpen}
+            className={`flex h-8 items-center gap-1.5 px-3 text-xs ${editOpen ? "border-zinc-400 bg-zinc-100 text-zinc-900" : "text-zinc-700"}`}>
             <FilePenLine size={11} /> {editOpen ? "Hide Details" : "Edit PDF Details"}
-          </button>
+          </ActionButton>
         )}
         {previews.length > 1 && (
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setIndex(i => Math.max(0, i - 1))} disabled={index === 0}
+            <ActionButton type="button" onClick={() => setIndex(i => Math.max(0, i - 1))} disabled={index === 0}
               className="w-6 h-6 flex items-center justify-center border border-gray-200 rounded-md text-zinc-600 hover:border-[#e8473f] hover:text-[#e8473f] disabled:opacity-30 transition-colors">
               <ChevronLeft size={12} />
-            </button>
+            </ActionButton>
             <span className="text-[0.65rem] text-zinc-600 w-10 text-center">{index + 1} / {previews.length}</span>
-            <button type="button" onClick={() => setIndex(i => Math.min(previews.length - 1, i + 1))} disabled={index === previews.length - 1}
+            <ActionButton type="button" onClick={() => setIndex(i => Math.min(previews.length - 1, i + 1))} disabled={index === previews.length - 1}
               className="w-6 h-6 flex items-center justify-center border border-gray-200 rounded-md text-zinc-600 hover:border-[#e8473f] hover:text-[#e8473f] disabled:opacity-30 transition-colors">
               <ChevronRight size={12} />
-            </button>
+            </ActionButton>
           </div>
         )}
         {editOpen && onRegenerate && (
-          <button type="button" onClick={handleApply} disabled={regenerating}
-            className={`flex items-center gap-1.5 h-7 px-3 text-[0.65rem] font-semibold rounded-lg transition-colors disabled:opacity-40 ${
-              saved ? "bg-teal-500 text-white" : "border border-teal-500 text-teal-600 hover:bg-teal-50"
-            }`}>
+          <ActionButton type="button" onClick={handleApply} disabled={regenerating}
+            className="flex h-8 items-center gap-1.5 px-3 text-xs text-zinc-700">
             {saved ? <><Check size={11} /> Applied!</> : regenerating ? "Regenerating..." : "Apply & Preview"}
-          </button>
+          </ActionButton>
         )}
-        <button type="button" onClick={() => triggerDownload(current)}
-          className="flex items-center gap-1.5 h-7 px-3 text-[0.65rem] font-semibold bg-[#e8473f] hover:bg-[#d43f37] text-white rounded-lg transition-colors">
-          <Download size={11} /> Download
-        </button>
+        <ActionButton type="button" tone="primary" shape="round" icon={<Download size={14}/>} onClick={() => triggerDownload(current)}
+          className="h-8 px-4 text-xs">
+          Download
+        </ActionButton>
         {previews.length > 1 && (
-          <button type="button" onClick={() => previews.forEach(p => triggerDownload(p))}
-            className="flex items-center gap-1.5 h-7 px-3 text-[0.65rem] font-semibold border border-gray-200 rounded-lg text-zinc-800 hover:border-[#e8473f] hover:text-[#e8473f] transition-colors">
+          <ActionButton type="button" shape="round" icon={<Download size={14}/>} onClick={() => previews.forEach(p => triggerDownload(p))}
+            className="h-8 px-4 text-xs">
             All {previews.length}
-          </button>
+          </ActionButton>
         )}
       </div>
     </div>
@@ -236,16 +250,16 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
 
   // -- Always open in edit+preview mode ------------------------------------------
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/60 backdrop-blur-sm">
+    <Dialog open onOpenChange={value=>{if(!value)onClose();}}><DialogContent showCloseButton={false} aria-describedby={undefined} className="review-dialog-fullscreen"><DialogTitle className="sr-only">{title||'PDF preview'}</DialogTitle>
       {topBar}
       <div className="flex-1 flex overflow-hidden">
 
         {/* -- Left: edit panel -- */}
         {editOpen && <div className="w-[380px] max-w-[42vw] bg-white border-r border-gray-100 flex flex-col overflow-hidden shrink-0" style={{ minWidth: 320 }}>
 
-          <div className="px-4 py-3 border-b border-gray-100 bg-teal-600 shrink-0">
-            <p className="text-xs font-bold text-white">Quote Details</p>
-            <p className="text-[0.58rem] text-teal-200 mt-0.5">Click the teal strip on the PDF {"->"} jumps to section - Apply to regenerate</p>
+          <div className="px-4 py-3 border-b border-gray-200 bg-zinc-100 shrink-0">
+            <p className="text-sm font-semibold text-zinc-900">Quote details</p>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">Select a marker beside the PDF to edit that section. Apply changes to update the preview.</p>
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
@@ -254,7 +268,7 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
             <div>
               <SecHead id="sec-contact" label="Contact" active={activeZone === "sec-contact"} />
               <F label="Sales Rep">
-                <input className={inp} value={draft.salesRep} onChange={e => setDraftField("salesRep", e.target.value)} placeholder="Your name" />
+                <TextInput className={inp} value={draft.salesRep} onChange={e => setDraftField("salesRep", e.target.value)} placeholder="Your name" />
               </F>
             </div>
 
@@ -262,11 +276,11 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
             <div>
               <SecHead id="sec-customer" label="Customer" active={activeZone === "sec-customer"} />
               <div className="space-y-2">
-                <F label="Account Name"><input className={inp} value={draft.customer} onChange={e => setDraftField("customer", e.target.value)} /></F>
-                <F label="Customer ID"><input className={inp} value={draft.customerId} onChange={e => setDraftField("customerId", e.target.value)} /></F>
-                <F label="Contact Name"><input className={inp} value={draft.name} onChange={e => setDraftField("name", e.target.value)} /></F>
-                <F label="Phone"><input className={inp} value={draft.phone} onChange={e => setDraftField("phone", e.target.value)} /></F>
-                <F label="Email"><input className={inp} value={draft.email} onChange={e => setDraftField("email", e.target.value)} /></F>
+                <F label="Account Name"><TextInput className={inp} value={draft.customer} onChange={e => setDraftField("customer", e.target.value)} /></F>
+                <F label="Customer ID"><TextInput className={inp} value={draft.customerId} onChange={e => setDraftField("customerId", e.target.value)} /></F>
+                <F label="Contact Name"><TextInput className={inp} value={draft.name} onChange={e => setDraftField("name", e.target.value)} /></F>
+                <F label="Phone"><TextInput className={inp} value={draft.phone} onChange={e => setDraftField("phone", e.target.value)} /></F>
+                <F label="Email"><TextInput className={inp} value={draft.email} onChange={e => setDraftField("email", e.target.value)} /></F>
               </div>
             </div>
 
@@ -274,8 +288,9 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
             <div>
               <SecHead id="sec-product" label="Product" active={activeZone === "sec-product"} />
               <div className="space-y-2">
-                <F label="Product Name"><input className={inp} value={draft.productName} onChange={e => setDraftField("productName", e.target.value)} /></F>
-                <F label="Product Category"><input className={inp} value={draft.productCategory} onChange={e => setDraftField("productCategory", e.target.value)} /></F>
+                <F label="Product Name"><TextInput className={inp} value={draft.productName} onChange={e => setDraftField("productName", e.target.value)} /></F>
+                <F label="SKU"><TextInput className={inp} value={draft.productSku || ""} onChange={e => setDraftField("productSku", e.target.value)} /></F>
+                <F label="Product Category"><TextInput className={inp} value={draft.productCategory} onChange={e => setDraftField("productCategory", e.target.value)} /></F>
               </div>
             </div>
 
@@ -284,13 +299,13 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
               <SecHead id="sec-leadtime" label="Lead Time Table" active={activeZone === "sec-leadtime"} />
               <div className="border border-gray-200 rounded-lg overflow-hidden">
                 <div className="grid grid-cols-[1fr_auto] bg-gray-50 border-b border-gray-200 px-2 py-1">
-                  <span className="text-[0.58rem] font-bold text-zinc-600 uppercase tracking-wider">Description</span>
-                  <span className="text-[0.58rem] font-bold text-zinc-600 uppercase tracking-wider text-right w-24">Value</span>
+                  <span className="text-[0.58rem] font-bold text-zinc-600 ">Description</span>
+                  <span className="text-[0.58rem] font-bold text-zinc-600  text-right w-24">Value</span>
                 </div>
                 {ltRows.map((row, i) => (
                   <div key={i} className={`grid grid-cols-[1fr_auto] gap-1.5 px-2 py-1.5 ${i % 2 === 1 ? "bg-gray-50/60" : ""} ${i < ltRows.length - 1 ? "border-b border-gray-100" : ""}`}>
-                    <input className={inp} value={row.label} onChange={e => setLt(i, "label", e.target.value)} title="Row label" />
-                    <input className={`${inpR} w-24`} value={row.value} onChange={e => setLt(i, "value", e.target.value)} title="Value" />
+                    <TextInput className={inp} value={row.label} onChange={e => setLt(i, "label", e.target.value)} title="Row label" />
+                    <TextInput className={`${inpR} w-24`} value={row.value} onChange={e => setLt(i, "value", e.target.value)} title="Value" />
                   </div>
                 ))}
               </div>
@@ -300,7 +315,7 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
             <div>
               <SecHead id="sec-overview" label="Project Overview" active={activeZone === "sec-overview"} />
               <F label="Overview text">
-                <textarea className={ta} rows={4} value={draft.projectOverview}
+                <TextArea className={ta} rows={4} value={draft.projectOverview}
                   onChange={e => setDraftField("projectOverview", e.target.value)}
                   placeholder="Project scope, requirements, or notes..." />
               </F>
@@ -313,17 +328,17 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
                 {/* Header */}
                 <div className="grid gap-1 px-2 py-1 bg-gray-800" style={{ gridTemplateColumns: "1fr 72px 80px 84px" }}>
                   {["Description", "Qty", "PPU", "Total"].map(h => (
-                    <span key={h} className="text-[0.55rem] font-bold text-zinc-500 uppercase tracking-wider last:text-right">{h}</span>
+                    <span key={h} className="text-[0.55rem] font-bold text-zinc-500  last:text-right">{h}</span>
                   ))}
                 </div>
                 {prRows.map((row, i) => (
                   <div key={i} className={`grid gap-1 px-2 py-1.5 ${i % 2 === 1 ? "bg-gray-50/60" : ""} ${i < prRows.length - 1 ? "border-b border-gray-100" : ""}`}
                     style={{ gridTemplateColumns: "1fr 72px 80px 84px" }}>
-                    <textarea className={`${ta} min-h-7`} rows={2} value={row.desc}
+                    <TextArea className={`${ta} min-h-7`} rows={2} value={row.desc}
                       onChange={e => setPr(i, "desc", e.target.value)} title="Description" />
-                    <input className={inpR} value={row.qty}   onChange={e => setPr(i, "qty",   e.target.value)} title="Delivered Qty" />
-                    <input className={inpR} value={row.ppu}   onChange={e => setPr(i, "ppu",   e.target.value)} title="PPU" />
-                    <input className={inpR} value={row.total} onChange={e => setPr(i, "total", e.target.value)} title="Total" />
+                    <TextInput className={inpR} value={row.qty}   readOnly title="Delivered Qty" />
+                    <TextInput className={inpR} value={row.ppu}   readOnly title="PPU" />
+                    <TextInput className={inpR} value={row.total} readOnly title="Total" />
                   </div>
                 ))}
                 {prRows.length === 0 && (
@@ -340,19 +355,17 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
                   </div>
                 )}
               </div>
-              <p className="text-[0.55rem] text-amber-500 mt-1.5">Warning: Editing Qty/PPU/Total auto-recalculates the other fields. Values are display-only overrides for the PDF.</p>
+              <p className="text-[0.55rem] text-zinc-500 mt-1.5">Descriptions are editable here. Quantities come from the project; selling prices and margins come from Price Adjustment.</p>
             </div>
 
           </div>
 
           {/* Footer */}
           <div className="shrink-0 px-4 py-3.5 border-t border-gray-100 bg-gray-50">
-            <button type="button" onClick={handleApply} disabled={regenerating || !onRegenerate}
-              className={`w-full h-9 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-40 ${
-                saved ? "bg-teal-500 text-white" : "bg-teal-600 hover:bg-teal-700 text-white shadow-sm"
-              }`}>
+            <ActionButton type="button" tone="primary" onClick={handleApply} disabled={regenerating || !onRegenerate}
+              className="flex h-9 w-full items-center justify-center gap-2 text-xs">
               {saved ? <><Check size={13} /> PDF Updated!</> : regenerating ? "Regenerating..." : "Apply & Regenerate PDF"}
-            </button>
+            </ActionButton>
             <p className="text-[0.55rem] text-zinc-600 text-center mt-1.5">PDF on the right refreshes after applying</p>
           </div>
         </div>}
@@ -363,7 +376,7 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
             <div className="relative bg-white shadow-2xl" style={{ width: "min(960px,100%)", aspectRatio: "1/1.414", flexShrink: 0 }}>
 
               {/* PDF - fully interactive (scrollable) */}
-              <iframe key={current.blobUrl} src={current.blobUrl}
+              <iframe title="PDF document preview" key={current.blobUrl} src={current.blobUrl}
                 className="absolute inset-0 w-full h-full border-0" />
 
               {/* Section jump strips - prominent left-edge tabs */}
@@ -371,7 +384,7 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
                 {ZONES.map(z => {
                   const isActive = activeZone === z.id;
                   return (
-                    <button
+                    <ActionButton
                       key={z.id}
                       type="button"
                       onClick={() => jumpTo(z.id)}
@@ -382,17 +395,17 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
                         height: `${((z.y1 - z.y0) / PDF_H) * 100}%`,
                         pointerEvents: "auto",
                       }}
-                      className={`flex items-center justify-center transition-all border-r-2 ${
+                      className={`flex items-center justify-center transition-[color,background-color,border-color,box-shadow] border-r-2 ${
                         isActive
-                          ? "bg-teal-500 border-teal-300"
-                          : "bg-teal-700/60 border-teal-500/40 hover:bg-teal-600/80"
+                          ? "bg-red-50 border-[#e8473f]"
+                          : "bg-zinc-100 border-zinc-300 hover:bg-zinc-200"
                       }`}
                       title={`Jump to ${z.id.replace("sec-", "")}`}
                     >
-                      <span style={{ writingMode: "vertical-rl", fontSize: 8, color: "white", fontWeight: 800, letterSpacing: 1.5, textTransform: "uppercase", textShadow: "0 1px 2px rgba(0,0,0,0.4)" }}>
+                      <span style={{ writingMode: "vertical-rl", fontSize: 9, color: "#475467", fontWeight: 500 }}>
                         {z.id.replace("sec-", "")}
                       </span>
-                    </button>
+                    </ActionButton>
                   );
                 })}
               </div>}
@@ -400,6 +413,6 @@ export default function PdfPreviewModal({ previews, onClose, onRegenerate, initi
           </div>
         </div>
       </div>
-    </div>
+    </DialogContent></Dialog>
   );
 }

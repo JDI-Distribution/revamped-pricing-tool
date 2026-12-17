@@ -1,3 +1,4 @@
+import {WorksheetTable} from "@/components/design-system/controls";
 import { useState } from "react";
 import { X, Download, TableProperties } from "lucide-react";
 import { MoqPricingRow } from "@/lib/ProjectContext";
@@ -45,7 +46,7 @@ export default function XlsxMoqModal({ moqResults, defaultMoqId, generating, onC
         {/* MOQ table */}
         <div className="px-6 pt-5 pb-2">
           <div className="border border-gray-100 rounded-xl overflow-hidden">
-            <table className="w-full border-collapse text-xs">
+            <WorksheetTable className="w-full border-collapse text-xs">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
                   <th className="py-2 px-3 text-left text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider w-6" />
@@ -88,7 +89,7 @@ export default function XlsxMoqModal({ moqResults, defaultMoqId, generating, onC
                   );
                 })}
               </tbody>
-            </table>
+            </WorksheetTable>
           </div>
         </div>
 

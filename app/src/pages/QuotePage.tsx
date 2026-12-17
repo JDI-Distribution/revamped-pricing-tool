@@ -1,32 +1,43 @@
-import { useState } from "react";
-import { Check, FileText, ChevronDown, ChevronUp } from "lucide-react";
+import QuoteApprovalBar from '@/components/project/QuoteApprovalBar';
+import type {ReactNode} from 'react';
+import {useWorkflowStage} from '@/components/design-system/WorkflowStage';
+import OutstandingInputs from '@/components/design-system/OutstandingInputs';
+import {customerMissingInputs} from '@/lib/missingQuoteInputs';
+import {assortmentActive,standardAssortment,coPackingAssortment} from "@/lib/rawMaterialAssortment";
+import {TextMorph} from "@/components/motion-primitives/text-morph";
+import {WorksheetTable,TextInput} from "@/components/design-system/controls";
+import {readQuoteNames} from "@/lib/quoteReads";
+import {fetchApi} from "@/lib/readCache";
+import { isDistributionRow } from "@/lib/distributionCharges";
+import { Fragment, useRef, useState } from "react";
+import { FileText, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect } from "react";
 import Navbar from "@/components/navbar/Navbar";
-import DatePicker from "@/components/ui/DatePicker";
 import { useProject } from "@/lib/ProjectContext";
 import { QuotePreview, buildQuotePreviews, buildCustomQtyPreview } from "@/lib/generateQuotePDF";
 import { generateCoPackingExcel } from "@/lib/generateCoPackingExcel";
 import PdfPreviewModal from "@/components/quote/PdfPreviewModal";
 import { CustomerInfo } from "@/lib/generateQuotePDF";
-import SaveQuoteButton from "@/components/quote/SaveQuoteButton";
 import excelLogo     from "@/assets/excel.png";
 import { generateQuoteXLSX } from "@/lib/generateQuoteXLSX";
 import XlsxMoqModal from "@/components/quote/XlsxMoqModal";
-import workdriveLogo from "@/assets/zoho-workdrive.png";
-import crmLogo       from "@/assets/zoho-crm.png";
-import { calculateProcessHours, computePricingTiers } from "@/lib/coPackingCalculations";
-import { qtyWithOverage } from "@/lib/quantityMath";
-import { buildQuoteBaseName, buildVersionedQuoteName, nextQuoteRevisionVersion, parseQuoteVersion, quoteFamilyKey } from "@/lib/quoteVersioning";
+import { computePricingTiers } from "@/lib/coPackingCalculations";
+import { buildQuoteBaseName, buildVersionedQuoteName, nextQuoteRevisionVersion, quoteFamilyKey, resolveUpdatedQuoteIdentity } from "@/lib/quoteVersioning";
 import { useSectionRequired } from "@/lib/SectionRequiredContext";
 import { toGrams } from "@/lib/weightUnits";
-import { applyAdjustedRevenueToProjectCostRows, buildProjectCostRows, calculateProjectProcessCosts, ProjectCostRow } from "@/lib/projectCostRows";
+import { applyAdjustedRevenueToProjectCostRows, baseDeliverableUnits, buildProjectCostRows, calculateProjectProcessCosts, moqDeliverableUnits, packagingLevelPpuOptions, ProjectCostRow, validatePriceAdjustment } from "@/lib/projectCostRows";
+import { replaceCurrentUrlWithSavedQuote } from "@/lib/quoteShareLinks";
+import { buildLeadTimeSchedule } from "@/lib/leadTime";
+import LeadTimeSection from "@/components/project/LeadTimeSection";
+import InvalidPriceAdjustmentAlert from "@/components/project/InvalidPriceAdjustmentAlert";
+import { apiUrl } from "@/lib/api";
 
 const fmt        = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD" });
 const fmtPct     = (v: number) => `${v.toFixed(1)}%`;
 const calcMargin = (price: number, cost: number) => price > 0 ? ((price - cost) / price) * 100 : 0;
-const QUOTES_API = "https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api/quotes";
-const CRM_PUSH_API = "https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api/crm/push-quote";
-const CRM_PDF_UPLOAD_API = "https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api/crm/upload-quote-pdf";
+const QUOTES_API = apiUrl("/quotes");
+const CRM_PUSH_API = apiUrl("/crm/push-quote");
+const CRM_PDF_UPLOAD_API = apiUrl("/crm/upload-quote-pdf");
 const REVISION_SOURCE_STORAGE_KEY = "jdi_revision_source";
 const blobToBase64 = async (blob: Blob) => {
   const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -38,18 +49,16 @@ const blobToBase64 = async (blob: Blob) => {
   return btoa(binary);
 };
 
-const labelCls = "text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-0.5";
+const labelCls = "text-[0.6rem] font-semibold text-zinc-600  mb-0.5";
 const isPackagingCostRow = (label: string) =>
   label !== "Setup / QA Fee" &&
   label !== "Materials" &&
-  label !== "Pallets & Fees" &&
+  !isDistributionRow(label) &&
   !label.startsWith("Testing");
-const isUnitProcessSpeed = (unit: string) => unit.includes("unit") || unit.includes("batch");
-const fmtDays = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const fmtWeeks = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 type OverviewRow = { rowIdx: number; desc: string; qty: number | null; total: number; ourCost: number; summaryLabel: string; levelIdx: number | null };
 
-export default function QuotePage() {
+export default function QuotePage({ headlessCrmSync = false,embedded=false,approvalBar }: { headlessCrmSync?: boolean;embedded?:boolean;approvalBar?:ReactNode }) {
+  const {stage}=useWorkflowStage();
   const {
     projectType,
     coPackingState,
@@ -57,18 +66,18 @@ export default function QuotePage() {
     coPackingProcesses,
     summaryRows, summaryTableRows, detailSections, ppuUnits,
     allMoqResults, perMoqSummaryRows, computeForQty,
-    formData, setFormField, moqRows, columns, hasMoqErrors,
+    formData, moqRows, columns, hasMoqErrors,
     customer, selectedBrand,
-    resolvedMoqMargins,
     whatIfPpus,
     moqMargins, moqPpuInputs, moqLastEdited, costPpuOverrides,
     packagingLevels,
+    selectedPpuLevelId,
     additionalFees,
     quoteApproval, setQuoteApproval,
     currentUser,
     activeMoqId,
     scenarioA: _scenarioA, scenarioB: _scenarioB, saveScenario: _saveScenario, clearScenarios: _clearScenarios,
-    crmAccountId, crmContactId,
+    crmAccountId, crmDealId, crmDealName, crmContactId,
     saveState,
     markSaved,
   } = useProject();
@@ -79,10 +88,10 @@ export default function QuotePage() {
   const [customPreviewing, setCustomPreviewing] = useState(false);
   const [xlsxModalOpen,   setXlsxModalOpen]   = useState(false);
   const [xlsxGenerating,  setXlsxGenerating]  = useState(false);
-  const [bufferUnit,       setBufferUnit]       = useState<"days" | "weeks">("days");
   const [cpXlsxGenerating, setCpXlsxGenerating] = useState(false);
   // CRM push state
   const [crmStatus, setCrmStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const autoCrmSendStarted = useRef(false);
   const [crmError, setCrmError] = useState("");
   // PDF editor regenerate mode
   const [pdfMode, setPdfMode] = useState<"standard" | "copacking" | "custom">("standard");
@@ -101,7 +110,7 @@ export default function QuotePage() {
   const includeSummaryRow = (label: string) => {
     if (label === "Setup / QA Fee") return includeSetup;
     if (label === "Materials") return includeRawMaterials;
-    if (label === "Pallets & Fees") return includePalletization;
+    if (isDistributionRow(label)) return includePalletization;
     if (label.startsWith("Testing")) return includeTesting;
     if (isPackagingCostRow(label)) return includePackaging;
     return true;
@@ -112,7 +121,7 @@ export default function QuotePage() {
 
   // Co-packing totals
   const cpNaturalTotal   = (() => {
-    const minCharge  = coPackingState.minimumJobCharge ?? 0;
+    const minCharge  = 0;
     const minApplies = minCharge > 0 && coPackingTotals.totalCustomer < minCharge;
     return minApplies ? minCharge : coPackingTotals.totalCustomer;
   })();
@@ -136,35 +145,19 @@ export default function QuotePage() {
   const activeSummaryTableRows = summaryTableRows.filter(row => row.isLeadTimeSummary || includeSummaryRow(row.label));
   const activeMoqResult   = allMoqResults.find(r => r.moqRow.id === activeSummaryMoq);
   const overviewPpuDenominator = (() => {
-    const materialTableRow = activeSummaryTableRows.find(row => row.label === "Materials" && !row.isLeadTimeSummary);
-    const materialBaseQty = materialTableRow?.totalUnits ?? null;
-    if (materialBaseQty != null && materialBaseQty > 1) return materialBaseQty;
-
-    const firstPackagingRow = activeSummaryTableRows.find(row =>
-      !row.isLeadTimeSummary &&
-      row.totalUnits != null &&
-      row.totalUnits > 1 &&
-      isPackagingCostRow(row.label)
-    );
-    const firstPackagingIndex = activeSummaryTableRows
-      .filter(row => !row.isLeadTimeSummary && isPackagingCostRow(row.label))
-      .findIndex(row => row.label === firstPackagingRow?.label);
-    const firstLevel = firstPackagingIndex >= 0 ? packagingLevels[firstPackagingIndex] : packagingLevels[0];
-    const deliveredQty = firstLevel
-      ? (firstLevel.cpoRequiredQty ?? firstLevel.units ?? firstPackagingRow?.totalUnits ?? null)
-      : firstPackagingRow?.totalUnits ?? null;
-    const intakeQty = firstLevel && deliveredQty != null
-      ? Math.ceil(deliveredQty * (1 + firstLevel.overageRate / 100))
-      : deliveredQty;
-    return intakeQty && intakeQty > 0 ? intakeQty : ppuUnits;
+    const projectBaseUnits = baseDeliverableUnits(formData, packagingLevels) || ppuUnits;
+    return activeMoqResult
+      ? moqDeliverableUnits(activeMoqResult.moqRow, projectBaseUnits)
+      : projectBaseUnits;
   })();
+  const selectedPpuLevel = packagingLevelPpuOptions(packagingLevels, overviewPpuDenominator)
+    .find(option => option.id === selectedPpuLevelId && option.quantity > 0);
 
   useEffect(() => {
     if (activeMoqId && activeMoqId !== activeSummaryMoq) setActiveSummaryMoq(activeMoqId);
   }, [activeMoqId, activeSummaryMoq]);
 
   const totalCustomerPrice = activeSummaryRows.reduce((s, r) => s + r.customerPrice, 0);
-  const totalOurCosts      = activeSummaryRows.reduce((s, r) => s + r.ourCosts, 0);
 
   // Adjusted customer PPU for the active MOQ  -- Price Adjustment (whatIfPpus) takes priority,
   // then MOQ Pricing Table (resolvedMoqMargins), then unadjusted.
@@ -176,20 +169,12 @@ export default function QuotePage() {
       const wiPpu = parseFloat(wiStr);
       if (!isNaN(wiPpu) && wiPpu > 0) return wiPpu;
     }
-    // 2. MOQ Pricing Table (resolvedMoqMargins)
-    const marginStr = resolvedMoqMargins[activeMoqResult.moqRow.id];
-    if (marginStr !== undefined && marginStr !== "") {
-      const adjMargin = parseFloat(marginStr) / 100;
-      if (!isNaN(adjMargin) && adjMargin < 1 && activeMoqResult.ppuCost > 0) {
-        return activeMoqResult.ppuCost / (1 - adjMargin);
-      }
-    }
     return 0; // no adjustment
   })();
 
   // Adjusted revenue  -- MOQ adj PPU takes priority, then no-MOQ whatIfPpus[0], then unadjusted
   const adjustedRevenue = (() => {
-    if (activeMoqAdjPPU > 0 && activeMoqResult) return activeMoqAdjPPU * activeMoqResult.ppuDenominator;
+    if (activeMoqAdjPPU > 0 && activeMoqResult) return activeMoqAdjPPU * overviewPpuDenominator;
     // No-MOQ mode: keep the quote/PDF denominator aligned with Total Project Costs.
     const wiStr0 = whatIfPpus[0];
     if (wiStr0 !== undefined && wiStr0 !== "" && overviewPpuDenominator > 0) {
@@ -205,12 +190,6 @@ export default function QuotePage() {
     const wiPpu = parseFloat(wiStr0);
     return !isNaN(wiPpu) && wiPpu > 0;
   })();
-
-  // Compute additional fee costs for the active MOQ
-  const additionalFeeCosts = (includeAdditionalFees ? (additionalFees ?? []) : []).map(fee => ({
-    ...fee,
-    cost: fee.mode === "$" ? fee.amount : adjustedRevenue * fee.amount,
-  }));
 
   // -- Interstitial calc --------------------------------------------------------
   const parsedQty    = parseInt(customQty)  || 0;
@@ -250,8 +229,12 @@ export default function QuotePage() {
     isPackagingCostRow(str.label) &&
     includeSummaryRow(str.label)
   );
-  // Delivered qtys: use totalUnits from summaryTableRows (columns drive this via scaledColumns)
-  const deliveredQtys = colItems.map(col => col.totalUnits ?? 0);
+  const deliveredQtys = colItems.map((col, index) => {
+    const level = packagingLevels[index];
+    return level?.cpoRequiredQty != null && level.cpoRequiredQty > 0
+      ? level.cpoRequiredQty
+      : level?.units || col.totalUnits || 0;
+  });
   const primaryLevel = packagingLevels[0];
   const primaryProductName = (primaryLevel
     ? (primaryLevel.packagingType === "custom_mode" ? primaryLevel.customTypeName : primaryLevel.packagingType)
@@ -277,6 +260,11 @@ export default function QuotePage() {
     quoteProjectCostSummary,
     hasPdfPriceAdjustment ? adjustedRevenue : undefined,
   );
+  const priceAdjustmentValidation = validatePriceAdjustment(
+    quoteProjectCostSummary,
+    hasPdfPriceAdjustment ? adjustedRevenue : undefined,
+  );
+  const invalidPriceAdjustment = priceAdjustmentValidation?.invalid ? priceAdjustmentValidation : null;
 
   const overviewRows = (() => {
     const packagingLabels = activeSummaryTableRows
@@ -289,13 +277,13 @@ export default function QuotePage() {
     };
     const descFor = (row: ProjectCostRow, levelIdx: number | null) => {
       if (row.label === "Setup / QA Fee") return "Project Setup, Line Dial-In & Quality Assurance";
-      if (row.label === "Pallets & Fees") return "Palletization & Outbound Shipping";
+      if (row.label === "Material - Total") return "Material - Total";
+      if (row.label === "Pallets & Fees") return "Shipment Preparation";
       if (levelIdx === 0) return `Product Filling, Handling, & Intake (receiving, inspection, staging)  -- ${levelNameFor(levelIdx, row)}`;
       if (levelIdx === 1) return `Secondary Packout  -- ${levelNameFor(levelIdx, row)}`;
       return levelIdx != null ? levelNameFor(levelIdx, row) : row.label;
     };
     const isInternalFoldedRow = (row: ProjectCostRow) =>
-      row.label === "Material - Total" ||
       row.label === "Project Mgmt Fee" ||
       row.id.startsWith("additional-fee-");
     const foldedIntoSetup = quoteProjectCostRows.filter(row => row.label === "Project Mgmt Fee");
@@ -364,71 +352,25 @@ export default function QuotePage() {
       productNameFallback: primaryProductName,
     });
 
-  const leadTimeScheduleRows = (() => {
-    type LeadTimeRow = { label: string; days: number; weeks: number; kind?: "original" | "buffer" | "total" };
-    const rows: LeadTimeRow[] = [];
-
-    const processRows = includeProcesses
-      ? coPackingProcesses
-          .filter((proc) => (processIncluded[proc.id] ?? "total") !== "exclude")
-          .map((proc, index) => {
-            const totalWeightG = qtyWithOverage(proc.units, proc.overageRate);
-            const unitWeightG = toGrams(parseFloat(formData.unitWeight) || 0, formData.unitWeightUnit || "g");
-            const unitsRequired = unitWeightG > 0 ? totalWeightG / unitWeightG : totalWeightG;
-            const laborQty = isUnitProcessSpeed(proc.processSpeedUnit) ? unitsRequired : totalWeightG;
-            let hours = calculateProcessHours(proc, laborQty);
-            if (proc.minLaborHrs > 0 && hours < proc.minLaborHrs) hours = proc.minLaborHrs;
-            const hoursPerDay = Math.max(proc.hrsPerShift || 7, 1);
-            const workingDays = Math.max(proc.workingDays || 5, 1);
-            const days = hours / hoursPerDay;
-            const weeks = days / workingDays;
-            return {
-              label: proc.name || `Process ${index + 1}`,
-              days,
-              weeks,
-            };
-          })
-          .filter((row) => row.weeks > 0)
-      : [];
-
-    const processWeeks = processRows.reduce((sum, row) => sum + row.weeks, 0);
-    if (processWeeks > 0) {
-      rows.push({ label: "Processes", days: processWeeks * 5, weeks: processWeeks });
-    }
-
-    const packoutWeeks = Math.max(
-      0,
-      ...activeSummaryTableRows
-        .filter((row) => !row.isLeadTimeSummary && isPackagingCostRow(row.label) && row.leadTimeWeeks != null)
-        .map((row) => row.leadTimeWeeks ?? 0)
-    );
-    if (packoutWeeks > 0) {
-      rows.push({ label: "Packout", days: packoutWeeks * 5, weeks: packoutWeeks });
-    }
-
-    const originalWeeks = processWeeks + packoutWeeks;
-    if (originalWeeks > 0) {
-      rows.push({ label: "Original Lead Time", days: originalWeeks * 5, weeks: originalWeeks, kind: "original" });
-    }
-
-    const bufferDays = parseFloat(formData.leadTimeBufferDays) || 0;
-    const bufferWeeks = bufferDays / 5;
-    if (bufferDays > 0) {
-      rows.push({ label: "Buffer", days: bufferDays, weeks: bufferWeeks, kind: "buffer" });
-    }
-
-    const totalWeeks = originalWeeks + bufferWeeks;
-    if (totalWeeks > 0) {
-      rows.push({ label: "Final Lead Time", days: totalWeeks * 5, weeks: totalWeeks, kind: "total" });
-    }
-
-    return rows;
-  })();
+  const excludedLeadTimeProcessIds = new Set(
+    coPackingProcesses
+      .filter((process) => (processIncluded[process.id] ?? "total") === "exclude")
+      .map((process) => process.id),
+  );
+  const leadTimeSchedule = buildLeadTimeSchedule({
+    formData,
+    processes: coPackingProcesses,
+    summaryTableRows: activeSummaryTableRows,
+    includeProcesses,
+    includePackaging,
+    excludedProcessIds: excludedLeadTimeProcessIds,
+  });
+  const leadTimeScheduleRows = leadTimeSchedule.rows;
   const finalLeadTimeRow = leadTimeScheduleRows.find((row) => row.kind === "total");
-  const originalLeadTime = leadTimeScheduleRows.find((row) => row.kind === "original") ?? { days: 0, weeks: 0 };
 
   const quoteArgs = {
-    brandId: selectedBrand, moqResults: allMoqResults, moqMargins: resolvedMoqMargins,
+    rawMaterialIncluded:!notRequired["section-raw-materials"],
+    brandId: selectedBrand, moqResults: allMoqResults, moqMargins: {},
     whatIfPpus, deliveredQtys, primaryProductName,
     summaryRows: activeSummaryRows, summaryTableRows: activeSummaryTableRows, formData, customer,
     overviewLineItems,
@@ -439,29 +381,28 @@ export default function QuotePage() {
     leadTimeWeeksOverride: finalLeadTimeRow?.weeks,
     quoteIdOverride: saveState.crmQuoteNumber || undefined,
     pdfFileBaseName,
+    packagingLevels,
+    ppuLevelId: selectedPpuLevel?.id,
   };
 
   // -- CRM push: derive totals/lead-time for the active MOQ (standard mode) --
-  const crmTotalFeeCost  = additionalFeeCosts.reduce((s, f) => s + f.cost, 0);
-  const crmGrandOurCost  = totalOurCosts + crmTotalFeeCost;
-  const crmGrandCustomer = adjustedRevenue;
+  const crmGrandOurCost = quoteProjectCostSummary.totals.ourCost;
+  const crmGrandCustomer = quoteProjectCostRows.reduce((total, row) => total + row.sellingPrice, 0);
   const crmMarginPercent = calcMargin(crmGrandCustomer, crmGrandOurCost);
   const crmLeadTimeWeeks = finalLeadTimeRow?.weeks ?? activeSummaryTableRows.find(r => r.label === "Estimated Total Lead Time")?.leadTimeWeeks ?? 0;
   const quoteApprovalBy = currentUser?.name || quoteApproval.decidedBy || customer.salesRep || customer.name || "Current user";
   const quoteApprovalByEmail = currentUser?.email || quoteApproval.decidedByEmail || "";
-  const updateQuoteApproval = (status: "Draft" | "Approved" | "Rejected") => {
+  const updateQuoteApproval = (status: "Draft" | "Final Review" | "Approved" | "Rejected") => {
     setQuoteApproval(status === "Draft"
       ? { status, decidedAt: "", decidedBy: "", decidedByEmail: "", decidedByCrmUserId: "" }
       : { status, decidedAt: new Date().toISOString(), decidedBy: quoteApprovalBy, decidedByEmail: quoteApprovalByEmail, decidedByCrmUserId: "" });
   };
-  const approvalMeta = quoteApproval.status === "Draft" || !quoteApproval.decidedAt
-    ? ""
-    : `${new Date(quoteApproval.decidedAt).toLocaleDateString()} by ${quoteApproval.decidedBy || quoteApprovalBy}`;
+
 
   const currentUserName = currentUser?.name || currentUser?.email || "";
   const buildLocalQuoteData = (meta: Record<string, unknown> = {}) => JSON.stringify({
-    moqRows, columns, formData, customer, selectedBrand, crmAccountId, crmContactId,
-    packagingLevels, projectType, coPackingState, coPackingProcesses, additionalFees,
+    moqRows, columns, formData, customer, selectedBrand, crmAccountId, crmDealId, crmDealName, crmContactId,
+    packagingLevels, selectedPpuLevelId, projectType, coPackingState, coPackingProcesses, additionalFees,
     quoteApproval, moqMargins, moqPpuInputs, moqLastEdited, whatIfPpus, costPpuOverrides,
     createdBy: currentUserName,
     modifiedBy: currentUserName,
@@ -469,35 +410,87 @@ export default function QuotePage() {
     ...meta,
   });
   const fetchExistingQuoteNames = async () => {
-    const res = await fetch(QUOTES_API);
-    if (!res.ok) throw new Error(`Server error ${res.status}`);
-    const data: { quote_name: string }[] = await res.json();
+    const data=await readQuoteNames(true);
     return Array.isArray(data) ? data.map(q => q.quote_name) : [];
   };
-  const ensureCurrentSavedVersion = async () => {
+  const ensureCurrentSavedVersion = async (preferredQuoteId?: string) => {
     const baseName = buildQuoteBaseName({
       formData,
       customer,
       ppuDenominator: overviewPpuDenominator,
       productNameFallback: primaryProductName,
     });
-    const familyKey = quoteFamilyKey(baseName, crmAccountId);
-    if (saveState.savedQuoteId && saveState.savedQuoteName && !saveState.hasUnsavedChanges) {
+    const familyKey = quoteFamilyKey(baseName, crmDealId || crmAccountId);
+    const currentSavedQuoteId = preferredQuoteId || saveState.savedQuoteId;
+    if (currentSavedQuoteId) {
+      const currentRes = await fetchApi(`${QUOTES_API}/${currentSavedQuoteId}`);
+      const currentRecord = await currentRes.json().catch(() => ({}));
+      if (!currentRes.ok) throw new Error(currentRecord.error || `Server error ${currentRes.status}`);
+      const currentData = typeof currentRecord.quote_data === "string" ? JSON.parse(currentRecord.quote_data) : currentRecord.quote_data;
+      const persistedQuoteName = String(currentRecord.quote_name || saveState.savedQuoteName).trim();
+      const hasExplicitRename = Array.isArray(currentData?.quoteAuditLog) && currentData.quoteAuditLog.some((entry: { changes?: unknown }) =>
+        Array.isArray(entry?.changes) && entry.changes.includes("Quote name")
+      );
+      const identity = resolveUpdatedQuoteIdentity({
+        currentName: persistedQuoteName,
+        previousBaseName: currentData?.quoteBaseName,
+        storedVersion: currentData?.quoteVersion,
+        nameMode: currentData?.quoteNameMode,
+        manuallyRenamed: currentData?.quoteNameManuallyRenamed && hasExplicitRename,
+        customSuffix: currentData?.quoteNameSuffix,
+        formData,
+        customer,
+        ppuDenominator: overviewPpuDenominator,
+        productNameFallback: primaryProductName,
+        dealId: crmDealId || crmAccountId,
+      });
+      if (saveState.hasUnsavedChanges || identity.name !== persistedQuoteName) {
+        const quoteAuditLog = Array.isArray(currentData?.quoteAuditLog) ? currentData.quoteAuditLog : [];
+        const updateRes = await fetchApi(`${QUOTES_API}/${currentSavedQuoteId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quote_name: identity.name,
+            quote_data: buildLocalQuoteData({
+              createdBy: currentData?.createdBy || currentUserName,
+              crmQuoteId: currentData?.crmQuoteId || saveState.crmQuoteId || "",
+              crmQuoteNumber: currentData?.crmQuoteNumber || saveState.crmQuoteNumber || "",
+              sentToCrm: !!currentData?.sentToCrm,
+              quoteVersion: identity.version,
+              quoteBaseName: identity.baseName,
+              quoteFamilyKey: identity.familyKey,
+              quoteNameMode: identity.nameMode,
+              quoteNameManuallyRenamed: identity.manuallyRenamed,
+              quoteNameSuffix: identity.customSuffix,
+              quoteAuditLog: [...quoteAuditLog, {
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                action: "updated",
+                timestamp: new Date().toISOString(),
+                user: currentUserName,
+              }],
+            }),
+          }),
+        });
+        if (!updateRes.ok) throw new Error(`Server error ${updateRes.status}`);
+        markSaved(currentSavedQuoteId, identity.name, {
+          crmQuoteId: currentData?.crmQuoteId || saveState.crmQuoteId || "",
+          crmQuoteNumber: currentData?.crmQuoteNumber || saveState.crmQuoteNumber || "",
+        });
+      }
       return {
-        id: saveState.savedQuoteId,
-        name: saveState.savedQuoteName,
-        version: parseQuoteVersion(saveState.savedQuoteName, baseName) || 1,
-        baseName,
-        familyKey,
+        id: currentSavedQuoteId,
+        name: identity.name,
+        version: identity.version,
+        baseName: identity.baseName,
+        familyKey: identity.familyKey,
+        customSuffix: identity.customSuffix,
+        crmQuoteId: currentData?.crmQuoteId || saveState.crmQuoteId || "",
+        crmQuoteNumber: currentData?.crmQuoteNumber || saveState.crmQuoteNumber || "",
       };
     }
-    const version = nextQuoteRevisionVersion(
-      baseName,
-      await fetchExistingQuoteNames(),
-      saveState.savedQuoteId && saveState.hasUnsavedChanges ? saveState.savedQuoteName : null,
-    );
+    const version = nextQuoteRevisionVersion(baseName, await fetchExistingQuoteNames(), null);
     const name = buildVersionedQuoteName(baseName, version);
-    const res = await fetch(QUOTES_API, {
+    const res = await fetchApi(QUOTES_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -506,22 +499,43 @@ export default function QuotePage() {
           quoteVersion: version,
           quoteBaseName: baseName,
           quoteFamilyKey: familyKey,
-          crmDealId: crmAccountId,
+          quoteNameMode: "auto",
+          quoteNameManuallyRenamed: false,
+          quoteNameSuffix: "",
+          crmDealId,
+          crmQuoteId: "",
+          crmQuoteNumber: "",
           sentToCrm: false,
+          quoteAuditLog: [{
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            action: "created",
+            timestamp: new Date().toISOString(),
+            user: currentUserName,
+          }],
         }),
       }),
     });
     if (res.status === 409) throw new Error("A quote with this generated name already exists");
     if (!res.ok) throw new Error(`Server error ${res.status}`);
     const saved: { id: string } = await res.json();
-    markSaved(saved.id, name);
-    return { id: saved.id, name, version, baseName, familyKey };
+    markSaved(saved.id, name, { crmQuoteId: "", crmQuoteNumber: "" });
+    replaceCurrentUrlWithSavedQuote(saved.id);
+    return { id: saved.id, name, version, baseName, familyKey, customSuffix: "", crmQuoteId: "", crmQuoteNumber: "" };
   };
 
-  const handlePushToCrm = async () => {
+  const handlePushToCrm = async (notifyGlobal = false, preferredQuoteId?: string) => {
+    if (!crmDealId) {
+      setCrmStatus("error");
+      setCrmError("Associate a CRM deal with this quote before sending it to CRM.");
+      return;
+    }
     setCrmStatus("sending");
     setCrmError("");
     try {
+      if(!notRequired['section-raw-materials']){
+        const assortment=projectType==='copacking'?(coPackingState.rawMaterialSource==='jdi'&&assortmentActive(coPackingState.rawMaterialAssortment)?coPackingAssortment(coPackingState):null):((formData.rawMaterialProvider||'customer')!=='customer'&&assortmentActive(formData.rawMaterialAssortment)?standardAssortment(formData,packagingLevels):null);
+        if(assortment&&!assortment.complete)throw new Error('Complete the raw material assortment before sending a customer quote to CRM. '+assortment.errors.join(' '));
+      }
       const revisionSource = (() => {
         try {
           return JSON.parse(localStorage.getItem(REVISION_SOURCE_STORAGE_KEY) || "null") as {
@@ -535,8 +549,8 @@ export default function QuotePage() {
           return null;
         }
       })();
-      const localQuote = await ensureCurrentSavedVersion();
-      const res = await fetch(CRM_PUSH_API, {
+      const localQuote = await ensureCurrentSavedVersion(preferredQuoteId);
+      const res = await fetchApi(CRM_PUSH_API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -545,18 +559,22 @@ export default function QuotePage() {
           phone:        customer.phone,
           email:        customer.email,
           crmAccountId, crmContactId,
-          crmDealId: crmAccountId,
+          crmDealId,
+          crmQuoteId: localQuote.crmQuoteId || saveState.crmQuoteId || "",
           quoteId: localQuote.id,
           quoteName: localQuote.name,
           quoteVersion: localQuote.version,
           quoteFamilyKey: localQuote.familyKey,
           productName: customer.productName || primaryProductName,
+          productSku: customer.productSku || "",
+          salesRepresentative: customer.salesRep || "Justin Jordan",
           brand: selectedBrand,
           projectType,
           lineItems: crmLineItems,
           ppuDenominator: overviewPpuDenominator,
           pdfDownloadUrlFieldApiName: "PDF_Download_URL",
           approvalStatus: quoteApproval.status,
+          approvalChangeRequested: quoteApproval.syncPending === true,
           approvalDate: quoteApproval.decidedAt,
           approvalBy: quoteApproval.decidedBy,
           approvalByEmail: quoteApproval.decidedByEmail,
@@ -572,13 +590,42 @@ export default function QuotePage() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || "Failed to push to CRM");
-      if (json.quoteEventType === "First Quote" && json.dealStageUpdate && !json.dealStageUpdate.success) {
+      if(json.approval)setQuoteApproval(previous=>({...previous,...json.approval,syncPending:false}));
+      const crmAction = json.operation === "updated" ? "updated" : "created";
+      const crmQuoteNumber = String(json.quoteNumber || json.quoteId || "CRM-QUOTE");
+
+      // Persist the CRM identity immediately. PDF or approval follow-up failures must
+      // never leave the app quote unlinked and cause the next Save to create a duplicate.
+      const identityRecordRes = await fetchApi(`${QUOTES_API}/${localQuote.id}`);
+      if (identityRecordRes.ok) {
+        const identityRecord = await identityRecordRes.json();
+        const identityData = typeof identityRecord.quote_data === "string"
+          ? JSON.parse(identityRecord.quote_data)
+          : identityRecord.quote_data;
+        const identitySaveRes = await fetchApi(`${QUOTES_API}/${localQuote.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quote_name: localQuote.name,
+            quote_data: JSON.stringify({
+              ...(identityData || {}),
+              crmQuoteId: json.quoteId,
+              crmQuoteNumber,
+              sentToCrm: true,
+            }),
+          }),
+        });
+        if (!identitySaveRes.ok) throw new Error("CRM Quote was saved, but its identity could not be linked back to the pricing quote.");
+      }
+      markSaved(localQuote.id, localQuote.name, { crmQuoteId: json.quoteId, crmQuoteNumber });
+
+      if (json.operation !== "updated" && json.quoteEventType === "First Quote" && json.dealStageUpdate && !json.dealStageUpdate.success) {
         const detail = json.dealStageUpdate.message
           || json.dealStageUpdate.error
           || json.dealStageUpdate.reason
           || json.dealStageUpdate.details?.data?.[0]?.message
           || "";
-        throw new Error(`CRM Quote created, but Deal stage did not update to Quote Created${detail ? `: ${detail}` : ""}`);
+        throw new Error(`CRM Quote ${crmAction}, but Deal stage did not update to Quote Created${detail ? `: ${detail}` : ""}`);
       }
       if (json.approvalStatusUpdate && !json.approvalStatusUpdate.success) {
         const failedAttempt = Array.isArray(json.approvalStatusUpdate.attempts)
@@ -589,10 +636,9 @@ export default function QuotePage() {
           || (failedAttempt ? `${failedAttempt.label}: ${failedAttempt.message || "CRM rejected the field value"}` : "")
           || json.approvalStatusUpdate.details?.data?.[0]?.message
           || "";
-        throw new Error(`CRM Quote created, but approval fields did not update${detail ? `: ${detail}` : ""}`);
+        throw new Error(`CRM Quote ${crmAction}, but approval fields did not update${detail ? `: ${detail}` : ""}`);
       }
 
-      const crmQuoteNumber = String(json.quoteNumber || json.quoteId || "CRM-QUOTE");
       const [crmPdfPreview] = await buildQuotePreviews({
         ...quoteArgs,
         quoteIdOverride: crmQuoteNumber,
@@ -600,13 +646,14 @@ export default function QuotePage() {
       });
       const crmPdfBlob = crmPdfPreview?.doc.output("blob");
       if (crmPdfBlob) {
-        const pdfUploadRes = await fetch(CRM_PDF_UPLOAD_API, {
+        const pdfUploadRes = await fetchApi(CRM_PDF_UPLOAD_API, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             quoteId: json.quoteId,
             quoteNumber: crmQuoteNumber,
             productName: customer.productName || primaryProductName,
+            productSku: customer.productSku || "",
             customerName: customer.customer,
             pdfDownloadUrlFieldApiName: "PDF_Download_URL",
             quotePdf: {
@@ -623,30 +670,50 @@ export default function QuotePage() {
             || pdfJson.quotePdfUpload?.message
             || pdfJson.error
             || "";
-          throw new Error(`CRM Quote created, but PDF upload failed${detail ? `: ${detail}` : ""}`);
+          throw new Error(`CRM Quote ${crmAction}, but PDF upload failed${detail ? `: ${detail}` : ""}`);
         }
       }
 
+      const savedRecordRes = await fetchApi(`${QUOTES_API}/${localQuote.id}`);
+      const savedRecord = savedRecordRes.ok ? await savedRecordRes.json() : null;
+      const savedRecordData = savedRecord
+        ? (typeof savedRecord.quote_data === "string" ? JSON.parse(savedRecord.quote_data) : savedRecord.quote_data)
+        : null;
+      const quoteAuditLog = Array.isArray(savedRecordData?.quoteAuditLog) ? savedRecordData.quoteAuditLog : [];
       const quoteData = buildLocalQuoteData({
+        quoteApproval: json.approval ? {...quoteApproval,...json.approval,syncPending:false} : quoteApproval,
+        createdBy: savedRecordData?.createdBy || currentUserName,
         crmQuoteId: json.quoteId,
         crmQuoteNumber,
         quoteVersion: localQuote.version,
         quoteBaseName: localQuote.baseName,
         quoteFamilyKey: localQuote.familyKey,
-        crmDealId: crmAccountId,
+        quoteNameMode: "auto",
+        quoteNameManuallyRenamed: false,
+        quoteNameSuffix: localQuote.customSuffix,
+        crmDealId,
         sentToCrm: true,
         revisionOfCrmQuoteId: revisionSource?.crmQuoteId || "",
         revisionOfCrmQuoteNumber: revisionSource?.crmQuoteNumber || "",
         revisionSourceSavedQuoteId: revisionSource?.sourceSavedQuoteId || "",
         revisionSourceSavedQuoteName: revisionSource?.sourceSavedQuoteName || "",
+        quoteAuditLog: [...quoteAuditLog, {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          action: json.operation === "updated" ? "crm_updated" : "sent_to_crm",
+          timestamp: new Date().toISOString(),
+          user: currentUserName,
+          crmQuoteId: json.quoteId,
+          crmQuoteNumber,
+        }],
       });
-      const saveRes = await fetch(`${QUOTES_API}/${localQuote.id}`, {
+      const saveRes = await fetchApi(`${QUOTES_API}/${localQuote.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ quote_name: localQuote.name, quote_data: quoteData }),
       });
       if (saveRes.ok) {
         markSaved(localQuote.id, localQuote.name, { crmQuoteId: json.quoteId, crmQuoteNumber });
+        replaceCurrentUrlWithSavedQuote(localQuote.id);
         try {
           const draft = JSON.parse(localStorage.getItem("jdi_draft_v1") || "{}");
           localStorage.setItem("jdi_draft_v1", JSON.stringify({
@@ -668,12 +735,46 @@ export default function QuotePage() {
       }
       localStorage.removeItem(REVISION_SOURCE_STORAGE_KEY);
       setCrmStatus("success");
+      if (notifyGlobal) {
+        window.dispatchEvent(new CustomEvent("jdi:crm-sync-result", {
+          detail: { success: true, operation: json.operation, quoteId: json.quoteId, quoteNumber: crmQuoteNumber },
+        }));
+      }
       setTimeout(() => setCrmStatus("idle"), 3000);
     } catch (err) {
       setCrmStatus("error");
-      setCrmError(err instanceof Error ? err.message : "Failed to push to CRM");
+      const message = err instanceof Error ? err.message : "Failed to push to CRM";
+      setCrmError(message);
+      if (notifyGlobal) {
+        window.dispatchEvent(new CustomEvent("jdi:crm-sync-result", { detail: { success: false, error: message } }));
+      }
     }
   };
+
+  useEffect(() => {
+    const handleSyncRequest = (event: Event) => {
+      const quoteId = (event as CustomEvent<{ quoteId?: string }>).detail?.quoteId;
+      void handlePushToCrm(true, quoteId);
+    };
+    window.addEventListener("jdi:crm-sync-request", handleSyncRequest);
+    return () => window.removeEventListener("jdi:crm-sync-request", handleSyncRequest);
+  });
+
+  useEffect(() => {
+    const hash = window.location.hash || "";
+    const query = hash.includes("?") ? hash.split("?")[1] : "";
+    const params = new URLSearchParams(query);
+    if (params.get("sendToCrm") !== "1" || autoCrmSendStarted.current) return;
+    if (!crmDealId) return;
+
+    autoCrmSendStarted.current = true;
+    params.delete("sendToCrm");
+    const route = hash.split("?")[0] || "#/quote";
+    const nextHash = params.toString() ? `${route}?${params.toString()}` : route;
+    window.history.replaceState({}, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+    void handlePushToCrm();
+  }, [crmDealId]);
+
 
   const handlePreview = async () => {
     setPdfMode("standard");
@@ -689,6 +790,7 @@ export default function QuotePage() {
     setCustomPreviewing(true);
     try {
       setPreviews([await buildCustomQtyPreview({
+        packagingLevels, rawMaterialIncluded:!notRequired["section-raw-materials"],
         brandId: selectedBrand, qty: parsedQty, unitsPerInner: parsedPack,
         ppuCost: interstitialResult.ppuCost, custPPU,
         summaryRows: interstitialResult.summaryRows,
@@ -704,6 +806,7 @@ export default function QuotePage() {
     if (pdfMode === "custom") {
       if (!interstitialResult || parsedQty <= 0) return;
       const preview = await buildCustomQtyPreview({
+        packagingLevels, rawMaterialIncluded:!notRequired["section-raw-materials"],
         brandId: selectedBrand, qty: parsedQty, unitsPerInner: parsedPack,
         ppuCost: interstitialResult.ppuCost, custPPU,
         summaryRows: interstitialResult.summaryRows,
@@ -719,17 +822,19 @@ export default function QuotePage() {
     void idx; // idx could be used for per-tab regeneration in future
   };
 
-  const th  = "py-2 px-3 text-left text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider border-b-2 border-gray-900";
-  const thr = "py-2 px-3 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider border-b-2 border-gray-900";
+  const th  = "py-2 px-3 text-left text-[0.6rem] font-semibold text-zinc-600  border-b border-zinc-200";
+  const thr = "py-2 px-3 text-right text-[0.6rem] font-semibold text-zinc-600  border-b border-zinc-200";
   const td  = "py-2 px-3 text-xs text-zinc-800";
   const tdr = "py-2 px-3 text-xs text-right text-zinc-800";
 
   const marginColor = (pct: number) =>
     pct >= 65 ? "text-green-700" : pct >= 50 ? "text-amber-600" : "text-red-600";
 
+  useEffect(()=>{if(!headlessCrmSync&&stage==='proposal')void handlePreview();},[stage,headlessCrmSync]);
+  if(headlessCrmSync)return null;
   return (
-    <main className="min-h-screen flex flex-col bg-white">
-      <Navbar />
+    <main className="customer-quote-review min-h-screen flex flex-col bg-white">
+      {!embedded&&<Navbar />}
       {previews && (
         <PdfPreviewModal
           previews={previews}
@@ -740,14 +845,21 @@ export default function QuotePage() {
       )}
       {xlsxModalOpen && (
         <XlsxMoqModal
-          moqResults={allMoqResults}
+          moqResults={allMoqResults.map(result => {
+            const units = moqDeliverableUnits(result.moqRow, result.ppuDenominator);
+            const our = result.moqRow.id === activeSummaryMoq ? quoteProjectCostSummary.totals.ourCost : result.totalOurCost;
+            const entered = Number(whatIfPpus[result.moqRow.id] ?? whatIfPpus[0]);
+            const ppu = entered > 0 ? entered : units > 0 ? our / units : 0;
+            const total = ppu * units;
+            return { ...result, totalOurCost: our, totalCustomerPrice: total, ppuCost: units > 0 ? our / units : 0, ppu, marginDollars: total - our, marginPct: total > 0 ? (1 - our / total) * 100 : 0 };
+          })}
           defaultMoqId={activeSummaryMoq}
           generating={xlsxGenerating}
           onClose={() => setXlsxModalOpen(false)}
           onConfirm={async (selectedMoq) => {
             setXlsxGenerating(true);
             try {
-              await generateQuoteXLSX({ formData, columns, allMoqResults, perMoqSummaryRows, customer, selectedBrand, moqMargins: resolvedMoqMargins, selectedMoq, primaryProductName, primaryDelivQty: deliveredQtys[0] ?? 0 });
+              await generateQuoteXLSX({ packagingLevels, rawMaterialWasteRates:[...quoteCostProcesses.map(p=>p.overageRate),...(!notRequired["section-packaging-summary"]?packagingLevels.map(l=>l.overageRate):[])], formData: { ...formData, distributionCharges: includePalletization ? formData.distributionCharges : [], ...(includePalletization ? {} : { outboundFee: "0" }) }, columns, allMoqResults, perMoqSummaryRows: new Map([...perMoqSummaryRows].map(([id, rows]) => [id, rows.filter(row => includeSummaryRow(row.label))])), customer, selectedBrand, moqMargins: {}, whatIfPpus, adjustedRevenue: selectedMoq.moqRow.id === activeSummaryMoq ? (hasPdfPriceAdjustment ? adjustedRevenue : quoteProjectCostSummary.totals.sellingPrice) : undefined, projectCost: selectedMoq.moqRow.id === activeSummaryMoq ? quoteProjectCostSummary.totals.ourCost : undefined, projectRows: selectedMoq.moqRow.id === activeSummaryMoq ? quoteProjectCostRows : undefined, selectedMoq, primaryProductName, primaryDelivQty: deliveredQtys[0] ?? 0 });
               setXlsxModalOpen(false);
             } finally {
               setXlsxGenerating(false);
@@ -758,46 +870,27 @@ export default function QuotePage() {
 
       <div className="flex-1 overflow-auto px-6 py-6 w-full">
 
+        <div className="mb-4">{approvalBar||<QuoteApprovalBar internal={quoteApproval} onInternalChange={updateQuoteApproval} customerStatus="Not available in this view"/>}</div>
         {/* -- Page header -- */}
         <div className="mb-5">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
-              <div className="w-1 h-5 rounded-full bg-[#e8473f] shrink-0" />
+              
               <div>
-                <h1 className="text-sm font-semibold text-zinc-950 tracking-tight leading-none">Quote Overview</h1>
-                <div className="mt-1 flex items-center gap-2 flex-wrap">
-                  <span className="text-[0.65rem] text-zinc-600">Review pricing and export the quote</span>
-                  <span className={`text-[0.6rem] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                    quoteApproval.status === "Approved"
-                      ? "bg-green-50 border-green-200 text-green-700"
-                      : quoteApproval.status === "Rejected"
-                        ? "bg-red-50 border-red-200 text-red-700"
-                        : "bg-gray-50 border-gray-200 text-zinc-600"
-                  }`}>
-                    {quoteApproval.status}
-                  </span>
-                  {approvalMeta && <span className="text-[0.65rem] text-zinc-500">{approvalMeta}</span>}
-                </div>
+                <h1 className="text-[22px] font-semibold text-zinc-950 tracking-tight leading-tight">{stage==='proposal'?'Customer Proposal':'Executive Review'}</h1>
+                <p className="mt-1 text-xs text-muted-foreground">Internal commercial review | proposed pricing</p>
               </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <select
-                value={quoteApproval.status}
-                onChange={(e) => updateQuoteApproval(e.target.value as "Draft" | "Approved" | "Rejected")}
-                className="h-7 rounded-lg border border-gray-200 bg-white px-2 text-xs font-medium text-zinc-700 focus:outline-none focus:ring-1 focus:ring-[#e8473f]"
-                title="Quote status"
-              >
-                <option value="Draft">Draft</option>
-                <option value="Approved">Approved</option>
-                <option value="Rejected">Rejected</option>
-              </select>
             </div>
           </div>
           {crmStatus === "error" && (
             <div className="mt-3 flex items-start justify-between gap-3 bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-4 py-2 rounded-lg shadow-sm">
               <span>{crmError || "Failed to push to CRM"}</span>
               <button type="button" onClick={() => setCrmStatus("idle")} className="text-red-400 hover:text-red-700 text-sm leading-none">x</button>
+            </div>
+          )}
+          {invalidPriceAdjustment && (
+            <div className="mt-3 overflow-hidden rounded-lg border border-red-300 shadow-sm">
+              <InvalidPriceAdjustmentAlert validation={invalidPriceAdjustment} />
             </div>
           )}
 
@@ -817,11 +910,6 @@ export default function QuotePage() {
               <FileText size={12} />
               {generating ? "Generating..." : projectType === "copacking" ? "Preview & Export" : allMoqResults.length > 0 ? `Preview & Export (${allMoqResults.length})` : "Preview & Export"}
             </button>
-            <SaveQuoteButton
-              quotePageState={{ customer, selectedBrand, moqMargins, moqPpuInputs, moqLastEdited, whatIfPpus, costPpuOverrides, additionalFees, quoteApproval }}
-              disabled={projectType === "standard" && hasMoqErrors}
-              disabledReason={hasMoqErrors ? "Fix MOQ configuration errors before saving" : undefined}
-            />
             {projectType === "standard" && (
               <button
                 type="button"
@@ -838,9 +926,9 @@ export default function QuotePage() {
                       marginDollars: totalCustomer - totalOur,
                       marginPct: totalCustomer > 0 ? ((totalCustomer - totalOur) / totalCustomer) * 100 : 0,
                     };
-                    const syntheticMap = new Map([[-1, activeSummaryRows]]);
+                    const syntheticMap = new Map([[baseRow.moqRow.id, activeSummaryRows]]);
                     setXlsxGenerating(true);
-                    generateQuoteXLSX({ formData, columns, allMoqResults: [baseRow], perMoqSummaryRows: syntheticMap, customer, selectedBrand, moqMargins: {}, selectedMoq: baseRow, primaryProductName, primaryDelivQty: deliveredQtys[0] ?? 0 })
+                    generateQuoteXLSX({ packagingLevels, rawMaterialWasteRates:[...quoteCostProcesses.map(p=>p.overageRate),...(!notRequired["section-packaging-summary"]?packagingLevels.map(l=>l.overageRate):[])], formData: { ...formData, distributionCharges: includePalletization ? formData.distributionCharges : [], ...(includePalletization ? {} : { outboundFee: "0" }) }, columns, allMoqResults: [baseRow], perMoqSummaryRows: syntheticMap, customer, selectedBrand, moqMargins: {}, whatIfPpus, adjustedRevenue: hasPdfPriceAdjustment ? adjustedRevenue : quoteProjectCostSummary.totals.sellingPrice, projectCost: quoteProjectCostSummary.totals.ourCost, projectRows: quoteProjectCostRows, selectedMoq: baseRow, primaryProductName, primaryDelivQty: deliveredQtys[0] ?? 0 })
                       .finally(() => setXlsxGenerating(false));
                   } else {
                     setXlsxModalOpen(true);
@@ -862,7 +950,9 @@ export default function QuotePage() {
                   try {
                     await generateCoPackingExcel({
                       brandId: selectedBrand, customer,
-                      coPackingState, coPackingResults,
+                      coPackingState, coPackingResults, projectRows: quoteProjectCostRows,
+                      distributionCharges: includePalletization ? formData.distributionCharges : [],
+                      distributionUnits: overviewPpuDenominator,
                     });
                   } finally { setCpXlsxGenerating(false); }
                 }}
@@ -873,38 +963,18 @@ export default function QuotePage() {
                 {cpXlsxGenerating ? "Generating..." : ".xlsx"}
               </button>
             )}
-            <button type="button" className="flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-zinc-700 text-xs font-medium px-3 h-7 rounded-lg transition-colors">
-              <img src={workdriveLogo} alt="WorkDrive" className="w-3 h-3 object-contain" />
-              WorkDrive
-            </button>
-            <button
-              type="button"
-              onClick={handlePushToCrm}
-              disabled={crmStatus === "sending"}
-              className={`flex items-center gap-1.5 border text-xs font-medium px-3 h-7 rounded-lg transition-colors disabled:opacity-60 ${
-                crmStatus === "success"
-                  ? "border-green-300 bg-green-50 text-green-700"
-                  : "border-gray-200 bg-white hover:bg-gray-50 text-zinc-700"
-              }`}
-            >
-              {crmStatus === "success" ? (
-                <>
-                  <Check size={13} />
-                  Sent to CRM
-                </>
-              ) : (
-                <>
-                  <img src={crmLogo} alt="CRM" className="w-3 h-3 object-contain" />
-                  {crmStatus === "sending" ? "Sending..." : "CRM"}
-                </>
-              )}
-            </button>
+
           </div>
         </div>
 
+        <dl className="executive-snapshot" aria-label="Commercial snapshot">{[
+          ['Proposed project price',fmt(crmGrandCustomer)],['Known project cost',fmt(crmGrandOurCost)],['Gross profit',fmt(crmGrandCustomer-crmGrandOurCost)],['Gross margin',fmtPct(crmMarginPercent)],
+        ].map(([label,value])=><div key={label}><dt>{label}</dt><dd data-negative={value.startsWith('-')&&/[0-9]/.test(value)}>{value}</dd></div>)}</dl>
+        <p className="mb-4 text-xs text-muted-foreground">{customer.customer||'Customer not set'} | {customer.productName||'Product not set'} | {overviewPpuDenominator.toLocaleString()} finished units | {crmLeadTimeWeeks.toLocaleString()} weeks. Current proposed pricing; previously approved pricing is not available.</p>
+        <OutstandingInputs items={customerMissingInputs({form:formData,customer,levels:packagingLevels,processes:coPackingProcesses,fees:additionalFees,notRequired})}/>
         {/* -- Overview Table -- */}
         {activeSummaryRows.length > 0 && (() => {
-          const fmtPPU2 = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const fmtPPU2 = (v: number) => v.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 8 });
           const fmtQty0 = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 0 });
 
           // summaryTableRows lookup for qty/units
@@ -912,7 +982,7 @@ export default function QuotePage() {
 
           // Packaging level rows (everything not Setup/Materials/Testing/Pallets)
           const levelRows = activeSummaryRows.filter(r =>
-            r.label !== "Setup / QA Fee" && r.label !== "Materials" && r.label !== "Pallets & Fees"
+            r.label !== "Setup / QA Fee" && r.label !== "Materials" && !isDistributionRow(r.label)
             && !r.label.startsWith("Testing")
           );
 
@@ -923,10 +993,9 @@ export default function QuotePage() {
             if (!lvl?.manualCharges?.length) return [];
             const str = strByLabel(levelRows[lvlIdx]?.label ?? "");
             const baseUnits = str?.totalUnits ?? 0;
-            const unitsWithOvg = Math.ceil(baseUnits * (1 + (lvl.overageRate ?? 0) / 100));
             return lvl.manualCharges.map(c => ({
               label: c.name || "Manual Charge",
-              amount: c.basis === "per_unit" ? c.amount * unitsWithOvg : c.amount,
+              amount: c.basis === "per_unit" ? c.amount * baseUnits : c.amount,
             }));
           };
 
@@ -943,9 +1012,9 @@ export default function QuotePage() {
           return (
             <div className="border border-gray-100 rounded-sm overflow-x-auto mb-4">
               <div className="bg-gray-50 border-b border-gray-100 px-3 py-2">
-                <span className="text-xs font-semibold text-black uppercase tracking-wide">Overview</span>
+                <span className="text-xs font-semibold text-black ">Overview</span>
               </div>
-              <table className="w-full border-collapse">
+              <WorksheetTable className="w-full border-collapse">
                 <thead>
                   <tr className="bg-gray-50">
                     <th className={th} style={{ width: 28 }} />
@@ -960,7 +1029,10 @@ export default function QuotePage() {
                 </thead>
                 <tbody>
                   {rows.map((row) => {
-                    const ppu = row.qty && row.qty > 0 ? row.total / row.qty : row.total;
+                    const showsPpu = row.summaryLabel !== "Setup / QA Fee" && row.summaryLabel !== "Pallets & Fees";
+                    const ppu = overviewPpuDenominator > 0
+                      ? row.total / overviewPpuDenominator
+                      : row.total;
                     const marginDollars = row.total - row.ourCost;
                     const marginPct = row.total > 0 ? (marginDollars / row.total) * 100 : 0;
                     const isExpanded = !!overviewExpanded[row.rowIdx];
@@ -970,7 +1042,7 @@ export default function QuotePage() {
                     const hasDetail = !!(detail || charges.length > 0 || (isLevel1 && hasProcesses));
 
                     return (
-                      <>
+                      <Fragment key={row.rowIdx}>
                         <tr key={row.rowIdx} className="border-b border-gray-100 hover:bg-gray-50/50">
                           <td className="px-2 py-2 text-center">
                             {hasDetail && (
@@ -982,12 +1054,12 @@ export default function QuotePage() {
                             )}
                           </td>
                           <td className={td + " font-medium"}>{row.desc}</td>
-                          <td className={tdr}>{row.qty != null ? fmtQty0(row.qty) : " --"}</td>
-                          <td className={tdr}>{ppu > 0 ? fmtPPU2(ppu) : " --"}</td>
-                          <td className={tdr}>{fmt(row.total)}</td>
-                          <td className={tdr}>{fmt(row.ourCost)}</td>
-                          <td className={`${tdr} ${marginDollars >= 0 ? "text-green-700" : "text-red-500"}`}>{fmt(marginDollars)}</td>
-                          <td className={`${tdr} ${marginPct >= 0 ? "text-green-700" : "text-red-500"}`}>{fmtPct(marginPct)}</td>
+                          <td className={tdr}><TextMorph>{row.qty != null ? fmtQty0(row.qty) : " --"}</TextMorph></td>
+                          <td className={tdr}><TextMorph>{showsPpu && ppu > 0 ? fmtPPU2(ppu) : " --"}</TextMorph></td>
+                          <td className={tdr}><TextMorph>{fmt(row.total)}</TextMorph></td>
+                          <td className={tdr}><TextMorph>{fmt(row.ourCost)}</TextMorph></td>
+                          <td className={`${tdr} ${marginDollars >= 0 ? "text-green-700" : "text-red-500"}`}><TextMorph>{fmt(marginDollars)}</TextMorph></td>
+                          <td className={`${tdr} ${marginPct >= 0 ? "text-green-700" : "text-red-500"}`}><TextMorph>{fmtPct(marginPct)}</TextMorph></td>
                         </tr>
 
                         {/* -- Breakdown dropdown -- */}
@@ -1000,12 +1072,12 @@ export default function QuotePage() {
                                 {/* Detail section rows (packaging cost breakdown) */}
                                 {detail?.rows.filter(dr => dr.isCurrency && (dr.projectDetails ?? 0) > 0).map((dr, di) => (
                                   <div key={di} className="flex items-center justify-between text-[0.68rem] text-zinc-700">
-                                    <span className="text-zinc-600">{dr.label}</span>
+                                    <span className="text-zinc-600"><TextMorph>{dr.label}</TextMorph></span>
                                     <div className="flex gap-6 tabular-nums">
                                       {dr.projectCosts != null && dr.projectCosts > 0 && (
-                                        <span className="text-zinc-600">Our: {fmt(dr.projectCosts)}</span>
+                                        <span className="text-zinc-600">Our: <TextMorph>{fmt(dr.projectCosts)}</TextMorph></span>
                                       )}
-                                      {dr.projectDetails != null && <span className="font-semibold text-zinc-900">{fmt(dr.projectDetails)}</span>}
+                                      {dr.projectDetails != null && <span className="font-semibold text-zinc-900"><TextMorph>{fmt(dr.projectDetails)}</TextMorph></span>}
                                     </div>
                                   </div>
                                 ))}
@@ -1014,9 +1086,9 @@ export default function QuotePage() {
                                 {isLevel1 && hasProcesses && (
                                   <>
                                     <div className="border-t border-gray-200 my-1.5" />
-                                    <div className="text-[0.58rem] font-bold text-zinc-600 uppercase tracking-widest mb-1.5">Processes</div>
+                                    <div className="text-[0.58rem] font-bold text-zinc-600  mb-1.5">Production/Manufacturing</div>
                                     {/* Header */}
-                                    <div className="grid text-[0.58rem] font-semibold text-zinc-600 uppercase tracking-wider mb-1 pr-1" style={{ gridTemplateColumns: "1fr 80px 80px 80px auto" }}>
+                                    <div className="grid text-[0.58rem] font-semibold text-zinc-600  mb-1 pr-1" style={{ gridTemplateColumns: "1fr 80px 80px 80px auto" }}>
                                       <span>Name</span>
                                       <span className="text-right">Hrs</span>
                                       <span className="text-right">Project Cost</span>
@@ -1036,9 +1108,9 @@ export default function QuotePage() {
                                           <span className={`text-[0.7rem] font-medium truncate ${mode === "exclude" ? "text-zinc-600 line-through" : "text-zinc-800"}`}>
                                             {proc.name || `Process ${pi + 1}`}
                                           </span>
-                                          <span className="text-[0.68rem] text-right tabular-nums text-zinc-600">{pc.hrsRequired > 0 ? pc.hrsRequired.toFixed(1) : "--"}</span>
-                                          <span className="text-[0.68rem] text-right tabular-nums text-zinc-700">{pc.ourCost > 0 ? fmt(pc.ourCost) : "--"}</span>
-                                          <span className="text-[0.68rem] text-right tabular-nums font-semibold text-zinc-900">{pc.custCost > 0 ? fmt(pc.custCost) : "--"}</span>
+                                          <span className="text-[0.68rem] text-right tabular-nums text-zinc-600"><TextMorph>{pc.hrsRequired > 0 ? pc.hrsRequired.toFixed(1) : "--"}</TextMorph></span>
+                                          <span className="text-[0.68rem] text-right tabular-nums text-zinc-700"><TextMorph>{pc.ourCost > 0 ? fmt(pc.ourCost) : "--"}</TextMorph></span>
+                                          <span className="text-[0.68rem] text-right tabular-nums font-semibold text-zinc-900"><TextMorph>{pc.custCost > 0 ? fmt(pc.custCost) : "--"}</TextMorph></span>
                                           <div className="flex items-center gap-0 border border-gray-200 rounded overflow-hidden">
                                             {procOpts.map(opt => (
                                               <button key={opt.val} type="button" title={opt.title}
@@ -1048,7 +1120,7 @@ export default function QuotePage() {
                                                     ? opt.val === "exclude" ? "bg-gray-500 text-white" : "bg-[#e8473f] text-white"
                                                     : "text-zinc-600 hover:text-zinc-800 bg-white"
                                                 }`}>
-                                                {opt.label}
+                                                <TextMorph>{opt.label}</TextMorph>
                                               </button>
                                             ))}
                                           </div>
@@ -1062,11 +1134,11 @@ export default function QuotePage() {
                                 {charges.length > 0 && (
                                   <>
                                     <div className="border-t border-gray-200 my-1.5" />
-                                    <div className="text-[0.58rem] font-bold text-zinc-600 uppercase tracking-widest mb-1">Manual Charges</div>
+                                    <div className="text-[0.58rem] font-bold text-zinc-600  mb-1">Manual Charges</div>
                                     {charges.map((c, ci) => (
                                       <div key={ci} className="flex items-center justify-between text-[0.68rem] text-zinc-700">
-                                        <span className="text-zinc-600">{c.label}</span>
-                                        <span className="font-semibold text-zinc-900 tabular-nums">{fmt(c.amount)}</span>
+                                        <span className="text-zinc-600"><TextMorph>{c.label}</TextMorph></span>
+                                        <span className="font-semibold text-zinc-900 tabular-nums"><TextMorph>{fmt(c.amount)}</TextMorph></span>
                                       </div>
                                     ))}
                                   </>
@@ -1075,124 +1147,34 @@ export default function QuotePage() {
                             </td>
                           </tr>
                         )}
-                      </>
+                      </Fragment>
                     );
                   })}
-                  <tr className="border-t-2 border-gray-900 bg-sky-50 font-bold">
+                  <tr className="border-t border-zinc-200 bg-zinc-50 font-bold">
                     <td />
                     <td className={`${td} font-bold italic`}>TOTAL</td>
                     <td /><td />
-                    <td className={`${tdr} font-bold`}>{fmt(grandTotal)}</td>
-                    <td className={`${tdr} font-bold`}>{fmt(rows.reduce((s, r) => s + r.ourCost, 0))}</td>
-                    <td className={`${tdr} font-bold text-green-700`}>{fmt(grandTotal - rows.reduce((s, r) => s + r.ourCost, 0))}</td>
-                    <td className={`${tdr} font-bold text-green-700`}>{fmtPct(grandTotal > 0 ? ((grandTotal - rows.reduce((s, r) => s + r.ourCost, 0)) / grandTotal) * 100 : 0)}</td>
+                    <td className={`${tdr} font-bold`}><TextMorph>{fmt(grandTotal)}</TextMorph></td>
+                    <td className={`${tdr} font-bold`}><TextMorph>{fmt(rows.reduce((s, r) => s + r.ourCost, 0))}</TextMorph></td>
+                    <td className={`${tdr} font-bold text-green-700`}><TextMorph>{fmt(grandTotal - rows.reduce((s, r) => s + r.ourCost, 0))}</TextMorph></td>
+                    <td className={`${tdr} font-bold text-green-700`}><TextMorph>{fmtPct(grandTotal > 0 ? ((grandTotal - rows.reduce((s, r) => s + r.ourCost, 0)) / grandTotal) * 100 : 0)}</TextMorph></td>
                   </tr>
                 </tbody>
-              </table>
+              </WorksheetTable>
             </div>
           );
         })()}
 
         {activeSummaryRows.length > 0 && (
-          <div className="w-full max-w-3xl border border-gray-100 rounded-sm overflow-hidden mb-4">
-            <div className="bg-gray-50 border-b border-gray-100 px-3 py-2 flex items-center gap-3 flex-wrap">
-              <span className="text-xs font-semibold text-black uppercase tracking-wide shrink-0">Timeline & Delivery</span>
-              <div className="ml-auto flex items-center gap-0 h-8 border border-gray-200 overflow-hidden bg-white">
-                <span className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider whitespace-nowrap px-2 bg-gray-50 h-full flex items-center border-r border-gray-200">
-                  Start Date
-                </span>
-                <div className="w-36">
-                  <DatePicker
-                    value={formData.startDate}
-                    onChange={(v) => setFormField("startDate", v)}
-                    placeholder="Pick date"
-                  />
-                </div>
-              </div>
-            </div>
-            <table className="w-full border-collapse table-fixed">
-              <thead>
-                <tr className="bg-gray-50">
-                  <th className="py-2 px-3 text-left text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider border-b-2 border-gray-900">Section</th>
-                  <th className="py-2 px-3 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider border-b-2 border-gray-900 w-32">Days</th>
-                  <th className="py-2 px-3 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider border-b-2 border-gray-900 w-32">Weeks</th>
-                </tr>
-              </thead>
-              <tbody>
-                {leadTimeScheduleRows.length === 0 ? (
-                  <tr className="border-b border-gray-100">
-                    <td colSpan={3} className="py-3 px-3 text-xs text-zinc-600 italic">
-                      No process or packout lead time has been calculated yet.
-                    </td>
-                  </tr>
-                ) : leadTimeScheduleRows.map((row) => (
-                  <tr
-                    key={row.label}
-                    className={`border-b border-gray-100 last:border-0 ${
-                      row.kind === "total" ? "bg-sky-50 font-bold border-t-2 border-gray-900" : row.kind === "original" ? "bg-gray-50 font-semibold border-t border-gray-200" : row.kind === "buffer" ? "bg-amber-50/40" : "hover:bg-gray-50/50"
-                    }`}
-                  >
-                    <td className={`${td} ${row.kind === "total" ? "font-bold italic" : row.kind === "original" ? "font-semibold italic" : "font-medium"}`}>{row.label}</td>
-                    <td className={`${tdr} ${row.kind === "total" || row.kind === "original" ? "font-bold" : ""}`}>{fmtDays(row.days)}</td>
-                    <td className={`${tdr} ${row.kind === "total" || row.kind === "original" ? "font-bold" : "font-semibold"}`}>{fmtWeeks(row.weeks)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="bg-gray-50 border-t border-gray-100 px-3 py-3 flex items-center gap-3 flex-wrap">
-              <span className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider whitespace-nowrap">
-                Lead Time Buffer
-              </span>
-              <div className="flex items-center h-9 border border-gray-200 overflow-hidden bg-white">
-                <input
-                  type="number"
-                  value={
-                    bufferUnit === "weeks"
-                      ? formData.leadTimeBufferDays ? (parseFloat(formData.leadTimeBufferDays) / 5).toFixed(1) : ""
-                      : formData.leadTimeBufferDays
-                  }
-                  onChange={(e) => {
-                    const raw = parseFloat(e.target.value);
-                    if (isNaN(raw)) { setFormField("leadTimeBufferDays", ""); return; }
-                    setFormField("leadTimeBufferDays", bufferUnit === "weeks" ? String(Math.round(raw * 5)) : String(raw));
-                  }}
-                  className="w-28 h-full px-3 text-sm text-right bg-white border-r border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#e8473f] font-semibold"
-                  placeholder="0"
-                  step={bufferUnit === "weeks" ? "0.5" : "1"}
-                />
-                {(["days", "weeks"] as const).map((u) => (
-                  <button
-                    type="button"
-                    key={u}
-                    onClick={() => setBufferUnit(u)}
-                    className={`h-9 px-3 text-[0.65rem] font-semibold transition-colors ${
-                      bufferUnit === u ? "bg-[#e8473f] text-white" : "text-zinc-600 hover:text-zinc-800 bg-white"
-                    }`}
-                  >
-                    {u}
-                  </button>
-                ))}
-              </div>
-              <div className="ml-auto grid grid-cols-2 gap-2">
-                <div className="min-w-44 border border-gray-200 bg-white px-3 py-2">
-                  <div className="text-[0.58rem] font-semibold uppercase tracking-wider text-zinc-500">Original Lead Time</div>
-                  <div className="mt-1 text-xs font-bold text-zinc-900">
-                    {fmtDays(originalLeadTime.days)} days
-                    <span className="mx-1 text-zinc-300">/</span>
-                    {fmtWeeks(originalLeadTime.weeks)} weeks
-                  </div>
-                </div>
-                <div className="min-w-44 border border-sky-200 bg-sky-50 px-3 py-2">
-                  <div className="text-[0.58rem] font-semibold uppercase tracking-wider text-sky-700">Final Lead Time</div>
-                  <div className="mt-1 text-xs font-bold text-zinc-950">
-                    {fmtDays(finalLeadTimeRow?.days ?? originalLeadTime.days)} days
-                    <span className="mx-1 text-sky-300">/</span>
-                    {fmtWeeks(finalLeadTimeRow?.weeks ?? originalLeadTime.weeks)} weeks
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <details className="mb-4 border bg-background rounded"><summary className="p-3 text-xs font-medium">Lead time and schedule assumptions</summary><LeadTimeSection
+            formData={formData}
+            processes={coPackingProcesses}
+            summaryTableRows={activeSummaryTableRows}
+            includeProcesses={includeProcesses}
+            includePackaging={includePackaging}
+            excludedProcessIds={excludedLeadTimeProcessIds}
+            editable={false}
+          /></details>
         )}
 
         {/* -- Tiers + Scenario -- */}
@@ -1202,14 +1184,14 @@ export default function QuotePage() {
           {coPackingState.tiersEnabled && tierResults.length > 0 && (
             <div className="border border-gray-100 rounded-sm overflow-x-auto mb-4">
               <div className="bg-gray-50 border-b border-gray-100 px-3 py-2">
-                <span className="text-xs font-semibold text-black uppercase tracking-wide">Volume Pricing Scenarios</span>
+                <span className="text-xs font-semibold text-black ">Volume Pricing Scenarios</span>
               </div>
-              <table className="w-full border-collapse">
+              <WorksheetTable className="w-full border-collapse">
                 <thead>
                   <tr className="bg-gray-50">
                     <th className={th}>Cost Component</th>
                     {tierResults.map(tr => (
-                      <th key={tr.tier.id} className={thr}>{tr.tier.label}<br /><span className="font-normal text-zinc-600">{tr.tier.units.toLocaleString()} units</span></th>
+                      <th key={tr.tier.id} className={thr}><TextMorph>{tr.tier.label}</TextMorph><br /><span className="font-normal text-zinc-600"><TextMorph>{tr.tier.units.toLocaleString()}</TextMorph> units</span></th>
                     ))}
                   </tr>
                 </thead>
@@ -1220,26 +1202,26 @@ export default function QuotePage() {
                       <td className={td}>{label}</td>
                       {tierResults.map(tr => {
                         const r = tr.results.find(r => r.label === label);
-                        return <td key={tr.tier.id} className={tdr}>{r ? fmt(r.customerPrice) : " --"}</td>;
+                        return <td key={tr.tier.id} className={tdr}><TextMorph>{r ? fmt(r.customerPrice) : " --"}</TextMorph></td>;
                       })}
                     </tr>
                   ))}
-                  <tr className="border-t-2 border-gray-900 bg-sky-50 font-bold">
+                  <tr className="border-t border-zinc-200 bg-zinc-50 font-bold">
                     <td className={`${td} font-bold italic`}>Total</td>
                     {tierResults.map((tr, i) => {
                       const best = i === tierResults.reduce((bi, t, j) => t.margin > tierResults[bi].margin ? j : bi, 0);
-                      return <td key={tr.tier.id} className={`${tdr} font-bold ${best ? "text-green-700" : ""}`}>{fmt(tr.totalCustomer)}</td>;
+                      return <td key={tr.tier.id} className={`${tdr} font-bold ${best ? "text-green-700" : ""}`}><TextMorph>{fmt(tr.totalCustomer)}</TextMorph></td>;
                     })}
                   </tr>
-                  <tr className="bg-sky-50">
+                  <tr className="bg-zinc-50">
                     <td className={`${td} font-bold italic`}>PPU</td>
-                    {tierResults.map(tr => <td key={tr.tier.id} className={`${tdr} font-bold`}>{fmt(tr.ppu)}</td>)}
+                    {tierResults.map(tr => <td key={tr.tier.id} className={`${tdr} font-bold`}><TextMorph>{fmt(tr.ppu)}</TextMorph></td>)}
                   </tr>
-                  <tr className="bg-sky-50">
+                  <tr className="bg-zinc-50">
                     <td className={`${td} font-bold italic`}>Margin %</td>
                     {tierResults.map((tr, i) => {
                       const best = i === tierResults.reduce((bi, t, j) => t.margin > tierResults[bi].margin ? j : bi, 0);
-                      return <td key={tr.tier.id} className={`${tdr} font-bold ${marginColor(tr.margin)} ${best ? "underline" : ""}`}>{fmtPct(tr.margin)}</td>;
+                      return <td key={tr.tier.id} className={`${tdr} font-bold ${marginColor(tr.margin)} ${best ? "underline" : ""}`}><TextMorph>{fmtPct(tr.margin)}</TextMorph></td>;
                     })}
                   </tr>
                   {/* Savings vs pilot (first tier) */}
@@ -1247,12 +1229,12 @@ export default function QuotePage() {
                     const pilotPPU = tierResults[0].ppu;
                     return (
                       <tr className="bg-gray-50">
-                        <td className={td}>Savings vs {tierResults[0].tier.label}</td>
+                        <td className={td}>Savings vs <TextMorph>{tierResults[0].tier.label}</TextMorph></td>
                         {tierResults.map((tr, i) => (
                           <td key={tr.tier.id} className={tdr}>
                             {i === 0 ? " --" : (
                               <span className={tr.ppu < pilotPPU ? "text-green-600 font-semibold" : "text-zinc-600"}>
-                                {tr.ppu < pilotPPU ? `-${fmt(pilotPPU - tr.ppu)}/unit` : " --"}
+                                <TextMorph>{tr.ppu < pilotPPU ? `-${fmt(pilotPPU - tr.ppu)}/unit` : " --"}</TextMorph>
                               </span>
                             )}
                           </td>
@@ -1261,7 +1243,7 @@ export default function QuotePage() {
                     );
                   })()}
                 </tbody>
-              </table>
+              </WorksheetTable>
             </div>
           )}
 
@@ -1273,13 +1255,13 @@ export default function QuotePage() {
             {/* MOQ switcher row */}
             {allMoqResults.length > 0 && (
               <div className="flex items-center gap-2 px-4 mb-3 flex-wrap">
-                <span className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider shrink-0">MOQ:</span>
+                <span className="text-[0.6rem] font-semibold text-zinc-600  shrink-0">MOQ:</span>
                 {allMoqResults.map((r) => (
                   <button
                     type="button"
                     key={r.moqRow.id}
                     onClick={() => setActiveSummaryMoq(r.moqRow.id)}
-                    className={`h-5 px-2 text-[0.6rem] font-semibold rounded-full transition-colors whitespace-nowrap ${
+                    className={`h-5 px-2 text-[0.6rem] font-semibold rounded transition-colors whitespace-nowrap ${
                       r.moqRow.id === activeSummaryMoq
                         ? "bg-[#e8473f] text-white"
                         : "bg-gray-100 text-zinc-600 hover:bg-gray-200"
@@ -1290,58 +1272,16 @@ export default function QuotePage() {
                 ))}
                 {activeMoqResult && (
                   <span className="ml-auto text-[0.6rem] text-zinc-600 whitespace-nowrap">
-                    Cost PPU: <span className="font-semibold text-zinc-700">{fmt(activeMoqResult.ppuCost)}</span>
+                    Cost PPU: <span className="font-semibold text-zinc-700"><TextMorph>{fmt(activeMoqResult.ppuCost)}</TextMorph></span>
                   </span>
                 )}
-              </div>
-            )}
-
-            {/* -- Lead Time -- */}
-            {summaryTableRows.some(r => r.leadTimeWeeks != null) && (
-              <div className="border border-gray-100 rounded-sm overflow-hidden mb-4">
-                <div className="bg-gray-50 border-b border-gray-100 px-3 py-2">
-                  <span className="text-xs font-semibold text-black uppercase tracking-wide">Lead Time</span>
-                </div>
-                <div className="p-4">
-                  <table className="w-full border-collapse mb-3">
-                    <thead>
-                      <tr className="border-b border-gray-200">
-                        <th className="py-1.5 px-2 text-left text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Component</th>
-                        <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Prod. Days</th>
-                        <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Total Wks</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {summaryTableRows.filter(r => r.leadTimeWeeks != null && !r.isLeadTimeSummary).map((r) => (
-                        <tr key={r.label} className="border-b border-gray-50 hover:bg-gray-50/50">
-                          <td className="py-1.5 px-2 text-xs text-zinc-800">{r.label}</td>
-                          <td className="py-1.5 px-2 text-right text-xs text-zinc-600">{(r.leadTimeWeeks! * 5).toFixed(1)}</td>
-                          <td className="py-1.5 px-2 text-right text-xs font-semibold text-zinc-950">{r.leadTimeWeeks!.toFixed(2)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="border border-gray-100 rounded-sm overflow-hidden">
-                    {summaryTableRows.filter(r => r.isLeadTimeSummary).map((r) => {
-                      const isTotal = r.label === "Estimated Total Lead Time";
-                      return (
-                        <div key={r.label} className={`flex items-center justify-between px-3 py-2 border-b border-gray-100 last:border-0 ${isTotal ? "bg-blue-50/60" : "bg-gray-50/40"}`}>
-                          <span className={`text-xs ${isTotal ? "font-semibold text-zinc-950" : "text-zinc-600"}`}>{r.label}</span>
-                          <span className={`text-xs ${isTotal ? "font-bold text-zinc-950" : "text-zinc-700"}`}>
-                            {r.leadTimeWeeks != null ? `${r.leadTimeWeeks.toFixed(2)} wks` : " --"}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
               </div>
             )}
 
             {/* -- Custom Quantity Pricing -- */}
             <div className="border border-gray-100 rounded-sm overflow-hidden">
               <div className="bg-gray-50 border-b border-gray-100 px-3 py-2 flex items-center gap-2">
-                <span className="text-xs font-semibold text-black uppercase tracking-wide">Custom Quantity Pricing</span>
+                <span className="text-xs font-semibold text-black ">Custom Quantity Pricing</span>
                 <span className="text-[0.6rem] text-zinc-600"> -- calculate price for a quantity between MOQ breakpoints</span>
                 <button
                   type="button"
@@ -1357,16 +1297,16 @@ export default function QuotePage() {
                 <div className="flex items-end gap-3 mb-4 flex-wrap">
                   <div>
                     <p className={labelCls}>Custom Qty</p>
-                    <input type="number" value={customQty} onChange={(e) => setCustomQty(e.target.value)} placeholder="e.g. 10000" className="h-8 w-36 px-3 text-xs border border-gray-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition" />
+                    <TextInput type="number" value={customQty} onChange={(e) => setCustomQty(e.target.value)} placeholder="e.g. 10000" className="h-8 w-36 px-3 text-xs border border-gray-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition" />
                   </div>
                   <div>
                     <p className={labelCls}>Case Pack</p>
-                    <input type="number" value={customPack} onChange={(e) => setCustomPack(e.target.value)} placeholder={String(moqRows[0] ? parseInt(moqRows[0].unitsPerInner) || 24 : 24)} className="h-8 w-24 px-3 text-xs border border-gray-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition" />
+                    <TextInput type="number" value={customPack} onChange={(e) => setCustomPack(e.target.value)} placeholder={String(moqRows[0] ? parseInt(moqRows[0].unitsPerInner) || 24 : 24)} className="h-8 w-24 px-3 text-xs border border-gray-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition" />
                   </div>
                   <div>
                     <p className={labelCls}>Adj. Margin %</p>
                     <div className="flex items-center h-8 gap-1">
-                      <input
+                      <TextInput
                         type="number"
                         value={customLastEdited === "ppu" && hasPpuAdj ? custMarginPct.toFixed(2) : customMargin}
                         onChange={(e) => {
@@ -1375,7 +1315,7 @@ export default function QuotePage() {
                           setCustomPpuInput("");
                         }}
                         placeholder={interstitialResult ? (((interstitialResult.ppuCustomer - interstitialResult.ppuCost) / interstitialResult.ppuCustomer) * 100).toFixed(1) : "0.0"}
-                        className="w-24 h-8 px-2 text-xs text-right border border-amber-300 bg-amber-50 focus:outline-none focus:ring-1 focus:ring-amber-400 font-medium"
+                        className="w-24 h-8 px-2 text-xs text-right border border-zinc-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#e8473f] font-medium"
                       />
                       <span className="text-xs text-zinc-600">%</span>
                     </div>
@@ -1384,7 +1324,7 @@ export default function QuotePage() {
                     <p className={labelCls}>Adj. PPU</p>
                     <div className="flex items-center h-8 gap-1">
                       <span className="text-xs text-zinc-600">$</span>
-                      <input
+                      <TextInput
                         type="number"
                         value={customLastEdited === "margin" && hasMargin ? custPPU.toFixed(4) : customPpuInput}
                         onChange={(e) => {
@@ -1393,7 +1333,7 @@ export default function QuotePage() {
                           setCustomMargin("");
                         }}
                         placeholder={interstitialResult?.ppuCustomer.toFixed(2) ?? "0.00"}
-                        className="w-24 h-8 px-2 text-xs text-right border border-blue-300 bg-blue-50 focus:outline-none focus:ring-1 focus:ring-blue-400 font-medium"
+                        className="w-24 h-8 px-2 text-xs text-right border border-zinc-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#e8473f] font-medium"
                       />
                     </div>
                   </div>
@@ -1413,55 +1353,55 @@ export default function QuotePage() {
                 </div>
                 {interstitialResult && parsedQty > 0 ? (
                   <>
-                    <div className="grid grid-cols-5 gap-3 mb-4">
-                      <div className="rounded p-3 border border-gray-100 bg-gray-50">
-                        <p className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-1">Cost PPU</p>
-                        <p className="text-sm font-bold text-zinc-950">{fmt(interstitialResult.ppuCost)}</p>
+                    <div className="quote-review-economics mb-4 grid grid-cols-2 gap-x-5 sm:grid-cols-3 xl:grid-cols-5">
+                      <div className="border-b border-zinc-200 py-3">
+                        <p className="text-[0.6rem] font-semibold text-zinc-600  mb-1">Cost PPU</p>
+                        <p className="text-sm font-bold text-zinc-950"><TextMorph>{fmt(interstitialResult.ppuCost)}</TextMorph></p>
                       </div>
-                      <div className="rounded p-3 border border-[#e8473f]/30 bg-red-50">
-                        <p className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-1">
+                      <div className="border-b border-zinc-200 py-3">
+                        <p className="text-[0.6rem] font-semibold text-zinc-600  mb-1">
                           {hasCustomAdj ? "Adj. PPU" : "Customer PPU"}
                         </p>
-                        <p className="text-sm font-bold text-[#e8473f]">{fmt(custPPU)}</p>
+                        <p className="text-sm font-bold text-[#e8473f]"><TextMorph>{fmt(custPPU)}</TextMorph></p>
                         {hasCustomAdj && interstitialResult.ppuCustomer > 0 && (
-                          <p className="text-[0.6rem] text-zinc-600 mt-0.5">was {fmt(interstitialResult.ppuCustomer)}</p>
+                          <p className="text-[0.6rem] text-zinc-600 mt-0.5">was <TextMorph>{fmt(interstitialResult.ppuCustomer)}</TextMorph></p>
                         )}
                       </div>
-                      <div className="rounded p-3 border border-gray-100 bg-gray-50">
-                        <p className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-1">Margin</p>
-                        <p className={`text-sm font-bold ${custMarginPct < 0 ? "text-red-500" : "text-zinc-950"}`}>{fmtPct(custMarginPct)}</p>
+                      <div className="border-b border-zinc-200 py-3">
+                        <p className="text-[0.6rem] font-semibold text-zinc-600  mb-1">Margin</p>
+                        <p className={`text-sm font-bold ${custMarginPct < 0 ? "text-red-500" : "text-zinc-950"}`}><TextMorph>{fmtPct(custMarginPct)}</TextMorph></p>
                         {hasCustomAdj && (
                           <p className="text-[0.6rem] text-zinc-600 mt-0.5">
-                            was {fmtPct(interstitialResult.totalCustomer > 0 ? ((interstitialResult.totalCustomer - interstitialResult.totalOur) / interstitialResult.totalCustomer) * 100 : 0)}
+                            was <TextMorph>{fmtPct(interstitialResult.totalCustomer > 0 ? ((interstitialResult.totalCustomer - interstitialResult.totalOur) / interstitialResult.totalCustomer) * 100 : 0)}</TextMorph>
                           </p>
                         )}
                       </div>
-                      <div className="rounded p-3 border border-gray-100 bg-gray-50">
-                        <p className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-1">Î` PPU</p>
+                      <div className="border-b border-zinc-200 py-3">
+                        <p className="text-[0.6rem] font-semibold text-zinc-600  mb-1">Î` PPU</p>
                         {hasCustomAdj ? (
                           <p className={`text-sm font-bold ${custPPU - interstitialResult.ppuCustomer > 0 ? "text-green-600" : custPPU - interstitialResult.ppuCustomer < 0 ? "text-red-500" : "text-zinc-600"}`}>
-                            {custPPU - interstitialResult.ppuCustomer > 0 ? "+" : ""}{fmt(custPPU - interstitialResult.ppuCustomer)}
+                            {custPPU - interstitialResult.ppuCustomer > 0 ? "+" : ""}<TextMorph>{fmt(custPPU - interstitialResult.ppuCustomer)}</TextMorph>
                           </p>
                         ) : <p className="text-sm font-bold text-zinc-500"> --</p>}
                       </div>
-                      <div className="rounded p-3 border border-gray-100 bg-gray-50">
-                        <p className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-1">Total Revenue</p>
-                        <p className="text-sm font-bold text-zinc-950">{fmt(custTotal)}</p>
+                      <div className="border-b border-zinc-200 py-3">
+                        <p className="text-[0.6rem] font-semibold text-zinc-600  mb-1">Total Revenue</p>
+                        <p className="text-sm font-bold text-zinc-950"><TextMorph>{fmt(custTotal)}</TextMorph></p>
                         {hasCustomAdj && (
-                          <p className="text-[0.6rem] text-zinc-600 mt-0.5">was {fmt(interstitialResult.totalCustomer)}</p>
+                          <p className="text-[0.6rem] text-zinc-600 mt-0.5">was <TextMorph>{fmt(interstitialResult.totalCustomer)}</TextMorph></p>
                         )}
                       </div>
                     </div>
                     {(lowerTier || upperTier) && !belowMin && (
                       <div className="mb-4">
-                        <p className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-2">Comparison vs MOQ Tiers</p>
-                        <table className="w-full border-collapse text-xs">
+                        <p className="text-[0.6rem] font-semibold text-zinc-600  mb-2">Comparison vs MOQ Tiers</p>
+                        <WorksheetTable className="w-full border-collapse text-xs">
                           <thead>
                             <tr className="border-b border-gray-200">
-                              <th className="py-1.5 px-2 text-left text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Tier</th>
-                              <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">MOQ</th>
-                              <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Cost PPU</th>
-                              <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">vs Custom</th>
+                              <th className="py-1.5 px-2 text-left text-[0.6rem] font-semibold text-zinc-600 ">Tier</th>
+                              <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 ">MOQ</th>
+                              <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 ">Cost PPU</th>
+                              <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 ">vs Custom</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -1475,54 +1415,54 @@ export default function QuotePage() {
                               const isCustomRow = !row!.tier;
                               return (
                                 <tr key={row!.label} className={`border-b border-gray-50 ${isCustomRow ? "bg-red-50/50 font-semibold" : ""}`}>
-                                  <td className="py-1.5 px-2 text-zinc-800">{row!.label}</td>
-                                  <td className="py-1.5 px-2 text-right text-zinc-800">{isCustomRow ? parsedQty.toLocaleString() : parseInt(row!.tier!.moqRow.moq).toLocaleString()}</td>
-                                  <td className="py-1.5 px-2 text-right text-zinc-800">{fmt(tierPpuCost)}</td>
-                                  <td className="py-1.5 px-2 text-right">{isCustomRow ? <span className="text-zinc-600"> --</span> : <span className={diff > 0 ? "text-red-500" : "text-green-600"}>{diff > 0 ? "+" : ""}{fmt(diff)}</span>}</td>
+                                  <td className="py-1.5 px-2 text-zinc-800"><TextMorph>{row!.label}</TextMorph></td>
+                                  <td className="py-1.5 px-2 text-right text-zinc-800"><TextMorph>{isCustomRow ? parsedQty.toLocaleString() : parseInt(row!.tier!.moqRow.moq).toLocaleString()}</TextMorph></td>
+                                  <td className="py-1.5 px-2 text-right text-zinc-800"><TextMorph>{fmt(tierPpuCost)}</TextMorph></td>
+                                  <td className="py-1.5 px-2 text-right">{isCustomRow ? <span className="text-zinc-600"> --</span> : <span className={diff > 0 ? "text-red-500" : "text-green-600"}>{diff > 0 ? "+" : ""}<TextMorph>{fmt(diff)}</TextMorph></span>}</td>
                                 </tr>
                               );
                             })}
                           </tbody>
-                        </table>
+                        </WorksheetTable>
                       </div>
                     )}
                     <details className="group">
-                      <summary className="cursor-pointer text-[0.65rem] font-semibold text-zinc-600 hover:text-zinc-700 uppercase tracking-wider select-none list-none flex items-center gap-1">
+                      <summary className="cursor-pointer text-[0.65rem] font-semibold text-zinc-600 hover:text-zinc-700  select-none list-none flex items-center gap-1">
                         <span className="group-open:rotate-90 transition-transform inline-block">{">"}</span>
-                        Full cost breakdown ({parsedQty.toLocaleString()} units)
+                        Full cost breakdown (<TextMorph>{parsedQty.toLocaleString()}</TextMorph> units)
                       </summary>
-                      <table className="w-full border-collapse mt-2">
+                      <WorksheetTable className="w-full border-collapse mt-2">
                         <thead>
                           <tr className="border-b border-gray-200">
-                            <th className="py-1.5 px-2 text-left text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Line Item</th>
-                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Project Cost</th>
-                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Cost PPU</th>
-                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Customer Price</th>
-                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Cust. PPU</th>
-                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">Margin %</th>
+                            <th className="py-1.5 px-2 text-left text-[0.6rem] font-semibold text-zinc-600 ">Line Item</th>
+                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 ">Project Cost</th>
+                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 ">Cost PPU</th>
+                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 ">Customer Price</th>
+                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 ">Cust. PPU</th>
+                            <th className="py-1.5 px-2 text-right text-[0.6rem] font-semibold text-zinc-600 ">Margin %</th>
                           </tr>
                         </thead>
                         <tbody>
                           {interstitialResult.summaryRows.map((row) => (
                             <tr key={row.label} className="border-b border-gray-50 hover:bg-gray-50/50">
                               <td className="py-1.5 px-2 text-xs text-zinc-800">{row.label}</td>
-                              <td className="py-1.5 px-2 text-right text-xs text-zinc-800">{fmt(row.ourCosts)}</td>
-                              <td className="py-1.5 px-2 text-right text-xs text-zinc-600">{fmt(row.ourCosts / parsedQty)}</td>
-                              <td className="py-1.5 px-2 text-right text-xs text-zinc-800">{fmt(row.customerPrice)}</td>
-                              <td className="py-1.5 px-2 text-right text-xs text-zinc-600">{fmt(row.customerPrice / parsedQty)}</td>
-                              <td className="py-1.5 px-2 text-right text-xs text-zinc-800">{fmtPct(calcMargin(row.customerPrice, row.ourCosts))}</td>
+                              <td className="py-1.5 px-2 text-right text-xs text-zinc-800"><TextMorph>{fmt(row.ourCosts)}</TextMorph></td>
+                              <td className="py-1.5 px-2 text-right text-xs text-zinc-600"><TextMorph>{fmt(row.ourCosts / parsedQty)}</TextMorph></td>
+                              <td className="py-1.5 px-2 text-right text-xs text-zinc-800"><TextMorph>{fmt(row.customerPrice)}</TextMorph></td>
+                              <td className="py-1.5 px-2 text-right text-xs text-zinc-600"><TextMorph>{fmt(row.customerPrice / parsedQty)}</TextMorph></td>
+                              <td className="py-1.5 px-2 text-right text-xs text-zinc-800"><TextMorph>{fmtPct(calcMargin(row.customerPrice, row.ourCosts))}</TextMorph></td>
                             </tr>
                           ))}
-                          <tr className="border-t-2 border-gray-900 bg-sky-50">
+                          <tr className="border-t border-zinc-200 bg-zinc-50">
                             <td className="py-2 px-2 text-xs font-bold text-zinc-950 italic">TOTALS</td>
-                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmt(interstitialResult.totalOur)}</td>
-                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmt(interstitialResult.ppuCost)}</td>
-                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmt(interstitialResult.totalCustomer)}</td>
-                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmt(interstitialResult.ppuCustomer)}</td>
-                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmtPct(calcMargin(interstitialResult.totalCustomer, interstitialResult.totalOur))}</td>
+                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmt(interstitialResult.totalOur)}</TextMorph></td>
+                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmt(interstitialResult.ppuCost)}</TextMorph></td>
+                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmt(interstitialResult.totalCustomer)}</TextMorph></td>
+                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmt(interstitialResult.ppuCustomer)}</TextMorph></td>
+                            <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmtPct(calcMargin(interstitialResult.totalCustomer, interstitialResult.totalOur))}</TextMorph></td>
                           </tr>
                         </tbody>
-                      </table>
+                      </WorksheetTable>
                     </details>
                   </>
                 ) : parsedQty > 0 ? (

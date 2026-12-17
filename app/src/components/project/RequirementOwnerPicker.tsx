@@ -1,0 +1,7 @@
+import {useState} from 'react';
+import {SelectInput,TextInput} from '@/components/design-system/controls';
+import type {MailingContact} from './RequirementMailingList';
+export default function RequirementOwnerPicker({value,onChange,contacts,label,disabled,onFocus,onBlur}:{value:string;onChange:(value:string)=>void;contacts:MailingContact[];label:string;disabled?:boolean;onFocus?:()=>void;onBlur?:()=>void}){
+ const [manual,setManual]=useState(false),normalized=value.trim().toLowerCase(),known=contacts.some(contact=>contact.email.toLowerCase()===normalized);
+ return <div onFocus={onFocus} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))onBlur?.();}}><SelectInput aria-label={label} className="w-full" value={manual?'__manual__':known?normalized:value} onChange={event=>{if(event.target.value==='__manual__')setManual(true);else{setManual(false);onChange(event.target.value);}}} disabled={disabled}><option value="">Unassigned</option>{!known&&value&&<option value={value}>{value}</option>}{contacts.map(contact=><option key={contact.email} value={contact.email}>{contact.name} - {contact.email}</option>)}<option value="__manual__">Enter another email</option></SelectInput>{manual&&<TextInput className="mt-2" type="email" autoComplete="off" aria-label={`${label} email address`} value={value} onChange={event=>onChange(event.target.value)} placeholder="owner@jdidistribution.com" disabled={disabled}/>}</div>;
+}

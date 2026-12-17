@@ -1,42 +1,66 @@
+import {assortmentActive, coPackingAssortment} from "./rawMaterialAssortment";
 import { CoPackingState, CoPackingResult, CoPackingProcess, PricingTier } from "./types";
 import { qtyWithOverage } from "./quantityMath";
-import { processSpeedToGramsPerHour } from "./weightUnits";
+import { processSpeedToGramsPerHour, toGrams } from "./weightUnits";
+
+function batchSizeInGrams(proc: CoPackingProcess, unitWeightG: number): number {
+  if (proc.batchSizeValue <= 0) return 0;
+  if (proc.batchSizeUnit === "units") {
+    return unitWeightG > 0 ? proc.batchSizeValue * unitWeightG : proc.batchSizeValue;
+  }
+  return toGrams(proc.batchSizeValue, proc.batchSizeUnit);
+}
 
 // -- Process speed -> labor hours -----------------------------------------------
 export function calculateProcessHours(
   proc: CoPackingProcess,
-  totalQtyWithOverage: number,
+  totalWeightG: number,
+  unitWeightG = 0,
 ): number {
-  const { processSpeedValue: speed, processSpeedUnit: unit,
-          batchSizeValue: batchSize, efficiencyBuffer } = proc;
+  const { processSpeedValue: speed, processSpeedUnit: unit, efficiencyBuffer } = proc;
   if (speed === 0) return 0;
   const buffer = 1 - efficiencyBuffer / 100;
   if (buffer <= 0) return 0;
   const gramsPerHour = processSpeedToGramsPerHour(speed, unit);
-  if (gramsPerHour > 0) return totalQtyWithOverage / (gramsPerHour * buffer);
+  if (gramsPerHour > 0) return totalWeightG / (gramsPerHour * buffer);
+
+  const totalUnits = unitWeightG > 0 ? totalWeightG / unitWeightG : totalWeightG;
+  const totalBatches = () => {
+    const batchWeightG = batchSizeInGrams(proc, unitWeightG);
+    return batchWeightG > 0 ? Math.ceil(totalWeightG / batchWeightG) : 1;
+  };
 
   switch (unit) {
     case "units / min":
-      return (totalQtyWithOverage / (speed * buffer)) / 60;
+      return (totalUnits / (speed * buffer)) / 60;
     case "units / hr":
-      return totalQtyWithOverage / (speed * buffer);
-    case "batches / hr": {
-      const totalBatches = batchSize > 0 ? Math.ceil(totalQtyWithOverage / batchSize) : 1;
-      return totalBatches / (speed * buffer);
-    }
+      return totalUnits / (speed * buffer);
+    case "batches / hr":
+      return totalBatches() / (speed * buffer);
     case "min / unit":
-      return (totalQtyWithOverage * (speed / buffer)) / 60;
-    case "min / batch": {
-      const totalBatches = batchSize > 0 ? Math.ceil(totalQtyWithOverage / batchSize) : 1;
-      return (totalBatches * (speed / buffer)) / 60;
-    }
-    case "hrs / batch": {
-      const totalBatches = batchSize > 0 ? Math.ceil(totalQtyWithOverage / batchSize) : 1;
-      return totalBatches * (speed / buffer);
-    }
+      return (totalUnits * (speed / buffer)) / 60;
+    case "min / batch":
+      return (totalBatches() * (speed / buffer)) / 60;
+    case "hrs / batch":
+      return totalBatches() * (speed / buffer);
     default:
       return 0;
   }
+}
+
+export function processCapacityMultiplier(proc: CoPackingProcess): number {
+  const operators = proc.numStaff > 0 ? proc.numStaff : 1;
+  const machines = proc.numMachines > 0 ? proc.numMachines : 1;
+  return operators * machines;
+}
+
+export function calculateProcessLaborHours(proc: CoPackingProcess, totalWeightG: number, unitWeightG = 0): number {
+  const baseHours = calculateProcessHours(proc, totalWeightG, unitWeightG);
+  return proc.minLaborHrs > 0 ? Math.max(baseHours, proc.minLaborHrs) : baseHours;
+}
+
+export function calculateProcessElapsedHours(proc: CoPackingProcess, totalWeightG: number, unitWeightG = 0): number {
+  return calculateProcessLaborHours(proc, totalWeightG, unitWeightG) / processCapacityMultiplier(proc);
 }
 
 // -- Core calc engine ---------------------------------------------------------
@@ -61,7 +85,7 @@ export function computeCoPackingResults(
     ? s.testingRows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
     : 0;
   const testingOur = testingCostPerSku * s.numSkus;
-  const testingCx  = testingOur * (1 + (s.testingMarkup ?? 0.20));
+  const testingCx  = testingOur ;
 
   // Auto-calculate intake pallets: raw material grams -> lbs / pallet weight
   const rawGramsRequired   = units * s.sachetSizeG * (1 + s.inboundOverage);
@@ -69,7 +93,7 @@ export function computeCoPackingResults(
   const palletWeightLbs    = s.intakePalletWeightLbs ?? 1200;
   const autoPallets        = palletWeightLbs > 0 ? Math.ceil(rawLbsRequired / palletWeightLbs) : pallets;
   const inboundHandlingOur = s.intakeFeePerPallet * autoPallets + testingOur;
-  const inboundHandlingCx  = s.intakeFeePerPallet * autoPallets * (1 + s.intakeMarkup) + testingCx;
+  const inboundHandlingCx  = s.intakeFeePerPallet * autoPallets  + testingCx;
 
   // JDI-supplied raw materials (rawMaterialSource replaces old materialModel)
   let rawMaterialOur = 0;
@@ -77,8 +101,8 @@ export function computeCoPackingResults(
   const isJdiSupplied = s.rawMaterialSource === "jdi" || (s as any).materialModel === "jdi-supplied";
   if (isJdiSupplied) {
     const rawReq = gramsDelivered * (1 + (s.rawOverage ?? 0));
-    rawMaterialOur = rawReq * (s.costPerGram ?? 0);
-    rawMaterialCx  = rawMaterialOur * (1 + (s.rawMaterialMarkup ?? 3.0));
+    rawMaterialOur = assortmentActive(s.rawMaterialAssortment) ? coPackingAssortment(s, units).knownCost : rawReq * (s.costPerGram ?? 0);
+    rawMaterialCx  = rawMaterialOur ;
   }
 
   const inboundOur = inboundHandlingOur + rawMaterialOur;
@@ -106,8 +130,8 @@ export function computeCoPackingResults(
     deliveredQty:  1,
     requiredQty:   1,
     ourCost:       s.setupFeeOurCost,
-    customerPrice: s.setupFeeCustomer,
-    ppu:           s.setupFeeCustomer,
+    customerPrice: s.setupFeeOurCost,
+    ppu:           s.setupFeeOurCost,
   });
 
   // -- 3b. Processes - co-packing labor steps -------------------------------
@@ -118,17 +142,14 @@ export function computeCoPackingResults(
     const deliveredQty = proc.units;
     const totalQtyWithOverage = qtyWithOverage(deliveredQty, proc.overageRate);
 
-    let calcHrs = calculateProcessHours(proc, totalQtyWithOverage);
+    const calculatedHours = calculateProcessHours(proc, totalQtyWithOverage, s.sachetSizeG);
+    const laborHours = calculateProcessLaborHours(proc, totalQtyWithOverage, s.sachetSizeG);
 
     // min labor floor
-    let minimumApplied = false;
-    if (proc.minLaborHrs > 0 && calcHrs < proc.minLaborHrs) {
-      calcHrs = proc.minLaborHrs;
-      minimumApplied = true;
-    }
+    const minimumApplied = proc.minLaborHrs > 0 && calculatedHours < proc.minLaborHrs;
 
-    const laborOur = calcHrs * proc.laborRate;
-    const laborCx  = laborOur * (1 + proc.laborMarkup / 100);
+    const laborOur = laborHours * proc.laborRate;
+    const laborCx  = laborOur ;
     const ppu      = deliveredQty > 0 ? laborCx / deliveredQty : 0;
     processesLaborOur += laborOur;
 
@@ -146,7 +167,7 @@ export function computeCoPackingResults(
 
   // -- 6. Palletization & Outbound -------------------------------------------
   const palletOur = s.outboundPallets * s.outboundFeePerPallet;
-  const palletCx  = palletOur * (1 + s.outboundMarkup);
+  const palletCx  = palletOur ;
   const palletPPU = s.outboundPallets > 0 ? palletCx / s.outboundPallets : 0;
   results.push({
     label:         "Palletization & Outbound Staging",
@@ -162,9 +183,9 @@ export function computeCoPackingResults(
   if (s.overheadEnabled) {
     const totalLaborOur = processesLaborOur;
     const ovhVarOur  = totalLaborOur * (s.overheadRate ?? 0.15);
-    const ovhVarCx   = ovhVarOur    * (1 + (s.overheadMarkup ?? 0.20));
+    const ovhVarCx   = ovhVarOur    ;
     const ovhFixOur  = s.fixedOverheadFee ?? 0;
-    const ovhFixCx   = ovhFixOur * (1 + (s.fixedOverheadMarkup ?? 0.20));
+    const ovhFixCx   = ovhFixOur ;
     const ovhOur     = ovhVarOur  + ovhFixOur;
     const ovhCx      = ovhVarCx   + ovhFixCx;
     const ovhPPU     = units > 0 ? ovhCx / units : 0;

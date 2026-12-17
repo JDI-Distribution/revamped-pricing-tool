@@ -1,7 +1,11 @@
+import {assortmentActive, standardAssortment} from "@/lib/rawMaterialAssortment";
+import { isDistributionRow } from "@/lib/distributionCharges";
 import { computeColumnOutputs } from "@/lib/calculations";
-import { qtyWithOverage } from "@/lib/quantityMath";
-import { processSpeedToGramsPerHour } from "@/lib/weightUnits";
-import { AdditionalFeeRow, CoPackingProcess, PackagingLevel, ProjectFormData, SummaryRow, SummaryTableRow } from "@/lib/types";
+import { applySequentialOverages, qtyWithOverage } from "@/lib/quantityMath";
+import { packagingOperationalQuantities } from "@/lib/packagingLevelsCompat";
+import { AdditionalFeeRow, CoPackingProcess, MoqRow, PackagingLevel, ProjectFormData, SummaryRow, SummaryTableRow } from "@/lib/types";
+import { totalSampleRequirementGrams } from "@/lib/sampleRequirements";
+import { calculateProcessLaborHours } from "@/lib/coPackingCalculations";
 
 export type ProcessCostTotals = { our: number; selling: number };
 
@@ -43,60 +47,21 @@ function n(value: unknown) {
 }
 
 function unitToGrams(unit: string) {
-  return ({ g: 1, oz: 28.3495, lb: 453.592, lbs: 453.592, kg: 1000, mg: 0.001, mL: 1, L: 1000, "fl oz": 29.5735, "metric ton": 1000000 }[unit] ?? 1);
+  return ({ g: 1, oz: 28.3495, lb: 453.592, lbs: 453.592, kg: 1000, mg: 0.001, mL: 1, L: 1000, "fl oz": 29.5735, tsp: 4.928921594, tbsp: 14.786764781, cup: 236.5882365, pt: 473.176473, qt: 946.352946, gal: 3785.411784, "metric ton": 1000000, "US ton": 907184.74 }[unit] ?? 1);
 }
 
 function palletUnitToLbs(unit: string) {
   return ({ lbs: 1, kg: 2.20462, g: 0.00220462, oz: 0.0625, "metric ton": 2204.62, t: 2204.62 }[unit] ?? 1);
 }
 
-function calculateProcessHours(proc: CoPackingProcess, totalQty: number): number {
-  const { processSpeedValue: speed, processSpeedUnit: unit, batchSizeValue: batchSize, efficiencyBuffer } = proc;
-  if (speed === 0 || totalQty <= 0) return 0;
-  const buffer = 1 - efficiencyBuffer / 100;
-  if (buffer <= 0) return 0;
-  const gramsPerHour = processSpeedToGramsPerHour(speed, unit);
-  if (gramsPerHour > 0) return totalQty / (gramsPerHour * buffer);
-  switch (unit) {
-    case "units / min": return (totalQty / (speed * buffer)) / 60;
-    case "units / hr": return totalQty / (speed * buffer);
-    case "batches / hr": {
-      const batches = batchSize > 0 ? Math.ceil(totalQty / batchSize) : 1;
-      return batches / (speed * buffer);
-    }
-    case "min / unit": return (totalQty * (speed / buffer)) / 60;
-    case "min / batch": {
-      const batches = batchSize > 0 ? Math.ceil(totalQty / batchSize) : 1;
-      return (batches * (speed / buffer)) / 60;
-    }
-    case "hrs / batch": {
-      const batches = batchSize > 0 ? Math.ceil(totalQty / batchSize) : 1;
-      return batches * (speed / buffer);
-    }
-    default: return 0;
-  }
-}
-
-function isUnitProcessSpeed(unit: string): boolean {
-  return unit.includes("unit") || unit.includes("batch");
-}
-
-function processLaborQty(proc: CoPackingProcess, weightG: number, unitWeightG: number): number {
-  if (isUnitProcessSpeed(proc.processSpeedUnit)) return unitWeightG > 0 ? weightG / unitWeightG : weightG;
-  return weightG;
-}
-
 export function calculateProjectProcessCosts(processes: CoPackingProcess[], unitWeightG: number) {
   const rows = processes.map(proc => {
     const totalWeightG = qtyWithOverage(proc.units, proc.overageRate);
     const totalUnits = unitWeightG > 0 ? totalWeightG / unitWeightG : totalWeightG;
-    const qtyForLabor = processLaborQty(proc, totalWeightG, unitWeightG);
-    const hrsRequired = calculateProcessHours(proc, qtyForLabor);
-    const operators = proc.numStaff > 0 ? proc.numStaff : 1;
-    const laborOur = hrsRequired * proc.laborRate * operators;
-    const laborCust = laborOur * (1 + proc.laborMarkup / 100) * (1 + ((proc as any).costMarkup ?? 0) / 100);
-    const baselineQtyForLabor = processLaborQty(proc, proc.units, unitWeightG);
-    const baselineOur = calculateProcessHours(proc, baselineQtyForLabor) * proc.laborRate * operators;
+    const laborHours = calculateProcessLaborHours(proc, totalWeightG, unitWeightG);
+    const laborOur = laborHours * proc.laborRate;
+    const laborCust = laborOur  ;
+    const baselineOur = calculateProcessLaborHours(proc, proc.units, unitWeightG) * proc.laborRate;
     const margin = laborCust > 0 ? ((laborCust - laborOur) / laborCust) * 100 : 0;
     return { totalUnits, totalWeightG, laborOur, laborCust, baselineOur, margin };
   });
@@ -150,6 +115,97 @@ export function makeProjectCostRow(
   };
 }
 
+export function applyPpuDenominatorToProjectCostRows(rows: ProjectCostRow[], ppuDenominator: number) {
+  if (!(ppuDenominator > 0)) return rows;
+  const applyToBreakdown = (row: ProjectCostBreakdownRow): ProjectCostBreakdownRow => ({
+    ...row,
+    sellingPpu: row.sellingPrice / ppuDenominator,
+    ourPpu: row.ourCost / ppuDenominator,
+  });
+  return rows.map(row => ({
+    ...applyToBreakdown(row),
+    isFirstPackaging: row.isFirstPackaging,
+    breakdownRows: row.breakdownRows?.map(applyToBreakdown),
+  }));
+}
+
+export type PriceAdjustmentValidation = {
+  invalid: boolean;
+  targetLabel: string;
+  adjustedRevenue: number;
+  adjustedPpu: number;
+  minimumRevenue: number;
+  minimumPpu: number;
+  adjustedTargetPrice: number;
+  adjustedTargetPpu: number;
+};
+
+type PriceAdjustmentCandidate = Pick<ProjectCostRow, "label" | "sellingPrice" | "isFirstPackaging">;
+const MINIMUM_ADJUSTABLE_LINE_PRICE = 0.01;
+
+function priceAdjustmentCandidateIndexes(rows: PriceAdjustmentCandidate[]) {
+  const materialIndex = rows.findIndex(row => row.label.toLowerCase().includes("material"));
+  const firstPackagingIndex = rows.findIndex(row => row.isFirstPackaging);
+  const candidateIndexes = [...new Set([materialIndex, firstPackagingIndex].filter(index => index >= 0))];
+
+  if (candidateIndexes.length === 0 && rows.length > 0) {
+    candidateIndexes.push(rows.reduce((largestIndex, row, index) =>
+      row.sellingPrice > rows[largestIndex].sellingPrice ? index : largestIndex, 0));
+  }
+
+  return candidateIndexes.sort((a, b) => rows[b].sellingPrice - rows[a].sellingPrice);
+}
+
+export function calculatePriceAdjustmentAllocations(
+  rows: PriceAdjustmentCandidate[],
+  delta: number,
+) {
+  const candidates = priceAdjustmentCandidateIndexes(rows);
+  if (candidates.length === 0 || Math.abs(delta) < 0.005) return [];
+
+  if (delta > 0) return [{ index: candidates[0], amount: delta }];
+
+  let remainingReduction = -delta;
+  const allocations: Array<{ index: number; amount: number }> = [];
+  for (const index of candidates) {
+    const availableReduction = Math.max(0, rows[index].sellingPrice - MINIMUM_ADJUSTABLE_LINE_PRICE);
+    const reduction = Math.min(availableReduction, remainingReduction);
+    if (reduction > 0) allocations.push({ index, amount: -reduction });
+    remainingReduction -= reduction;
+    if (remainingReduction < 0.005) break;
+  }
+  return allocations;
+}
+
+export function validatePriceAdjustment(
+  projectCostSummary: { rows: ProjectCostRow[]; totals: { sellingPrice: number }; totalPpuDenom: number },
+  adjustedRevenue?: number,
+): PriceAdjustmentValidation | null {
+  if (adjustedRevenue === undefined || projectCostSummary.rows.length === 0) return null;
+
+  const candidateIndexes = priceAdjustmentCandidateIndexes(projectCostSummary.rows);
+  if (candidateIndexes.length === 0) return null;
+
+  const adjustableRevenue = candidateIndexes.reduce(
+    (sum, index) => sum + Math.max(0, projectCostSummary.rows[index].sellingPrice),
+    0,
+  );
+  const nonAdjustableRevenue = projectCostSummary.totals.sellingPrice - adjustableRevenue;
+  const minimumRevenue = nonAdjustableRevenue + candidateIndexes.length * MINIMUM_ADJUSTABLE_LINE_PRICE;
+  const adjustedTargetPrice = adjustedRevenue - nonAdjustableRevenue;
+  const denominator = projectCostSummary.totalPpuDenom;
+  return {
+    invalid: adjustedRevenue < minimumRevenue - 0.005,
+    targetLabel: candidateIndexes.map(index => projectCostSummary.rows[index].label).join(" and "),
+    adjustedRevenue,
+    adjustedPpu: denominator > 0 ? adjustedRevenue / denominator : 0,
+    minimumRevenue,
+    minimumPpu: denominator > 0 ? minimumRevenue / denominator : 0,
+    adjustedTargetPrice,
+    adjustedTargetPpu: denominator > 0 ? adjustedTargetPrice / denominator : 0,
+  };
+}
+
 export function buildProjectCostRows({
   formData,
   summaryRows,
@@ -165,11 +221,21 @@ export function buildProjectCostRows({
     summaryTableRows.find(row => row.label === label && !row.isLeadTimeSummary);
 
   const materialTableRow = summaryTableFor("Materials");
-  const materialBaseUnits = materialTableRow?.totalUnits ?? 0;
+  const materialBaseUnits = baseDeliverableUnits(formData, packagingLevels)
+    || materialTableRow?.totalUnits
+    || 0;
   const unitWeightG = n(formData.unitWeight) * unitToGrams(formData.unitWeightUnit ?? "g");
+  const sampleRequirementGrams = totalSampleRequirementGrams(formData, packagingLevels);
   const materialOverage = n(formData.materialOverage);
-  const materialIntakeUnits = materialBaseUnits > 0 ? Math.ceil(materialBaseUnits * (1 + materialOverage / 100)) : null;
-  const materialReqGrams = materialTableRow?.totalWeight ?? 0;
+  const baselineMaterialGrams = materialBaseUnits * unitWeightG + sampleRequirementGrams;
+  const materialBaseGrams = baselineMaterialGrams * (1 + materialOverage / 100);
+  const materialAfterProcessOverage = notRequired["section-processes"]
+    ? materialBaseGrams
+    : applySequentialOverages(materialBaseGrams, processes.map(process => process.overageRate));
+  const materialReqGrams = notRequired["section-packaging-summary"]
+    ? materialAfterProcessOverage
+    : applySequentialOverages(materialAfterProcessOverage, packagingLevels.map(level => level.overageRate));
+  const materialIntakeUnits = materialBaseUnits > 0 && unitWeightG > 0 ? Math.ceil(materialReqGrams / unitWeightG) : null;
   const customerProvidesRawMaterial = (formData.rawMaterialProvider || "customer") === "customer";
   const includeSetup = !notRequired["section-cpo"];
   const includeRawMaterials = !notRequired["section-raw-materials"];
@@ -178,30 +244,25 @@ export function buildProjectCostRows({
   const includePackaging = !notRequired["section-packaging-summary"];
   const includePalletization = !notRequired["section-palletization"];
   const costPerGram = customerProvidesRawMaterial ? 0 : n(formData.costPerGram);
-  const rawMaterialMarkup = n(formData.rawMaterialMarkup);
-  const leftoverInventoryCost = customerProvidesRawMaterial ? 0 : n(formData.leftOverInventoryCost);
-  const leftoverInventoryAbsorb = n(formData.leftOverInventoryAbsorb);
-  const unabsorbedLeftoverPerGram = materialReqGrams > 0
-    ? (1 - leftoverInventoryAbsorb / 100) * leftoverInventoryCost / materialReqGrams
-    : 0;
-  const rawMaterialOur = includeRawMaterials ? materialReqGrams * costPerGram : 0;
-  const rawMaterialSelling = includeRawMaterials ? materialReqGrams * (costPerGram + unabsorbedLeftoverPerGram) * (1 + rawMaterialMarkup / 100) : 0;
-  const rawMaterialBaselineOur = includeRawMaterials ? materialBaseUnits * unitWeightG * costPerGram : 0;
+
+  const assortment = !customerProvidesRawMaterial && assortmentActive(formData.rawMaterialAssortment) ? standardAssortment(formData, packagingLevels, materialReqGrams, materialBaseUnits) : undefined;
+  const rawMaterialOur = includeRawMaterials ? assortment?.knownCost ?? materialReqGrams * costPerGram : 0;
+  const rawMaterialSelling = rawMaterialOur;
+  const rawMaterialBaselineOur = includeRawMaterials ? (assortment ? standardAssortment(formData, packagingLevels, baselineMaterialGrams, materialBaseUnits).knownCost : baselineMaterialGrams * costPerGram) : 0;
   const intakePallets = n((formData as ProjectFormData).numIntakePallets ?? formData.numPallets);
   const intakeFee = n((formData as ProjectFormData).inventoryHandlingFee);
-  const intakeMarkup = n(formData.intakeFeeMarkup);
+
   const intakePalletWeightValue = n((formData as ProjectFormData).intakePalletWeightValue) || 1200;
   const intakePalletWeightUom = (formData as ProjectFormData).intakePalletWeightUom ?? "lbs";
   const intakePalletWeightLbs = intakePalletWeightValue * palletUnitToLbs(intakePalletWeightUom);
-  const baselineIntakePallets = materialBaseUnits > 0 && unitWeightG > 0 && intakePalletWeightLbs > 0
-    ? Math.ceil((materialBaseUnits * unitWeightG / 453.592) / intakePalletWeightLbs)
+  const baselineIntakePallets = baselineMaterialGrams > 0 && intakePalletWeightLbs > 0
+    ? Math.ceil((baselineMaterialGrams / 453.592) / intakePalletWeightLbs)
     : 0;
   const inventoryHandlingBaselineOur = includeInventoryHandling ? intakeFee * baselineIntakePallets : 0;
   const inventoryHandlingOur = includeInventoryHandling ? intakeFee * intakePallets : 0;
-  const inventoryHandlingSelling = inventoryHandlingOur * (1 + intakeMarkup / 100);
-  const projectMgmtFee = includeSetup ? n((formData as ProjectFormData).projectManagementFee) : 0;
+  const inventoryHandlingSelling = inventoryHandlingOur ;
   const testingEnabled = includeTesting && formData.testingEnabled !== "false";
-  const testingMarkup = n(formData.testingMarkup);
+
   const testingRows = testingEnabled
     ? (formData.testingRows ?? []).filter(row => (row.cost ?? 0) > 0)
     : [];
@@ -209,7 +270,7 @@ export function buildProjectCostRows({
     const testName = row.testType === "Custom" ? (row.customTestName || "Custom") : row.testType;
     const skus = (row.numSkus ?? n(formData.numSkus)) || 1;
     const our = (row.cost ?? 0) * skus;
-    const selling = our * (1 + testingMarkup / 100);
+    const selling = our ;
     return makeProjectCostRow(
       `Testing - ${testName || `Test ${index + 1}`}`,
       skus,
@@ -219,13 +280,10 @@ export function buildProjectCostRows({
       { id: `testing-${row.id ?? index}`, baselineQty: skus },
     );
   }).filter(row => row.sellingPrice > 0 || row.ourCost > 0);
-  const testingSelling = testingDetailRows.reduce((sum, row) => sum + row.sellingPrice, 0);
-  const testingOur = testingDetailRows.reduce((sum, row) => sum + row.ourCost, 0);
-
   const packagingLabels = summaryTableRows
     .filter(row =>
       !row.isLeadTimeSummary &&
-      !["Setup / QA Fee", "Materials", "Pallets & Fees"].includes(row.label) &&
+      !["Setup / QA Fee", "Materials"].includes(row.label) && !isDistributionRow(row.label) &&
       !row.label.startsWith("Testing"),
     )
     .map(row => row.label);
@@ -235,17 +293,21 @@ export function buildProjectCostRows({
     return index >= 0 ? packagingLevels[index] : undefined;
   };
   const allCharges = packagingLevels[0]?.manualCharges ?? [];
+  const packagingOperationalQtys = packagingOperationalQuantities(
+    packagingLevels,
+    packagingLevels.map(level => level.cpoRequiredQty != null && level.cpoRequiredQty > 0 ? level.cpoRequiredQty : level.units),
+    [materialOverage, ...processes.map(process => process.overageRate)],
+  );
   const manualChargeRowsForLevel = (level: PackagingLevel | undefined): ProjectCostBreakdownRow[] => {
     if (!level) return [];
     const baseUnits = level.cpoRequiredQty != null && level.cpoRequiredQty > 0 ? level.cpoRequiredQty : (level.units > 0 ? level.units : 0);
-    const unitsWithOverage = Math.ceil(baseUnits * (1 + level.overageRate / 100));
     return allCharges
       .filter(charge => !charge.levelId || charge.levelId === level.id)
       .map(charge => {
-        const total = charge.basis === "per_unit" ? charge.amount * unitsWithOverage : charge.amount;
+        const total = charge.basis === "per_unit" ? charge.amount * baseUnits : charge.amount;
         return makeProjectCostRow(
           `Manual Charge - ${charge.name}`,
-          charge.basis === "per_unit" ? unitsWithOverage : 1,
+          charge.basis === "per_unit" ? baseUnits : 1,
           charge.basis === "per_unit" ? baseUnits : 1,
           total,
           total,
@@ -277,6 +339,7 @@ export function buildProjectCostRows({
     const breakdownRows = [
       makeProjectCostRow("Raw Material", materialIntakeUnits, materialBaseUnits || null, rawMaterialSelling, rawMaterialOur, { id: "raw-material", baselineQty: materialBaseUnits || null, baselineOurCost: rawMaterialBaselineOur }),
       makeProjectCostRow("Inventory Handling", intakePallets || null, intakePallets || null, inventoryHandlingSelling, inventoryHandlingOur, { id: "inventory-handling", baselineQty: baselineIntakePallets || null, baselineOurCost: inventoryHandlingBaselineOur }),
+      ...testingDetailRows,
     ].filter(detail => detail.sellingPrice > 0 || detail.ourCost > 0);
     const combinedSelling = breakdownRows.reduce((sum, detail) => sum + detail.sellingPrice, 0);
     const combinedOur = breakdownRows.reduce((sum, detail) => sum + detail.ourCost, 0);
@@ -298,20 +361,20 @@ export function buildProjectCostRows({
       if (isSetup) {
         if (!includeSetup) return [];
         const setupRows = [makeProjectCostRow(row.label, 1, 1, row.customerPrice, row.ourCosts)];
-        if (projectMgmtFee > 0) setupRows.push(makeProjectCostRow("Project Mgmt Fee", 1, 1, projectMgmtFee, 0));
         return setupRows;
       }
 
       if (isMaterial) return materialTotalRow ? [materialTotalRow] : [];
       if (row.label.startsWith("Testing")) return [];
-      if (row.label === "Pallets & Fees" && !includePalletization) return [];
-      if (!includePackaging && row.label !== "Pallets & Fees") return [];
+      if (isDistributionRow(row.label) && !includePalletization) return [];
+      if (!includePackaging && !isDistributionRow(row.label)) return [];
 
       const deliverableQty = level
         ? (level.cpoRequiredQty ?? level.units ?? tableRow?.totalUnits ?? null)
         : tableRow?.totalUnits ?? (isSetup ? 1 : null);
+      const levelIndex = level ? packagingLevels.indexOf(level) : -1;
       const intakeQty = level && deliverableQty != null
-        ? Math.ceil(deliverableQty * (1 + level.overageRate / 100))
+        ? packagingOperationalQtys[levelIndex]?.requiredUnits ?? deliverableQty
         : tableRow?.totalUnits ?? null;
       const manualChargeRows = manualChargeRowsForLevel(level);
       const manualSelling = manualChargeRows.reduce((sum, detail) => sum + detail.sellingPrice, 0);
@@ -342,14 +405,13 @@ export function buildProjectCostRows({
       const baselinePackoutOur = level
         ? (baseUnits * ((level.costPerUnit ?? 0) + baselineLabelCost + baselineTabCost)) + (baselinePackoutOutput?.ourLaborCost ?? 0) + baselineManual
         : baseOur;
-      const sellingPrice = baseSelling + manualSelling + (isFirstPackaging ? processCostTotals.selling + testingSelling : 0);
-      const ourCost = baseOur + manualOur + (isFirstPackaging ? processCostTotals.our + testingOur : 0);
+      const sellingPrice = baseSelling + manualSelling + (isFirstPackaging ? processCostTotals.selling : 0);
+      const ourCost = baseOur + manualOur + (isFirstPackaging ? processCostTotals.our : 0);
       const baselineOurCost = baselinePackoutOur
-        + (isFirstPackaging ? processDetailRows.reduce((sum, detail) => sum + detail.baselineOurCost, 0) + testingOur : 0);
+        + (isFirstPackaging ? processDetailRows.reduce((sum, detail) => sum + detail.baselineOurCost, 0) : 0);
       const breakdownRows = [
         makeProjectCostRow(`${row.label} Packaging Cost`, intakeQty, deliverableQty, baseSelling, baseOur, { id: `${row.label}-packaging`, baselineQty: baseUnits || null, baselineOurCost: baselinePackoutOur }),
         ...manualChargeRows,
-        ...(isFirstPackaging ? testingDetailRows : []),
         ...(isFirstPackaging ? processDetailRows : []),
       ].filter(detail => detail.sellingPrice > 0 || detail.ourCost > 0);
 
@@ -361,26 +423,109 @@ export function buildProjectCostRows({
         baselineOurCost,
       })];
     })];
-  const internalSellingBase = baseRows.reduce((sum, row) => sum + row.sellingPrice, 0);
-  const feeDenom = ppuUnitsFromRows(baseRows);
+  const internalCostBase = baseRows.reduce((sum, row) => sum + row.ourCost, 0);
+  const feeDenom = projectPpuUnits(formData, packagingLevels, baseRows);
   const additionalFeeRows = (additionalFees ?? [])
     .filter(fee => fee.amount > 0)
     .map(fee => {
       const label = fee.type?.trim() || "Additional Cost / Fee";
       const our = fee.mode === "%"
-        ? internalSellingBase * fee.amount
+        ? internalCostBase * fee.amount
         : fee.amount * feeDenom;
       return makeProjectCostRow(label, feeDenom || null, feeDenom || null, 0, our, { id: `additional-fee-${fee.id}` });
     })
     .filter(row => row.ourCost > 0);
-  const rows = [...baseRows, ...additionalFeeRows];
+  const atCost = (row: ProjectCostRow): ProjectCostRow => makeProjectCostRow(
+    row.label, row.intakeQty, row.deliverableQty, row.ourCost, row.ourCost,
+    { id: row.id, baselineQty: row.baselineQty, baselineOurCost: row.baselineOurCost,
+      isFirstPackaging: row.isFirstPackaging, breakdownRows: row.breakdownRows?.map(detail => ({ ...detail, sellingPrice: detail.ourCost, sellingPpu: detail.ourPpu, marginPct: 0, marginDollars: 0 })) },
+  );
+  const rows = [...baseRows, ...additionalFeeRows].map(atCost);
 
   const totals = rows.reduce(
     (sum, row) => ({ sellingPrice: sum.sellingPrice + row.sellingPrice, ourCost: sum.ourCost + row.ourCost }),
     { sellingPrice: 0, ourCost: 0 },
   );
-  const totalPpuDenom = ppuUnitsFromRows(rows);
-  return { rows, totals, totalPpuDenom };
+  const totalPpuDenom = projectPpuUnits(formData, packagingLevels, rows);
+  return { rows: applyPpuDenominatorToProjectCostRows(rows, totalPpuDenom), totals, totalPpuDenom };
+}
+
+export function projectPpuUnits(
+  formData: Pick<ProjectFormData, "ppuDenominator">,
+  packagingLevels: PackagingLevel[],
+  rows: ProjectCostRow[],
+) {
+  const configuredUnits = n(formData.ppuDenominator);
+  if (configuredUnits > 0) return configuredUnits;
+
+  const baseUnits = baseDeliverableUnits(formData, packagingLevels);
+  if (baseUnits > 0) return baseUnits;
+
+  return ppuUnitsFromRows(rows);
+}
+
+export function baseDeliverableUnits(
+  formData: Pick<ProjectFormData, "ppuDenominator">,
+  packagingLevels: PackagingLevel[],
+) {
+  const firstLevel = packagingLevels[0];
+  const firstLevelUnits = firstLevel?.cpoRequiredQty != null && firstLevel.cpoRequiredQty > 0
+    ? firstLevel.cpoRequiredQty
+    : firstLevel?.units ?? 0;
+  if (firstLevelUnits > 0) return firstLevelUnits;
+
+  const configuredUnits = n(formData.ppuDenominator);
+  if (configuredUnits > 0) return configuredUnits;
+
+  return 0;
+}
+
+export type PackagingLevelPpuOption = {
+  id: string;
+  label: string;
+  quantity: number;
+};
+
+export function packagingLevelPpuOptions(
+  packagingLevels: PackagingLevel[],
+  finishedUnitDenominator: number,
+): PackagingLevelPpuOption[] {
+  const quantities: number[] = [];
+
+  return packagingLevels.map((level, index) => {
+    const referencedIndex = level.unitsRefId
+      ? packagingLevels.findIndex(candidate => candidate.id === level.unitsRefId)
+      : -1;
+    const referencedQuantity = referencedIndex >= 0 ? quantities[referencedIndex] ?? 0 : 0;
+    const configuredQuantity = level.cpoRequiredQty != null && level.cpoRequiredQty > 0
+      ? level.cpoRequiredQty
+      : 0;
+
+    let quantity = 0;
+    if (index === 0) {
+      // A pricing denominator is a view choice, not a packaging quantity.
+      // Saved quotes can retain a denominator from a case/pallet view.
+      quantity = configuredQuantity || level.units || Math.max(0, finishedUnitDenominator);
+    } else if (configuredQuantity > 0) {
+      quantity = configuredQuantity;
+    } else if (referencedQuantity > 0 && level.units > 0) {
+      quantity = Math.ceil(referencedQuantity / level.units);
+    }
+
+    quantities.push(quantity);
+    return {
+      id: level.id,
+      label: level.customLevelName?.trim() || level.packagingLevel?.trim() || `Level ${index + 1}`,
+      quantity,
+    };
+  });
+}
+
+export function moqDeliverableUnits(
+  moqRow: Pick<MoqRow, "individualUnits" | "moq">,
+  fallback = 0,
+) {
+  return n(moqRow.individualUnits) || n(moqRow.moq) || fallback;
 }
 
 export function ppuUnitsFromRows(rows: ProjectCostRow[]) {
@@ -394,25 +539,33 @@ export function applyAdjustedRevenueToProjectCostRows(projectCostSummary: Return
   if (adjustedRevenue === undefined || baseRows.length === 0) return baseRows;
   const delta = adjustedRevenue - projectCostSummary.totals.sellingPrice;
   if (Math.abs(delta) < 0.005) return baseRows;
-  const targetIndex = Math.max(
-    0,
-    baseRows.findIndex(row => row.isFirstPackaging || row.label.toLowerCase().includes("material")),
-  );
-  return baseRows.map((row, index) => {
-    if (index !== targetIndex) return row;
+  const allocations = calculatePriceAdjustmentAllocations(baseRows, delta);
+  const adjustmentByIndex = new Map(allocations.map(allocation => [allocation.index, allocation.amount]));
+  const adjustedRows = baseRows.map((row, index) => {
+    const rowAdjustment = adjustmentByIndex.get(index);
+    if (rowAdjustment === undefined) return row;
+    const adjustmentRow = makeProjectCostRow(
+      "Price Adjustment",
+      row.intakeQty,
+      row.deliverableQty,
+      rowAdjustment,
+      0,
+      { id: `${row.id}-price-adjustment`, baselineQty: row.baselineQty, baselineOurCost: 0 },
+    );
     return makeProjectCostRow(
       row.label,
       row.intakeQty,
       row.deliverableQty,
-      row.sellingPrice + delta,
+      Math.max(MINIMUM_ADJUSTABLE_LINE_PRICE, row.sellingPrice + rowAdjustment),
       row.ourCost,
       {
         id: row.id,
         baselineQty: row.baselineQty,
         isFirstPackaging: row.isFirstPackaging,
-        breakdownRows: row.breakdownRows,
+        breakdownRows: [...(row.breakdownRows ?? []), adjustmentRow],
         baselineOurCost: row.baselineOurCost,
       },
     );
   });
+  return applyPpuDenominatorToProjectCostRows(adjustedRows, projectCostSummary.totalPpuDenom);
 }

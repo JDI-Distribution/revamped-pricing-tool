@@ -1,8 +1,9 @@
+import {TextInput} from "@/components/design-system/controls";
 import { useState, useMemo } from "react";
 import { X } from "lucide-react";
 import { MoqRow, Column, ProjectFormData } from "@/lib/types";
 
-const GRAMS_PER_UNIT: Record<string, number> = { g: 1, oz: 28.3495, lb: 453.592, kg: 1000, "fl oz": 29.5735 };
+const GRAMS_PER_UNIT: Record<string, number> = { g: 1, oz: 28.3495, lb: 453.592, lbs: 453.592, kg: 1000, mg: 0.001, mL: 1, L: 1000, "fl oz": 29.5735, tsp: 4.928921594, tbsp: 14.786764781, cup: 236.5882365, pt: 473.176473, qt: 946.352946, gal: 3785.411784, "metric ton": 1000000, "US ton": 907184.74 };
 const n = (s: string | undefined) => parseFloat(s || "0") || 0;
 
 const LBS_PER_KG = 2.20462;
@@ -137,8 +138,8 @@ export default function PalletToolPopover({ row, formData, columns, onUse, onClo
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <span className="flex-1 text-xs text-zinc-700">Max Weight / Pallet</span>
-              <div className="flex items-center border border-amber-200 rounded-md overflow-hidden">
-                <input
+              <div className="field-control-group flex items-center border border-amber-200 rounded-md overflow-hidden">
+                <TextInput
                   type="text"
                   inputMode="decimal"
                   value={maxWeightDisplay}
@@ -152,7 +153,7 @@ export default function PalletToolPopover({ row, formData, columns, onUse, onClo
             </div>
             <div className="flex items-center gap-2">
               <span className="flex-1 text-xs text-zinc-700">Buffer Pallets</span>
-              <input
+              <TextInput
                 type="text"
                 inputMode="numeric"
                 value={buffer}

@@ -37,7 +37,8 @@ export interface CoPackingProcess {
   hrsPerShift:         number;
   workingDays:         number;
   minLaborHrs:         number;
-  recipeIngredients:   RecipeIngredient[];
+  /** Passive legacy data retained when older projects are saved; no composition UI or costing. */
+  recipeIngredients?:  RecipeIngredient[];
   includedInPdf:       boolean;
   showOperationsInPdf: boolean;
   pdfLabel:            string;
@@ -52,13 +53,20 @@ export interface ManualCharge {
 }
 
 export interface PackagingLevel {
+  labelCostSource?: "manual" | "database";
+  tabCostSource?: "manual" | "database";
   id:               string;
   packagingLevel:   string;
   customLevelName:  string;
   packagingCostItemId?: string;
+  packagingCategory?: string;
+  packagingSubcategory?: string;
+  journeyRole?:        "unit" | "carton" | "inner_shipper" | "master_shipper" | "pallet" | "custom";
+  department?:         "Production" | "Retail Packaging" | "Warehouse/Palletization" | "Custom";
+  actionDescription?:  string;
   unitsRefId?:      string;  // id of a prior PackagingLevel whose units this inherits
-  // Set by CPO sync - the Required Qty computed from the CPO cascade. When present,
-  // PackagingLevels.tsx uses this as the "Units" value instead of the MOQ-derived auto units.
+  // Set by CPO sync - the base Required Qty computed from the packaging cascade.
+  // Waste/discard is intentionally excluded and applied in post-production.
   cpoRequiredQty?:  number;
   packagingType:    string;
   customTypeName:   string;
@@ -79,11 +87,15 @@ export interface PackagingLevel {
   hrsPerShift:      number;
   workingDays:      number;
   labelEnabled:     boolean;
+  labelsSelected?:  boolean;
+  decorationMethod?: "none" | "custom_artwork" | "applied_label";
   labelTypeId?:      string;
   labelTypeName?:    string;
   labelPrintCost:   number;
   labelApplyRate:   number;
   tabsEnabled:      boolean;
+  tabTypeId?:       string;
+  tabTypeName?:     string;
   tabCostPerUnit:   number;
   tabApplyRate:     number;
   hvThreshold:      number;   // 0 = disabled
@@ -133,10 +145,32 @@ export interface Column {
   summaryDirty?:   boolean;
 }
 
+export interface DistributionCharge {
+  id: string;
+  description: string;
+  basis: "per_unit" | "fixed";
+  separateLineItem: boolean;
+  amount: number;
+  markup: number;
+}
+
 export interface ProjectFormData {
+  /** Quote-linked requirements; absent on legacy saved projects. */
+  projectRequirements?: string;
+  /** Optional versioned internal-review metadata. Existing cost inputs are never migrated or reclassified. */
+  internalCostReview?: string;
+  recipeId?: string;
+  recipeName?: string;
+  distributionCharges?: DistributionCharge[];
   unitWeight: string;
   costPerGram: string;
   rawMaterialCostUnit?: string;
+  /** Optional versioned JSON. Missing metadata retains legacy single-material costing. */
+  rawMaterialAssortment?: string;
+  /** Explicit per-MOQ rate override; never inferred from the preserved single rate. */
+  rawMaterialRateOverride?: string;
+  rawMaterialDensityGPerMl?: string;
+  rawMaterialDensityUnit?: string;
   // Raw material
   numSkus: string;
   rawMaterialSkus: string;
@@ -167,6 +201,20 @@ export interface ProjectFormData {
   setupFeeCustomer: string;
   projectManagementFee: string;
   ppuDenominator: string;
+  customerSamplesQty?: string;
+  customerSamplesUom?: string;
+  fsqRetainedSamplesQty?: string;
+  fsqRetainedSamplesUom?: string;
+  fsqRetainedSamplesMethod?: "fixed" | "percentage";
+  fsqRetainedSamplesPercentage?: string;
+  fsqRetainedSamplesMin?: string;
+  fsqRetainedSamplesMax?: string;
+  photographyBulkTestingSamplesQty?: string;
+  photographyBulkTestingSamplesUom?: string;
+  laboratoryPreShipmentSamplesQty?: string;
+  laboratoryPreShipmentSamplesUom?: string;
+  mockCasesQty?: string;
+  mockCasesUom?: string;
   manufacturingMoqQty?: string;
   manufacturingMoqUom?: string;
   manufacturingMoqNetFillG?: string;
@@ -178,11 +226,14 @@ export interface ProjectFormData {
   // Material markups
   rawMaterialProvider?: string;  // "customer" | "us"
   materialOverage: string;
+  productionSampleRate?: string;
   rawMaterialMarkup: string;
   intakeFeeMarkup: string;
   // Lead time
   leadTimeBufferDays: string;
   startDate: string;
+  startDateManuallySet?: string;
+  endDateOverride?: string;
   // Unit weight display unit (g | oz | lb | kg | fl oz)
   unitWeightUnit: string;
   // -- Co-packing extras (only active when projectType === 'copacking') --
@@ -317,7 +368,8 @@ export interface CoPackingState {
   blendingLaborMarkup:        number;          // 0.35
   blendingBatchSize:          number;          // 0 - total weight/volume of one batch
   blendingBatchSizeUnit:      string;          // "kg"
-  blendingRecipe:             BlendIngredient[]; // []
+  /** Passive legacy composition; not used by this pricing tool. */
+  blendingRecipe?:            BlendIngredient[];
 
   // Inbound
   inboundOverage:        number;   // 0.15
@@ -349,6 +401,7 @@ export interface CoPackingState {
 
   // JDI-supplied raw material fields (used when rawMaterialSource === 'jdi')
   costPerGram:      number;   // 0
+  rawMaterialAssortment?: string;
   rawMaterialCostUnit?: string;
   rawOverage:       number;   // 0
   rawMaterialMarkup: number;  // 3.0

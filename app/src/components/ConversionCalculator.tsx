@@ -1,3 +1,5 @@
+import {SelectInput} from "@/components/design-system/controls";
+import {WorksheetTable,TextInput,ActionButton} from "@/components/design-system/controls";
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 
@@ -41,7 +43,7 @@ function convert(value: number, from: string, to: string, table: Record<string, 
   return (value * table[from]) / table[to];
 }
 
-// Format for display - never uses toLocaleString (commas break <input type="number">)
+// Format for display - never uses toLocaleString (commas break <TextInput type="number">)
 // Uses plain decimal strings safe for both display and input value prop.
 function fmtResult(v: number): string {
   if (!isFinite(v)) return "";
@@ -106,9 +108,9 @@ function ConverterRow({ leftVal, leftUnit, rightUnit, units, table, onLeftVal, o
   };
 
   const unitSelect = (val: string, onChange: (u: string) => void) => (
-    <select value={val} onChange={(e) => onChange(e.target.value)} className={selectCls}>
+    <SelectInput value={val} onChange={(e) => onChange(e.target.value)} className={`worksheet-select h-[34px] ${(selectCls)}`}>
       {units.map((u) => <option key={u} value={u}>{u}</option>)}
-    </select>
+    </SelectInput>
   );
 
   return (
@@ -116,7 +118,7 @@ function ConverterRow({ leftVal, leftUnit, rightUnit, units, table, onLeftVal, o
       {/* Left side */}
       <div className="flex items-center gap-1 flex-1 min-w-0">
         {prefix && <span className="text-sm text-zinc-600 shrink-0">{prefix}</span>}
-        <input
+        <TextInput
           type="text"
           inputMode="decimal"
           value={leftVal}
@@ -133,7 +135,7 @@ function ConverterRow({ leftVal, leftUnit, rightUnit, units, table, onLeftVal, o
       {/* Right side */}
       <div className="flex items-center gap-1 flex-1 min-w-0">
         {prefix && <span className="text-sm text-zinc-600 shrink-0">{prefix}</span>}
-        <input
+        <TextInput
           type="text"
           inputMode="decimal"
           value={rightStr}
@@ -217,21 +219,21 @@ function PriceConverter() {
     <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
       <div className="flex items-center gap-1 flex-1 min-w-0">
         <span className="text-sm text-zinc-600 shrink-0">$</span>
-        <input type="text" inputMode="decimal" value={leftVal} onChange={(e) => setLeftVal(e.target.value)} placeholder="0.00" className={`${inputCls} min-w-0`} />
+        <TextInput type="text" inputMode="decimal" value={leftVal} onChange={(e) => setLeftVal(e.target.value)} placeholder="0.00" className={`${inputCls} min-w-0`} />
       </div>
       <span className="text-xs text-zinc-600 shrink-0">per</span>
-      <select value={leftUnit} onChange={(e) => setLeftUnit(e.target.value)} className={selectCls}>
+      <SelectInput value={leftUnit} onChange={(e) => setLeftUnit(e.target.value)} className={`worksheet-select h-[34px] ${(selectCls)}`}>
         {PRICE_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
-      </select>
+      </SelectInput>
       <span className="text-zinc-600 text-sm shrink-0">=</span>
       <div className="flex items-center gap-1 flex-1 min-w-0">
         <span className="text-sm text-zinc-600 shrink-0">$</span>
-        <input type="text" inputMode="decimal" value={rightStr} onChange={(e) => handleRightEdit(e.target.value)} placeholder="0.00" className={`${resultCls} min-w-0`} />
+        <TextInput type="text" inputMode="decimal" value={rightStr} onChange={(e) => handleRightEdit(e.target.value)} placeholder="0.00" className={`${resultCls} min-w-0`} />
       </div>
       <span className="text-xs text-zinc-600 shrink-0">per</span>
-      <select value={rightUnit} onChange={(e) => setRightUnit(e.target.value)} className={selectCls}>
+      <SelectInput value={rightUnit} onChange={(e) => setRightUnit(e.target.value)} className={`worksheet-select h-[34px] ${(selectCls)}`}>
         {PRICE_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
-      </select>
+      </SelectInput>
     </div>
   );
 }
@@ -274,9 +276,9 @@ export default function ConversionCalculator({ open, onClose, prefill }: Props) 
             <h2 className="text-sm font-bold text-zinc-950">Unit Conversion Calculator</h2>
             <p className="text-[0.65rem] text-zinc-600 mt-0.5">Convert between weight and volume units</p>
           </div>
-          <button type="button" onClick={onClose} className="text-zinc-600 hover:text-zinc-800 transition-colors mt-0.5">
+          <ActionButton type="button" onClick={onClose} className="text-zinc-600 hover:text-zinc-800 transition-colors mt-0.5">
             <X size={18} />
-          </button>
+          </ActionButton>
         </div>
 
         {/* Scrollable body */}
@@ -307,7 +309,7 @@ export default function ConversionCalculator({ open, onClose, prefill }: Props) 
           <div>
             <SectionHeader title="Common Conversions" />
             <div className="border border-gray-100 rounded-lg overflow-hidden">
-              <table className="w-full text-xs border-collapse">
+              <WorksheetTable className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
                     <th className="py-2 px-3 text-left text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">From</th>
@@ -324,7 +326,7 @@ export default function ConversionCalculator({ open, onClose, prefill }: Props) 
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </WorksheetTable>
             </div>
           </div>
 

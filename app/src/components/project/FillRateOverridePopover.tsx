@@ -1,3 +1,4 @@
+import {TextInput} from "@/components/design-system/controls";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { MoqRow, Column } from "@/lib/types";
@@ -81,7 +82,7 @@ type="button"                       onClick={() => set(col.id, "")}
                     </span>
                   </div>
                   <div className={`flex items-center border rounded-md overflow-hidden flex-1 ${isActive ? "border-[#e8473f]" : "border-amber-200"}`}>
-                    <input
+                    <TextInput
                       type="number"
                       value={override}
                       onChange={(e) => set(col.id, e.target.value)}

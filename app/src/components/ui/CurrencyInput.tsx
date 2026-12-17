@@ -1,3 +1,4 @@
+import {TextInput} from "@/components/design-system/controls";
 import { useState, useRef, useCallback } from "react";
 
 // -- Types ---------------------------------------------------------------------
@@ -5,6 +6,7 @@ import { useState, useRef, useCallback } from "react";
 export type CurrencyInputType = "dollar" | "percent" | "integer" | "rate";
 
 export interface CurrencyInputProps {
+  ariaLabel?: string;
   value:      number;
   onChange:   (v: number) => void;
   type?:      CurrencyInputType;  // default: "dollar"
@@ -96,7 +98,7 @@ function parse(raw: string, type: CurrencyInputType): number | null {
 // -- CurrencyInput --------------------------------------------------------------
 //
 // Shows a formatted value when blurred, a raw number when focused.
-// Works as a drop-in replacement for <input type="number">.
+// Works as a drop-in replacement for <TextInput type="number">.
 //
 // Usage:
 //   <CurrencyInput type="dollar"  value={cost}   onChange={v => setCost(v)}   className="..." />
@@ -113,6 +115,7 @@ export default function CurrencyInput({
   step,
   disabled = false,
   placeholder,
+  ariaLabel,
 }: CurrencyInputProps) {
   const [focused,  setFocused]  = useState(false);
   const [editText, setEditText] = useState("");
@@ -159,8 +162,9 @@ export default function CurrencyInput({
   const defaultStep = step ?? (type === "integer" ? 1 : 0.01);
 
   return (
-    <input
+    <TextInput
       ref={inputRef}
+      aria-label={ariaLabel}
       type="text"
       inputMode={type === "integer" ? "numeric" : "decimal"}
       value={displayValue}

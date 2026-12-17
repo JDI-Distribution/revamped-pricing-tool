@@ -1,9 +1,15 @@
+import {useUnsavedChanges} from "@/lib/UnsavedChanges";
+import {TextInput} from "@/components/design-system/controls";
+import {ActionButton} from "@/components/design-system/controls";
+import {readQuoteNames} from "@/lib/quoteReads";
+import {fetchApi} from "@/lib/readCache";
 import { useState, useEffect, useRef } from "react";
 import { FolderOpen, X, Trash2, Search, Check, AlertCircle, RefreshCw } from "lucide-react";
 import { useProject } from "@/lib/ProjectContext";
+import { apiUrl } from "@/lib/api";
 import { MoqRow, Column, ProjectFormData } from "@/lib/types";
 
-const BASE = "https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api/quotes";
+const BASE = apiUrl("/quotes");
 
 interface QuoteListItem {
   id: string;
@@ -22,6 +28,7 @@ function fmt(dateStr: string) {
 
 export default function ManageQuotes() {
   const { loadQuoteState } = useProject();
+  const {confirmLoss}=useUnsavedChanges();
 
   const [open,     setOpen]     = useState(false);
   const [quotes,   setQuotes]   = useState<QuoteListItem[]>([]);
@@ -40,9 +47,7 @@ export default function ManageQuotes() {
   const fetchQuotes = async () => {
     setLoading(true);
     try {
-      const res = await fetch(BASE);
-      if (!res.ok) throw new Error(`Server error ${res.status}`);
-      const data: QuoteListItem[] = await res.json();
+      const data=await readQuoteNames();
       setQuotes(data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
     } catch (err) {
       showToast("error", err instanceof Error ? err.message : "Failed to load quotes");
@@ -60,14 +65,20 @@ export default function ManageQuotes() {
   }, [open]);
 
   const handleLoad = async (id: string, name: string) => {
+    if(!await confirmLoss())return;
     setLoading1(id);
     try {
-      const res = await fetch(`${BASE}/${id}`);
+      const res = await fetchApi(`${BASE}/${id}`);
       if (!res.ok) throw new Error(`Server error ${res.status}`);
       const data = await res.json();
       const state = typeof data.quote_data === "string"
         ? JSON.parse(data.quote_data)
         : data.quote_data;
+      if (state?.kind === "bulk") {
+        window.location.hash = `/bulk?quoteId=${encodeURIComponent(id)}`;
+        setOpen(false);
+        return;
+      }
       if (!state?.moqRows || !state?.columns || !state?.formData) {
         throw new Error("Quote data is missing required fields");
       }
@@ -79,11 +90,14 @@ export default function ManageQuotes() {
         customer:          state.customer,
         selectedBrand:     state.selectedBrand,
         packagingLevels:   state.packagingLevels,
+        selectedPpuLevelId: state.selectedPpuLevelId,
         projectType:       state.projectType,
         coPackingState:    state.coPackingState,
         additionalFees:    state.additionalFees,
         coPackingProcesses: state.coPackingProcesses,
         crmAccountId:      state.crmAccountId,
+        crmDealId:         state.crmDealId,
+        crmDealName:       state.crmDealName,
         crmContactId:      state.crmContactId,
       }, id, name);
       setOpen(false);
@@ -99,7 +113,7 @@ export default function ManageQuotes() {
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
     setDeleting(id);
     try {
-      const res = await fetch(`${BASE}/${id}`, { method: "DELETE" });
+      const res = await fetchApi(`${BASE}/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`Server error ${res.status}`);
       setQuotes((prev) => prev.filter((q) => q.id !== id));
       showToast("success", `Deleted "${name}"`);
@@ -118,7 +132,7 @@ export default function ManageQuotes() {
     <>
       {/* Toast */}
       {toast && (
-        <div className={`fixed bottom-5 right-5 z-[60] flex items-center gap-2 px-4 py-3 rounded shadow-lg text-xs font-semibold text-white transition-all ${
+        <div className={`fixed bottom-5 right-5 z-60 flex items-center gap-2 px-4 py-3 rounded shadow-lg text-xs font-semibold text-white transition-[color,background-color,border-color,box-shadow] ${
           toast.type === "success" ? "bg-green-600" : "bg-red-500"
         }`}>
           {toast.type === "success" ? <Check size={13} /> : <AlertCircle size={13} />}
@@ -127,36 +141,36 @@ export default function ManageQuotes() {
       )}
 
       {/* Trigger button */}
-      <button
+      <ActionButton
         type="button"
         onClick={() => setOpen(true)}
         className="hidden md:flex items-center gap-1.5 text-sm text-zinc-700 hover:text-zinc-950 transition-colors pb-1 border-b-2 border-transparent hover:border-[#e8473f]"
       >
         <FolderOpen size={14} />
         Saved Quotes
-      </button>
+      </ActionButton>
 
       {/* Modal */}
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-          <div className="bg-white rounded-sm shadow-xl w-[480px] max-h-[70vh] flex flex-col">
+          <div className="bg-white rounded-sm shadow-xl w-120 max-h-[70vh] flex flex-col">
 
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 shrink-0">
               <h2 className="text-sm font-semibold text-zinc-950">Saved Quotes</h2>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={fetchQuotes} disabled={loading} title="Refresh" className="text-zinc-600 hover:text-zinc-700 disabled:opacity-40">
+                <ActionButton type="button" onClick={fetchQuotes} disabled={loading} title="Refresh" className="text-zinc-600 hover:text-zinc-700 disabled:opacity-40">
                   <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-                </button>
-                <button type="button" onClick={() => setOpen(false)} className="text-zinc-600 hover:text-zinc-700">
+                </ActionButton>
+                <ActionButton type="button" onClick={() => setOpen(false)} className="text-zinc-600 hover:text-zinc-700">
                   <X size={14} />
-                </button>
+                </ActionButton>
               </div>
             </div>
 
             <div className="px-4 py-2 border-b border-gray-100 shrink-0">
               <div className="flex items-center gap-2 h-7 border border-gray-200 px-2">
                 <Search size={11} className="text-zinc-600 shrink-0" />
-                <input
+                <TextInput
                   ref={searchRef}
                   type="text"
                   placeholder="Search quotes..."
@@ -165,9 +179,9 @@ export default function ManageQuotes() {
                   className="flex-1 text-xs bg-transparent outline-none text-zinc-800 placeholder:text-zinc-500"
                 />
                 {filter && (
-                  <button type="button" onClick={() => setFilter("")} className="text-zinc-500 hover:text-zinc-600">
+                  <ActionButton type="button" onClick={() => setFilter("")} className="text-zinc-500 hover:text-zinc-600">
                     <X size={10} />
-                  </button>
+                  </ActionButton>
                 )}
               </div>
             </div>
@@ -187,15 +201,15 @@ export default function ManageQuotes() {
                       <p className="text-[0.6rem] text-zinc-600 mt-0.5">Saved {fmt(q.created_at)}</p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <button
+                      <ActionButton
                         type="button"
                         onClick={() => handleLoad(q.id, q.quote_name)}
                         disabled={loading1 === q.id}
                         className="h-6 px-2.5 text-[0.65rem] font-semibold text-white bg-[#e8473f] hover:bg-[#d43f37] disabled:opacity-50 rounded-lg transition-colors"
                       >
                         {loading1 === q.id ? "Loading..." : "Load"}
-                      </button>
-                      <button
+                      </ActionButton>
+                      <ActionButton
                         type="button"
                         onClick={() => handleDelete(q.id, q.quote_name)}
                         disabled={deleting === q.id}
@@ -203,7 +217,7 @@ export default function ManageQuotes() {
                         title="Delete"
                       >
                         <Trash2 size={12} />
-                      </button>
+                      </ActionButton>
                     </div>
                   </div>
                 ))

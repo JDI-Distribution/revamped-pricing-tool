@@ -1,3 +1,6 @@
+import {SelectInput} from "@/components/design-system/controls";
+import {TextMorph} from "@/components/motion-primitives/text-morph";
+import {WorksheetTable} from "@/components/design-system/controls";
 
 
 import { useState, Fragment } from "react";
@@ -53,13 +56,13 @@ function DataCell({ val, formatter, bold }: { val: number | null; formatter: (v:
 // â"€â"€ UOM dropdown inside a <th> â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 function UomSelect<T extends string>({ value, options, onChange }: { value: T; options: readonly T[]; onChange: (v: T) => void }) {
   return (
-    <select
+    <SelectInput
       value={value}
       onChange={(e) => onChange(e.target.value as T)}
-      className="text-[0.55rem] font-semibold text-zinc-600 bg-transparent border-none outline-none cursor-pointer hover:text-zinc-700 ml-1"
+      className="worksheet-select h-[34px] text-[0.55rem] font-semibold text-zinc-600 bg-transparent border-none outline-none cursor-pointer hover:text-zinc-700 ml-1"
     >
       {options.map((u) => <option key={u} value={u}>{u}</option>)}
-    </select>
+    </SelectInput>
   );
 }
 
@@ -82,7 +85,7 @@ export default function SummaryTables({
   const totalOurCosts      = summaryRows.reduce((s, r) => s + r.ourCosts, 0);
   const totalMarginDollars = totalCustomerPrice - totalOurCosts;
   const totalMarginPct     = calcMargin(totalCustomerPrice, totalOurCosts);
-  const totalMarkupPct     = totalOurCosts > 0 ? (totalMarginDollars / totalOurCosts) * 100 : 0;
+
   const ppuCustomer        = ppuUnits > 0 ? totalCustomerPrice / ppuUnits : 0;
   const ppuCost            = ppuUnits > 0 ? totalOurCosts / ppuUnits : 0;
 
@@ -122,12 +125,12 @@ export default function SummaryTables({
           {comboViews.length > 0 && (
             <div className="flex items-center gap-1 flex-wrap ml-auto">
               <button type="button" onClick={() => setSelectedCombo("all")}
-                className={`h-5 px-2 text-[0.6rem] font-semibold rounded-full transition-colors ${selectedCombo === "all" ? "bg-[#e8473f] text-white" : "text-zinc-600 hover:text-zinc-700"}`}>
+                className={`h-5 px-2 text-[0.6rem] font-semibold rounded transition-colors ${selectedCombo === "all" ? "bg-[#e8473f] text-white" : "text-zinc-600 hover:text-zinc-700"}`}>
                 All
               </button>
               {comboViews.map((cv, i) => (
                 <button type="button" key={cv.id} onClick={() => setSelectedCombo(cv.id)} title={cv.label}
-                  className={`h-5 px-2 text-[0.6rem] font-semibold rounded-full transition-colors ${selectedCombo === cv.id ? "bg-[#e8473f] text-white" : "text-zinc-600 hover:text-zinc-700"}`}>
+                  className={`h-5 px-2 text-[0.6rem] font-semibold rounded transition-colors ${selectedCombo === cv.id ? "bg-[#e8473f] text-white" : "text-zinc-600 hover:text-zinc-700"}`}>
                   #{i + 1}
                 </button>
               ))}
@@ -136,7 +139,7 @@ export default function SummaryTables({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse" style={{ minWidth: 980 }}>
+          <WorksheetTable className="w-full border-collapse" style={{ minWidth: 980 }}>
             <thead>
               <tr>
                 {/* 1 */}
@@ -146,7 +149,7 @@ export default function SummaryTables({
                 {/* 3 */}
                 <th className={thBase}>Cost PPU</th>
                 {/* 4 */}
-                <th className={thBase}>Markup %</th>
+                
                 {/* 5 */}
                 <th className={thBase}>Customer PPU</th>
                 {/* 6 */}
@@ -176,7 +179,7 @@ export default function SummaryTables({
             <tbody>
               {activeRows.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-4 text-center text-xs text-zinc-600 italic">
+                  <td colSpan={10} className="py-4 text-center text-xs text-zinc-600 italic">
                     No data yet - fill in project details and columns
                   </td>
                 </tr>
@@ -184,9 +187,9 @@ export default function SummaryTables({
                 if (row.isLeadTimeSummary) {
                   const isTotalRow = row.label === "Estimated Total Lead Time";
                   return (
-                    <tr key={row.label} className={`border-b border-gray-100 ${isTotalRow ? "bg-blue-50/60" : "bg-gray-50/30"}`}>
+                    <tr key={row.label} className={`border-b border-gray-100 ${isTotalRow ? "bg-zinc-100/60" : "bg-gray-50/30"}`}>
                       <td className={`py-2 px-2 text-xs ${isTotalRow ? "font-semibold text-zinc-950" : "text-zinc-600 pl-5"}`}>{row.label}</td>
-                      <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
+                      
                       <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
                       <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
                       <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
@@ -196,7 +199,7 @@ export default function SummaryTables({
                       <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
                       <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
                       <td className={`py-2 px-2 text-right text-xs ${isTotalRow ? "font-semibold text-zinc-950" : "text-zinc-700"}`}>
-                        {row.leadTimeWeeks !== null ? fmtLeadTime(row.leadTimeWeeks, leadTimeUnit) : "-"}
+                        <TextMorph>{row.leadTimeWeeks !== null ? fmtLeadTime(row.leadTimeWeeks, leadTimeUnit) : "-"}</TextMorph>
                       </td>
                     </tr>
                   );
@@ -209,7 +212,7 @@ export default function SummaryTables({
                 const ourCost   = row.totalCost  ?? 0;
                 const marginD   = custPrice - ourCost;
                 const marginPct = calcMargin(custPrice, ourCost);
-                const markup    = ourCost > 0 ? ((custPrice - ourCost) / ourCost) * 100 : null;
+
                 const costPPU   = ppuUnits > 0 && ourCost > 0 ? ourCost / ppuUnits : null;
 
                 return (
@@ -229,7 +232,7 @@ export default function SummaryTables({
                           )}
                           {row.label}
                           {section?.overageReq != null && (
-                            <span className="ml-1 text-[0.55rem] text-amber-600 bg-amber-50 px-1 py-0.5 rounded-full whitespace-nowrap">
+                            <span className="ml-1 text-[0.55rem] text-amber-600 bg-amber-50 px-1 py-0.5 rounded whitespace-nowrap">
                               +{section.overageReq}%
                             </span>
                           )}
@@ -240,7 +243,7 @@ export default function SummaryTables({
                       {/* 3 Cost PPU */}
                       <DataCell val={costPPU}           formatter={fmt} />
                       {/* 4 Markup % */}
-                      <DataCell val={markup}            formatter={fmtPct} />
+                      
                       {/* 5 Customer PPU */}
                       <DataCell val={row.costPerUnit}   formatter={fmt} />
                       {/* 6 Total (Customer Price) */}
@@ -260,24 +263,24 @@ export default function SummaryTables({
                     {/* â"€â"€ Expanded detail sub-rows â"€â"€ */}
                     {hasDetail && expanded && section!.rows.map((dRow) => (
                       <tr key={dRow.label} className="border-b border-gray-50 bg-gray-50/40">
-                        <td className="py-1 pl-6 pr-2 text-[0.7rem] text-zinc-600">{dRow.label}</td>
-                        {/* Qty / Cost PPU / Markup - empty */}
+                        <td className="py-1 pl-6 pr-2 text-[0.7rem] text-zinc-600"><TextMorph>{dRow.label}</TextMorph></td>
+                        {/* Quantity and Cost PPU - empty */}
                         <td className="py-1 px-2 text-right text-[0.7rem] text-zinc-500">-</td>
                         <td className="py-1 px-2 text-right text-[0.7rem] text-zinc-500">-</td>
-                        <td className="py-1 px-2 text-right text-[0.7rem] text-zinc-500">-</td>
+                        
                         {/* Customer PPU - show non-currency project detail (e.g. units/min) */}
                         <td className="py-1 px-2 text-right text-[0.7rem] text-zinc-600">
-                          {!dRow.isCurrency && dRow.projectDetails !== null
+                          <TextMorph>{!dRow.isCurrency && dRow.projectDetails !== null
                             ? dRow.projectDetails.toLocaleString("en-US", { maximumFractionDigits: 2 })
-                            : "-"}
+                            : "-"}</TextMorph>
                         </td>
                         {/* Total - customer-facing currency value */}
                         <td className="py-1 px-2 text-right text-[0.7rem] text-zinc-600">
-                          {dRow.isCurrency && dRow.projectDetails !== null ? fmt(dRow.projectDetails) : "-"}
+                          <TextMorph>{dRow.isCurrency && dRow.projectDetails !== null ? fmt(dRow.projectDetails) : "-"}</TextMorph>
                         </td>
                         {/* Project Cost */}
                         <td className="py-1 px-2 text-right text-[0.7rem] text-zinc-600">
-                          {dRow.isCurrency && dRow.projectCosts !== null ? fmt(dRow.projectCosts) : "-"}
+                          <TextMorph>{dRow.isCurrency && dRow.projectCosts !== null ? fmt(dRow.projectCosts) : "-"}</TextMorph>
                         </td>
                         {/* Margin $$ / Margin % / Throughput / Lead Time - empty */}
                         <td className="py-1 px-2 text-right text-[0.7rem] text-zinc-500">-</td>
@@ -296,20 +299,20 @@ export default function SummaryTables({
                   <tr className="border-t-2 border-gray-900 bg-sky-50">
                     <td className="py-2 px-2 text-xs font-bold text-zinc-950 italic">TOTALS</td>
                     <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
-                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{ppuUnits > 0 ? fmt(ppuCost) : "-"}</td>
-                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmtPct(totalMarkupPct)}</td>
-                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{ppuUnits > 0 ? fmt(ppuCustomer) : "-"}</td>
-                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmt(activeTotalPrice)}</td>
-                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmt(activeTotalCost)}</td>
-                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmt(totalMarginDollars)}</td>
-                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950">{fmtPct(totalMarginPct)}</td>
+                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{ppuUnits > 0 ? fmt(ppuCost) : "-"}</TextMorph></td>
+                    
+                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{ppuUnits > 0 ? fmt(ppuCustomer) : "-"}</TextMorph></td>
+                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmt(activeTotalPrice)}</TextMorph></td>
+                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmt(activeTotalCost)}</TextMorph></td>
+                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmt(totalMarginDollars)}</TextMorph></td>
+                    <td className="py-2 px-2 text-right text-xs font-bold text-zinc-950"><TextMorph>{fmtPct(totalMarginPct)}</TextMorph></td>
                     <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
                     <td className="py-2 px-2 text-right text-xs text-zinc-500">-</td>
                   </tr>
                 </>
               )}
             </tbody>
-          </table>
+          </WorksheetTable>
         </div>
       </div>
 

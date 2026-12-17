@@ -1,3 +1,4 @@
+import {assortmentActive,coPackingAssortment} from "./rawMaterialAssortment";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { BRANDS, BrandId, CustomerInfo, QuotePreview } from "./generateQuotePDF";
@@ -78,6 +79,7 @@ export interface CoPackingPdfArgs {
 }
 
 export async function buildCoPackingQuotePreview(args: CoPackingPdfArgs): Promise<QuotePreview> {
+  if(args.coPackingState.rawMaterialSource==='jdi'&&assortmentActive(args.coPackingState.rawMaterialAssortment)){const result=coPackingAssortment(args.coPackingState);if(!result.complete)throw new Error('Complete the raw material assortment before generating a customer quote. '+result.errors.join(' '));}
   const { brandId, customer, coPackingState, coPackingResults, coPackingProcesses = [], adjustedRevenue,
           summaryRows = [], summaryTableRows = [] } = args;
   const s = coPackingState;
@@ -217,7 +219,7 @@ export async function buildCoPackingQuotePreview(args: CoPackingPdfArgs): Promis
 
   // Grand total: if price-adjusted, use that directly; otherwise co-packing + packaging
   const cpNatural    = coPackingResults.reduce((acc, r) => acc + r.customerPrice, 0);
-  const minCharge    = s.minimumJobCharge ?? 0;
+  const minCharge    = 0;
   const minApplies   = minCharge > 0 && cpNatural < minCharge;
   const grandTotal   = adjustedRevenue ?? (minApplies ? minCharge : cpNatural) + pkgTotal;
   const grandPPU     = s.unitsDelivered > 0 ? grandTotal / s.unitsDelivered : 0;
@@ -291,9 +293,9 @@ export async function buildCoPackingQuotePreview(args: CoPackingPdfArgs): Promis
 
   // Testing & Documentation - each test rendered as its own line item
   if (s.testingEnabled && s.testingRows?.length) {
-    const markup = s.testingMarkup ?? 0;
+
     for (const row of s.testingRows) {
-      const testCustomer = (row.cost ?? 0) * s.numSkus * (1 + markup);
+      const testCustomer = (row.cost ?? 0) * s.numSkus ;
       if (testCustomer <= 0) continue;
       const testName = row.testType === "Custom" ? (row.customTestName || "Custom") : row.testType;
       const ppu = s.unitsDelivered > 0 ? testCustomer / s.unitsDelivered : 0;
@@ -410,12 +412,11 @@ export async function buildCoPackingQuotePreview(args: CoPackingPdfArgs): Promis
     body.forEach((row, ri) => {
       const rowOv = liOv[ri];
       if (!rowOv) return;
-      rowOv.forEach((val, ci) => { if (val !== null && val !== undefined && val !== "") row[ci] = val as string; });
+      rowOv.forEach((val, ci) => { if (ci === 0 && val !== null && val !== undefined && val !== "") row[ci] = val as string; });
     });
   }
   // Sentinel TOTALS row from modal overrides the grand total display
-  const totalsRowOv = liOv[body.length];
-  const displayTotal = (totalsRowOv?.[3] && totalsRowOv[3] !== "") ? totalsRowOv[3] as string : fmt(grandTotal);
+  const displayTotal = fmt(grandTotal);
 
   // -- Upfront page-break check before drawing the table --------------------
   const rowCount    = body.length;

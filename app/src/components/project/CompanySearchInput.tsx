@@ -1,12 +1,12 @@
+import {TextInput} from "@/components/design-system/controls";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Search } from "lucide-react";
 import { useProject } from "@/lib/ProjectContext";
+import { API_BASE } from "@/lib/api";
 
 const inputCls =
-  "h-7 w-full pl-2 pr-6 text-xs text-zinc-950 border border-orange-300 bg-orange-100/80 focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition placeholder:text-zinc-600";
-
-const API_BASE = "https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api";
+  "h-7 w-full pl-2 pr-6 text-xs text-zinc-950 border border-zinc-200 bg-white focus:outline-none focus:ring-1 focus:ring-[#e8473f] focus:border-[#e8473f] transition placeholder:text-zinc-600";
 
 interface CrmAccountResult {
   accountId: string;
@@ -18,8 +18,8 @@ interface CrmAccountResult {
   contactId: string | null;
 }
 
-export default function CompanySearchInput() {
-  const { customer, setCustomer, setCrmAccountId, setCrmContactId } = useProject();
+export default function CompanySearchInput({ fieldClassName }: { fieldClassName?: string }) {
+  const { customer, setCustomer, setCrmAccountId, setCrmDealId, setCrmDealName, setCrmContactId } = useProject();
   const [results, setResults] = useState<CrmAccountResult[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -57,6 +57,12 @@ export default function CompanySearchInput() {
 
   const handleChange = (value: string) => {
     setCustomer(prev => ({ ...prev, customer: value }));
+    // The stored CRM ID may represent the previously selected account or deal.
+    // Clear it as soon as the account text changes so Deal Search cannot reuse it.
+    setCrmAccountId("");
+    setCrmDealId("");
+    setCrmDealName("");
+    setCrmContactId("");
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -71,6 +77,7 @@ export default function CompanySearchInput() {
       try {
         const res = await fetch(`${API_BASE}/crm/search-accounts?q=${encodeURIComponent(value)}`);
         const json = await res.json();
+        if (!res.ok || json?.error) throw new Error(json?.error || `CRM search failed with ${res.status}`);
         const data: CrmAccountResult[] = json?.data ?? [];
         setResults(data);
         setOpen(data.length > 0);
@@ -94,6 +101,8 @@ export default function CompanySearchInput() {
       email: r.email || prev.email,
     }));
     setCrmAccountId(r.accountId || "");
+    setCrmDealId("");
+    setCrmDealName("");
     setCrmContactId(r.contactId || "");
     setOpen(false);
     setResults([]);
@@ -137,14 +146,14 @@ export default function CompanySearchInput() {
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
-        <input
+        <TextInput
           type="text"
           value={customer.customer}
           onChange={(e) => handleChange(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => { if (results.length > 0) setOpen(true); }}
           placeholder="Search or type company name..."
-          className={inputCls}
+          className={fieldClassName || inputCls}
         />
         <div className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-600 pointer-events-none">
           {loading

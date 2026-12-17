@@ -8,3 +8,11 @@ export function qtyWithOverage(baseQty: number, overagePct: number): number {
   const pct = Number.isFinite(overagePct) ? overagePct : 0;
   return ceilQty(baseQty * (1 + pct / 100));
 }
+
+export function applySequentialOverages(baseQty: number, overagePcts: number[]): number {
+  if (!Number.isFinite(baseQty) || baseQty <= 0) return 0;
+  return overagePcts.reduce((quantity, overagePct) => {
+    const pct = Number.isFinite(overagePct) ? overagePct : 0;
+    return quantity * (1 + pct / 100);
+  }, baseQty);
+}

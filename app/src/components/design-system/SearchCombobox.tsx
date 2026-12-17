@@ -1,0 +1,6 @@
+import {useState} from 'react';
+import {Check,ChevronsUpDown} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {Popover,PopoverTrigger,PopoverContent} from '@/components/ui/popover';
+import {Command,CommandInput,CommandEmpty,CommandList,CommandGroup,CommandItem} from '@/components/ui/command';
+export default function SearchCombobox({label,value,options,onChange}:{label:string;value:string;options:string[];onChange:(value:string)=>void}){const [open,setOpen]=useState(false);return <Popover open={open} onOpenChange={setOpen}><PopoverTrigger asChild><Button variant="outline" role="combobox" aria-expanded={open} aria-label={label} className="max-w-52 justify-between"><span className="truncate">{value||'All companies'}</span><ChevronsUpDown className="size-3.5"/></Button></PopoverTrigger><PopoverContent className="w-64 p-0" align="start"><Command><CommandInput placeholder="Search companies?" aria-label="Find company"/><CommandList><CommandEmpty>No matching company.</CommandEmpty><CommandGroup>{['',...options].map(option=><CommandItem key={option||'all'} value={option||'All companies'} onSelect={()=>{onChange(option);setOpen(false);}}>{value===option&&<Check className="size-3.5"/>}{option||'All companies'}</CommandItem>)}</CommandGroup></CommandList></Command></PopoverContent></Popover>;}

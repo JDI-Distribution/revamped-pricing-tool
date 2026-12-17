@@ -15,14 +15,21 @@ export const WEIGHT_FACTORS_TO_GRAMS: Record<string, number> = {
   pounds: 453.592,
   "metric ton": 1000000,
   t: 1000000,
+  "US ton": 907184.74,
   mL: 1,
   ml: 1,
   L: 1000,
   l: 1000,
   "fl oz": 29.5735,
+  tsp: 4.928921594,
+  tbsp: 14.786764781,
+  cup: 236.5882365,
+  pt: 473.176473,
+  qt: 946.352946,
+  gal: 3785.411784,
 };
 
-export const WEIGHT_INPUT_UNITS = ["g", "kg", "oz", "lbs", "mg", "metric ton", "mL", "L", "fl oz"] as const;
+export const WEIGHT_INPUT_UNITS = ["mg", "g", "kg", "oz", "lbs", "metric ton", "US ton", "mL", "L", "fl oz", "tsp", "tbsp", "cup", "pt", "qt", "gal"] as const;
 export const PALLET_WEIGHT_UNITS = ["lbs", "kg", "g", "oz", "metric ton"] as const;
 export const PROCESS_WEIGHT_UNITS = ["g", "kg", "oz", "lbs"] as const;
 export const PROCESS_SPEED_WEIGHT_UNITS = [

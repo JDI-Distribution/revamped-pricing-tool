@@ -1,3 +1,4 @@
+import {clearReadCache} from "./readCache";
 type CatalystWindow = Window & {
   catalyst?: {
     auth?: {
@@ -22,15 +23,16 @@ export async function waitForCatalystAuth(timeoutMs = 8000) {
 export async function mountCatalystSignIn(elementId: string) {
   const auth = await waitForCatalystAuth();
   if (!auth?.signIn) return false;
-  auth.signIn(elementId, { service_url: "/app/" });
+  auth.signIn(elementId, { service_url: "/app/index.html" });
   return true;
 }
 
 export function goToCatalystLogin() {
-  window.location.assign("/__catalyst/auth/login?service_url=/app/");
+  window.location.assign("/__catalyst/auth/login");
 }
 
 export async function signOutOfCatalyst() {
+  clearReadCache();
   const auth = await waitForCatalystAuth();
   if (auth?.signOut) {
     auth.signOut("/__catalyst/auth/login");

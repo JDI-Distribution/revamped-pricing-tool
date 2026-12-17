@@ -1,3 +1,7 @@
+import {assortmentActive, coPackingAssortment} from "./rawMaterialAssortment";
+import {addAssortmentWorksheet} from "./assortmentWorkbook";
+import { addDistributionChargesWorksheet } from "./distributionWorkbook";
+import type { DistributionCharge } from "./types";
 import ExcelJS from "exceljs";
 import { CoPackingState, CoPackingResult } from "./types";
 import { BrandId, CustomerInfo } from "./generateQuotePDF";
@@ -253,10 +257,8 @@ function buildCostingSheet(
       ["Overage Rate",            s.inboundOverage * 100],
       ["Intake Fee / Pallet",     s.intakeFeePerPallet],
       ["# of Inbound Pallets",    s.inboundPallets],
-      ["Intake Fee Markup %",     s.intakeMarkup * 100],
       ["Testing Cost / SKU",       s.testingRows?.reduce((sum, r) => sum + (r.cost ?? 0), 0) ?? 0],
       ["# of SKUs",               s.numSkus],
-      ["Testing Fee Markup %",    (s.testingMarkup ?? 0.20) * 100],
       ["Project Cost",                inboundResult.ourCost],
       ["Customer Price",          inboundResult.customerPrice],
       ["PPU (per gram)",          inboundResult.ppu],
@@ -287,8 +289,6 @@ function buildCostingSheet(
       ["Effective Rate / min",   effectiveRate],
       ["Total Hours",            calcHrs],
       ["Wage Rate / hr",         col.wageRate],
-      ["Labor Markup %",         col.laborMarkup * 100],
-      ["Unit Cost Markup %",     col.unitCostMarkup * 100],
       ["Packaging Cost / unit",  sRow.costPerUnit],
       ["Project Cost",               colResult?.ourCost ?? 0],
       ["Customer Price",         colResult?.customerPrice ?? 0],
@@ -303,7 +303,6 @@ function buildCostingSheet(
     addRows([
       ["# of Outbound Pallets",  s.outboundPallets],
       ["Outbound Fee / Pallet",  s.outboundFeePerPallet],
-      ["Outbound Markup %",      s.outboundMarkup * 100],
       ["Project Cost",               palletResult.ourCost],
       ["Customer Price",         palletResult.customerPrice],
     ], lbl => lbl.includes("Cost") || lbl.includes("Price") || lbl.includes("Fee") ? currFmt : undefined);
@@ -337,14 +336,39 @@ export interface CoPackingExcelArgs {
   customer:         CustomerInfo;
   coPackingState:   CoPackingState;
   coPackingResults: CoPackingResult[];
+  projectRows?: Array<{ label: string; sellingPrice: number; ourCost: number; deliverableQty: number | null }>;
+  distributionCharges?: DistributionCharge[];
+  distributionUnits?: number;
 }
 
 export async function generateCoPackingExcel(args: CoPackingExcelArgs): Promise<void> {
-  const { customer, coPackingState, coPackingResults } = args;
+  const { customer, coPackingState } = args;
 
   const wb = new ExcelJS.Workbook();
   wb.creator = "JDI Distribution";
   wb.created = new Date();
+
+  const distributionUnits = args.distributionUnits ?? coPackingState.unitsDelivered;
+  const charges = addDistributionChargesWorksheet(wb, args.distributionCharges, distributionUnits);
+  const includedCharges = args.projectRows ? [] : charges.filter(charge => !charge.separateLineItem);
+  const coPackingResults = args.projectRows
+    ? args.projectRows.map(row => ({ label: row.label, description: "", deliveredQty: row.deliverableQty ?? distributionUnits, requiredQty: row.deliverableQty ?? distributionUnits, ourCost: row.ourCost, customerPrice: row.sellingPrice, ppu: distributionUnits > 0 ? row.sellingPrice / distributionUnits : 0 }))
+    : args.coPackingResults.map(result => ({ ...result, customerPrice: result.ourCost, ppu: result.deliveredQty > 0 ? result.ourCost / result.deliveredQty : 0 }));
+  const includedOur = includedCharges.reduce((sum, charge) => sum + charge.ourCost, 0);
+  const includedSelling = includedCharges.reduce((sum, charge) => sum + charge.sellingPrice, 0);
+  if (includedOur > 0) {
+    const pallet = coPackingResults.find(result => result.label.toLowerCase().includes("pallet"));
+    if (pallet) {
+      pallet.ourCost += includedOur;
+      pallet.customerPrice += includedSelling;
+      pallet.ppu = pallet.deliveredQty > 0 ? pallet.customerPrice / pallet.deliveredQty : 0;
+    } else {
+      coPackingResults.push({ label: "Distribution", description: "Manual shipment preparation charges", deliveredQty: distributionUnits, requiredQty: distributionUnits, ourCost: includedOur, customerPrice: includedSelling, ppu: distributionUnits > 0 ? includedSelling / distributionUnits : 0 });
+    }
+  }
+  charges.filter(charge => !args.projectRows && charge.separateLineItem && charge.ourCost > 0).forEach(charge => {
+    coPackingResults.push({ label: charge.label, description: "", deliveredQty: distributionUnits, requiredQty: distributionUnits, ourCost: charge.ourCost, customerPrice: charge.sellingPrice, ppu: distributionUnits > 0 ? charge.sellingPrice / distributionUnits : 0 });
+  });
 
   const ws1 = wb.addWorksheet("Customer View - Quote");
   const ws2 = wb.addWorksheet("Overview");
@@ -354,6 +378,7 @@ export async function generateCoPackingExcel(args: CoPackingExcelArgs): Promise<
   buildOverviewSheet(ws2, coPackingResults, customer);
   buildCostingSheet(ws3, coPackingState, coPackingResults);
 
+  if(coPackingState.rawMaterialSource==='jdi'&&assortmentActive(coPackingState.rawMaterialAssortment))addAssortmentWorksheet(wb,coPackingAssortment(coPackingState));
   const buffer = await wb.xlsx.writeBuffer();
   const safe = (s: string) => s.trim().replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_-]/g, "");
   // ProductName = first packaging level description, Units = unitsDelivered

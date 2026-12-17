@@ -1,21 +1,31 @@
 import { type ReactNode } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
+import PricingEntry from './pages/PricingEntry'
+import BulkPricingPage from './pages/BulkPricingPage'
 import QuotePage from './pages/QuotePage'
 import SavedQuotesPage from './pages/SavedQuotesPage'
+import PackagingCostDatabasePage from './pages/PackagingCostDatabasePage'
 import { useProject } from '@/lib/ProjectContext'
 import { goToCatalystLogin } from '@/lib/catalystAuth'
 import { SectionRequiredProvider } from '@/lib/SectionRequiredContext'
+import RequirementResponsePage from './pages/RequirementResponsePage'
 
 function AuthGate({ children }: { children: ReactNode }) {
   const { currentUser, currentUserLoading, refreshCurrentUser } = useProject();
-  const isAllowed = !!currentUser?.authenticated && (currentUser.appAccessAllowed ?? currentUser.domainAllowed);
+  const { pathname } = useLocation();
+  const isPackagingDatabaseRoute = pathname === "/packaging-cost-database";
+  const hasPricingAccess = !!currentUser?.authenticated && (currentUser.appAccessAllowed ?? currentUser.domainAllowed);
+  const hasPackagingDatabaseAccess = !!currentUser?.authenticated && (
+    currentUser.packagingDatabaseAccessAllowed ?? hasPricingAccess
+  );
+  const isAllowed = hasPricingAccess || hasPackagingDatabaseAccess;
 
   if (currentUserLoading && !currentUser) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
         <div className="rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm">
-          <div className="text-sm font-semibold text-zinc-950">Checking access...</div>
+          <div className="text-sm font-semibold text-zinc-950">Checkin access...</div>
           <div className="mt-1 text-xs text-zinc-500">Confirming your JDI Pricing login.</div>
         </div>
       </div>
@@ -24,7 +34,7 @@ function AuthGate({ children }: { children: ReactNode }) {
 
   if (!isAllowed) {
     const wrongDomain = currentUser?.authenticated && !currentUser.domainAllowed;
-    const pdfOnly = currentUser?.authenticated && currentUser.domainAllowed && currentUser.appAccessAllowed === false;
+    const pdfOnly = currentUser?.authenticated && currentUser.domainAllowed && !hasPricingAccess && !hasPackagingDatabaseAccess;
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-8">
         <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl overflow-hidden">
@@ -65,16 +75,30 @@ function AuthGate({ children }: { children: ReactNode }) {
     );
   }
 
+  if (!hasPricingAccess && hasPackagingDatabaseAccess && !isPackagingDatabaseRoute) {
+    return <Navigate to="/packaging-cost-database" replace />;
+  }
+
+  if (isPackagingDatabaseRoute && !hasPackagingDatabaseAccess) {
+    return <Navigate to="/" replace />;
+  }
+
   return <SectionRequiredProvider>{children}</SectionRequiredProvider>;
 }
 
 export default function App() {
+  const {pathname}=useLocation();
+  if(pathname==='/requirements-response')return <RequirementResponsePage/>;
   return (
     <AuthGate>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<PricingEntry />} />
+        <Route path="/pricing-mode" element={<PricingEntry chooser />} />
+        <Route path="/bulk" element={<BulkPricingPage />} />
+        <Route path="/customer-project" element={<Home />} />
         <Route path="/quote" element={<QuotePage />} />
         <Route path="/saved-quotes" element={<SavedQuotesPage />} />
+        <Route path="/packaging-cost-database" element={<PackagingCostDatabasePage />} />
       </Routes>
     </AuthGate>
   )

@@ -1,7 +1,14 @@
+import {assortmentActive,standardAssortment} from "./rawMaterialAssortment";
+import type {ProjectFormData} from "./types";
+import { BRANDS, type BrandId } from "./brands";
+export { BRANDS, type BrandId } from "./brands";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { MoqPricingRow } from "./ProjectContext";
-import { SummaryRow, SummaryTableRow, TestingRow } from "./types";
+import { PackagingLevel, SummaryRow, SummaryTableRow, TestingRow } from "./types";
+import { effectiveLeadTimeStartDate } from "./leadTime";
+import { calculatePriceAdjustmentAllocations } from "./projectCostRows";
+import { packagingLevelPpuOptions } from "./projectCostRows";
 
 // Resolve base path: Catalyst hosts at /app/, local dev serves from /
 const BASE = import.meta.env.BASE_URL ?? "/";
@@ -13,12 +20,7 @@ const LOGO_SRCS: Record<string, string> = {
 };
 
 // -- Brand definitions ---------------------------------------------------------
-export const BRANDS = [
-  { id: "jdi",         label: "JDI Distribution", accent: "#e8473f", phone: "+1 (877) 355 - 0695", email: "sales@jdidistribution.com", address1: "1967 Essex Ct", address2: "Redlands, CA 92373" },
-  { id: "brewglitter", label: "Brew Glitter",      accent: "#c0932b", phone: "+1 (877) 316 - 5913", email: "sales@brewglitter.com",    address1: "1967 Essex Ct", address2: "Redlands, CA 92373" },
-  { id: "bakell",      label: "Bakell",            accent: "#d6a431", phone: "+1 (800) 292 - 2137", email: "sales@bakell.com",         address1: "1967 Essex Ct", address2: "Redlands, CA 92373" },
-  { id: "pfg",         label: "Pro Foods Group",   accent: "#16aa54", phone: "+1 (833) 434 - 2549", email: "sales@profoods.com",       address1: "1967 Essex Ct", address2: "Redlands, CA 92373" },
-] as const;
+
 
 const cleanPhone = (value: string | undefined, fallback = "-") => {
   const phone = String(value ?? "").trim();
@@ -26,7 +28,7 @@ const cleanPhone = (value: string | undefined, fallback = "-") => {
   return phone.replace(/\D/g, "").replace(/^1/, "").replace(/0/g, "") === "" ? fallback : phone;
 };
 
-export type BrandId = typeof BRANDS[number]["id"];
+
 
 export interface CustomerInfo {
   customer:         string;
@@ -36,6 +38,7 @@ export interface CustomerInfo {
   email:            string;
   salesRep:         string;
   productName:      string;
+  productSku?:      string;
   productCategory:  string;
   projectOverview:  string;
   ltOverrides?:        string[];
@@ -77,14 +80,19 @@ type QuoteArgs = {
   adjustedRevenue?:  number;
   adjustedPPU?:      number;
   ppuDenominator?:   number;
+  ppuLevelId?:        string;
   leadTimeDaysOverride?: number;
   leadTimeWeeksOverride?: number;
   quoteIdOverride?:   string;
   pdfFileBaseName?:   string;
+  packagingLevels?:  PackagingLevel[];
+  rawMaterialIncluded?: boolean;
+  rawMaterialBaseUnits?: number;
   formData:         {
-    startDate: string; leadTimeBufferDays: string; ppuDenominator: string;
+    startDate: string; startDateManuallySet?: string; leadTimeBufferDays: string; ppuDenominator: string;
     outboundFee: string; outboundFeeMarkup: string; palletBuffer: string;
     unitWeight?: string; unitWeightUnit?: string;
+    rawMaterialAssortment?: string; rawMaterialProvider?: string;
     testingEnabled?: string; testingRows?: TestingRow[]; testingMarkup?: string; numSkus?: string;
     intakeFee?: string; intakeFeeMarkup?: string; numPallets?: string; numIntakePallets?: string;
   };
@@ -100,6 +108,13 @@ function fmtPPU(v: number): string {
     return v.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4 });
   }
   return v.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showsLineItemPpu(description: string): boolean {
+  const normalized = description.trim().toLowerCase();
+  return !normalized.startsWith("project setup")
+    && !normalized.startsWith("palletization")
+    && !normalized.includes("outbound staging");
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -175,10 +190,14 @@ function syntheticBaseRow(summaryRows: SummaryRow[], ppuDenominator: number): Mo
 
 // -- Core builder --------------------------------------------------------------
 async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: string; moqLabel: string; packLabel: string; leadTimeTable?: AutoTableSnapshot; pricingTable?: AutoTableSnapshot; overviewBox?: QuotePreview["overviewBox"] }[]> {
+  if(args.rawMaterialIncluded!==false&&(args.formData.rawMaterialProvider||'customer')!=='customer'&&assortmentActive(args.formData.rawMaterialAssortment)){
+    const quantities=args.rawMaterialBaseUnits!==undefined?[args.rawMaterialBaseUnits]:args.moqResults?.length?args.moqResults.map(r=>Number(r.moqRow.individualUnits)||Number(r.moqRow.moq)||0):[undefined];
+    for(const qty of quantities){const result=standardAssortment(args.formData as ProjectFormData,args.packagingLevels||[],undefined,qty);if(!result.complete)throw new Error('Complete the raw material assortment before generating a customer quote. '+result.errors.join(' '));}
+  }
   const { brandId, moqMargins, whatIfPpus = {}, summaryRows, summaryTableRows,
           deliveredQtys = [], primaryProductName = "", formData, customer,
-          overviewLineItems, adjustedRevenue, adjustedPPU, ppuDenominator: argPpuDenominator,
-          leadTimeDaysOverride, leadTimeWeeksOverride } = args;
+          overviewLineItems, adjustedRevenue, adjustedPPU, ppuDenominator: argPpuDenominator, ppuLevelId,
+          leadTimeDaysOverride, leadTimeWeeksOverride, packagingLevels = [] } = args;
   const moqResults = args.moqResults.length > 0
     ? args.moqResults
     : [syntheticBaseRow(summaryRows, parseFloat(formData.ppuDenominator) || 1)];
@@ -197,7 +216,8 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
   const leadTimeDays = Number.isFinite(leadTimeDaysOverride ?? NaN) && (leadTimeDaysOverride ?? 0) > 0
     ? leadTimeDaysOverride!
     : leadTimeWeeks * 5;
-  const startDate     = formData.startDate ? new Date(formData.startDate + "T00:00:00") : today;
+  const effectiveStartDate = effectiveLeadTimeStartDate(formData, today);
+  const startDate     = new Date(effectiveStartDate + "T00:00:00");
   const shipDate      = addBusinessDays(startDate, leadTimeDays);
 
   void primaryProductName; // used in line items below
@@ -210,6 +230,13 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
   const results: { doc: jsPDF; filename: string; moqLabel: string; packLabel: string; leadTimeTable?: AutoTableSnapshot; pricingTable?: AutoTableSnapshot; overviewBox?: QuotePreview["overviewBox"] }[] = [];
 
   for (const r of moqResults) {
+    const basePpuDenominator = argPpuDenominator ?? r.ppuDenominator;
+    const selectedPpuLevel = ppuLevelId
+      ? packagingLevelPpuOptions(packagingLevels, basePpuDenominator)
+        .find(option => option.id === ppuLevelId && option.quantity > 0)
+      : undefined;
+    const pdfPpuDenominator = selectedPpuLevel?.quantity ?? basePpuDenominator;
+    const pdfPpuLabel = selectedPpuLevel?.label || "Finished Units";
     const wiPpuStr   = whatIfPpus[r.moqRow.id];
     const wiPpu      = wiPpuStr !== undefined && wiPpuStr !== "" ? parseFloat(wiPpuStr) : 0;
     const marginStr  = moqMargins[r.moqRow.id] ?? "";
@@ -221,9 +248,7 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
     const totalRevenue = custPPU * r.ppuDenominator;
 
     const moqQty         = parseFloat(r.moqRow.moq || "0") || 0;
-    const primaryDelivQty = (deliveredQtys.length > 0 && deliveredQtys[0] > 0)
-      ? deliveredQtys[0]
-      : moqQty;
+    const primaryDelivQty = parseFloat(r.moqRow.individualUnits || "") || basePpuDenominator || moqQty;
     const totalPPU = custPPU;
 
     const doc   = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -379,6 +404,7 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
     const unitLabel  = formData.unitWeightUnit || "g";
     const overviewFields: [string, string][] = [
       ["PRODUCT NAME",               customer.productName || primaryProductName || "-"],
+      ["SKU",                        customer.productSku || "-"],
       ["PRODUCT CATEGORY",           customer.productCategory || "-"],
       [`UNIT / EA SIZE (${unitLabel.toUpperCase()})`, unitSizeG > 0 ? `${unitSizeG} ${unitLabel}` : "-"],
     ];
@@ -388,7 +414,7 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
       drawField(label, val, L, fy, colW);
     });
 
-    // -- Packaging breakdown - single line with arrows (right column) --
+    // Customer overview excludes internal packaging actions and departments.
     const overviewSummary = (customer.projectOverview || "")
       .replace(/^\s*project\s+overview\s*:?\s*/i, "")
       .trim();
@@ -413,6 +439,9 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
 
     const body: string[][] = [];
     let renderedLineTotal: number | null = null;
+    const linePpuDenominator = pdfPpuDenominator;
+    const linePpu = (total: number) => linePpuDenominator > 0 ? total / linePpuDenominator : total;
+    const selectedQtyText = linePpuDenominator > 0 ? Math.round(linePpuDenominator).toLocaleString() : "-";
 
     if (overviewLineItems && overviewLineItems.length > 0) {
       // Use pre-computed Overview line items from QuotePage
@@ -421,18 +450,32 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
         const lineTotal = pdfItems.reduce((sum, item) => sum + item.total, 0);
         const delta = adjustedRevenue - lineTotal;
         if (Math.abs(delta) >= 0.005) {
-          const targetIdx = pdfItems.findIndex(item => item.desc.toLowerCase().includes("product filling"));
-          const fallbackIdx = pdfItems.reduce((bestIdx, item, idx) =>
-            item.total > (pdfItems[bestIdx]?.total ?? -Infinity) ? idx : bestIdx, 0);
-          const idx = targetIdx >= 0 ? targetIdx : fallbackIdx;
-          if (pdfItems[idx]) pdfItems[idx].total += delta;
+          const allocations = calculatePriceAdjustmentAllocations(
+            pdfItems.map(item => ({
+              label: item.desc,
+              sellingPrice: item.total,
+              isFirstPackaging: item.desc.toLowerCase().includes("product filling"),
+            })),
+            delta,
+          );
+          allocations.forEach(({ index, amount }) => {
+            pdfItems[index].total = Math.max(0.01, pdfItems[index].total + amount);
+          });
         }
       }
       renderedLineTotal = pdfItems.reduce((sum, item) => sum + item.total, 0);
       for (const item of pdfItems) {
-        const qtyStr = item.qty != null ? Math.round(item.qty).toLocaleString() : "-";
-        const ppu    = item.qty && item.qty > 0 ? item.total / item.qty : item.total;
-        body.push([item.desc, qtyStr, fmtPPU(ppu), fmt(item.total)]);
+        const showsPpu = showsLineItemPpu(item.desc);
+        // Keep costing/price allocation on the original rows. Only the customer-facing
+        // material description and delivered quantity change; intake includes overage.
+        const isMaterial = /^materials?(?:\s*-\s*total)?$/i.test(item.desc.trim());
+        const description = isMaterial
+          ? `Product Filling, Handling & Intake (receiving, inspection, staging) - ${customer.productName || primaryProductName || "Product"}`
+          : item.desc;
+        const deliveredUnits = primaryDelivQty;
+        const qty = isMaterial ? deliveredUnits : item.qty;
+        const qtyStr = qty != null ? Math.round(qty).toLocaleString() : "-";
+        body.push([description, qtyStr, showsPpu ? fmtPPU(linePpu(item.total)) : "-", fmt(item.total)]);
       }
     } else {
       // Fallback: build from summaryRows (legacy path)
@@ -450,32 +493,31 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
       const primaryCol = colItems[0];
 
       if (setupRow) {
-        body.push(["Project Setup, Line Dial-In & Quality Assurance", "1", fmtPPU(setupRow.customerPrice), fmt(setupRow.customerPrice)]);
+        body.push(["Project Setup, Line Dial-In & Quality Assurance", "1", "-", fmt(setupRow.customerPrice)]);
       }
       {
         const matCx     = materialRow?.customerPrice ?? 0;
         const primCx    = primaryCol?.totalPrice ?? 0;
         const combTotal = matCx + primCx;
         const combDeliv = primaryDelivQty > 0 ? primaryDelivQty : 1;
-        const combPPU   = combDeliv > 0 ? combTotal / combDeliv : 0;
-        const primName  = primaryCol?.label || customer.productName || primaryProductName || "Primary Fill";
-        body.push([`Product Filling, Handling & Intake - ${primName}`, Math.round(combDeliv).toLocaleString(), fmtPPU(combPPU), fmt(combTotal)]);
+        const primName  = customer.productName || primaryProductName || primaryCol?.label || "Product";
+        body.push([`Product Filling, Handling & Intake (receiving, inspection, staging) - ${primName}`, Math.round(combDeliv).toLocaleString(), fmtPPU(linePpu(combTotal)), fmt(combTotal)]);
       }
       const testingSTRs = summaryTableRows.filter(str => str.label.toLowerCase().startsWith("testing -"));
       const nSkus = parseInt(formData.numSkus ?? "1", 10) || 1;
       for (const t of testingSTRs) {
         const cx = t.totalPrice ?? 0;
-        body.push([`Testing & Documentation - ${t.label.replace(/^testing\s*[--]\s*/i, "")}`, `${nSkus} SKUs`, fmtPPU(nSkus > 0 ? cx / nSkus : 0), fmt(cx)]);
+        body.push([`Testing & Documentation - ${t.label.replace(/^testing\s*[--]\s*/i, "")}`, `${nSkus} SKUs`, fmtPPU(linePpu(cx)), fmt(cx)]);
       }
-      colItems.slice(1).forEach((col) => {
-        const delivQty = col.totalUnits ?? 0;
+      colItems.slice(1).forEach((col, index) => {
+        const delivQty = deliveredQtys[index + 1] ?? col.totalUnits ?? 0;
         const totalPrice = col.totalPrice ?? 0;
-        body.push([`${col.label} - Total`, delivQty > 0 ? Math.round(delivQty).toLocaleString() : "-", fmtPPU(delivQty > 0 ? totalPrice / delivQty : 0), fmt(totalPrice)]);
+        body.push([`${col.label} - Total`, delivQty > 0 ? Math.round(delivQty).toLocaleString() : "-", fmtPPU(linePpu(totalPrice)), fmt(totalPrice)]);
       });
       if (palletRow) {
         const nPal  = palletSTR?.totalUnits != null ? Math.round(palletSTR.totalUnits) : 0;
         const palCx = palletRow.customerPrice;
-        body.push(["Palletization & Outbound Staging", nPal > 0 ? String(nPal) : "-", fmtPPU(nPal > 0 ? palCx / nPal : 0), fmt(palCx)]);
+        body.push(["Palletization & Outbound Staging", nPal > 0 ? String(nPal) : "-", "-", fmt(palCx)]);
       }
     }
 
@@ -485,28 +527,36 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
       body.forEach((row, ri) => {
         const rowOv = liOv[ri];
         if (!rowOv) return;
-        rowOv.forEach((val, ci) => { if (val !== null && val !== undefined && val !== "") row[ci] = val; });
+        rowOv.forEach((val, ci) => { if (ci === 0 && val !== null && val !== undefined && val !== "") row[ci] = val; });
       });
     }
 
     // Totals row
-    const finalDenom    = argPpuDenominator ?? r.ppuDenominator;
+    const finalDenom    = linePpuDenominator;
     const finalRevenue  = adjustedRevenue ?? renderedLineTotal ?? totalRevenue;
-    const finalPPU      = adjustedPPU ?? (finalDenom > 0 ? finalRevenue / finalDenom : totalPPU);
-    const totalsRowOv   = liOv[body.length];
-    const totalsTotal   = (totalsRowOv?.[3] && totalsRowOv[3] !== "") ? totalsRowOv[3] : fmt(finalRevenue);
-    body.push(["TOTALS", "", fmtPPU(finalPPU), totalsTotal]);
+    const finalPPU      = selectedPpuLevel
+      ? (finalDenom > 0 ? finalRevenue / finalDenom : totalPPU)
+      : adjustedPPU ?? (finalDenom > 0 ? finalRevenue / finalDenom : totalPPU);
+    const totalsTotal = fmt(finalRevenue);
+    body.push(["TOTALS", selectedPpuLevel ? selectedQtyText : "", fmtPPU(finalPPU), totalsTotal]);
     const totalsIdx = body.length - 1;
 
     // Estimate full table height: header (8mm) + each row (~8mm each, some wrap to 2 lines)
     // + section label (10mm) - force new page if it won't all fit
     sectionLabel("Pricing Breakdown", L, y);
     y += 4;
+    const pricingBasisNote = `PPU basis: ${selectedQtyText} ${pdfPpuLabel}. Quantities show each line item's actual count.`;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.4);
+    doc.setTextColor(...gray);
+    const pricingBasisLines = doc.splitTextToSize(pricingBasisNote, W);
+    doc.text(pricingBasisLines, L, y);
+    y += pricingBasisLines.length * 2.6 + 2;
 
     const compactPricing = body.length > 7;
     autoTable(doc, {
       startY: y, margin: { left: L, right: L },
-      head: [["Description", "Quantity", "Unit Price", "Total"]],
+      head: [["Description", "Quantity", `Unit Price / ${pdfPpuLabel}`, "Total"]],
       body,
       styles: {
         font: "helvetica", fontSize: compactPricing ? 6.7 : 7.2,
@@ -637,7 +687,7 @@ async function buildDocs(args: QuoteArgs): Promise<{ doc: jsPDF; filename: strin
       ? moqResults.map(m => m.moqRow.moq || "0").join("-")
       : String(Math.round(primaryDelivQty) || r.moqRow.moq || "0");
     const generatedPdfBaseName = args.pdfFileBaseName
-      || [unitsOrMoq, `${formData.unitWeight || "0"}${formData.unitWeightUnit || "g"}`, customer.productName || primaryProductName || "Product", customer.customer || "Company", dateStr].join("_");
+      || [customer.productName || primaryProductName || "Product", customer.productSku || "", unitsOrMoq, `${formData.unitWeight || "0"}${formData.unitWeightUnit || "g"}`, customer.customer || "Company", dateStr].filter(Boolean).join("_");
     const filename = clean(generatedPdfBaseName) + ".pdf";
     console.log("[PDF] filename:", filename);
 
@@ -673,6 +723,8 @@ export interface CustomQtyQuoteArgs {
   summaryRows:      SummaryRow[];
   summaryTableRows: SummaryTableRow[];
   formData:         QuoteArgs["formData"];
+  packagingLevels?: PackagingLevel[];
+  rawMaterialIncluded?: boolean;
   customer:         CustomerInfo;
 }
 
@@ -709,6 +761,9 @@ export async function buildCustomQtyPreview(args: CustomQtyQuoteArgs): Promise<Q
     summaryTableRows,
     formData,
     customer,
+    packagingLevels:args.packagingLevels,
+    rawMaterialIncluded:args.rawMaterialIncluded,
+    rawMaterialBaseUnits:qty,
   });
 
   const { doc, filename, moqLabel, packLabel, leadTimeTable, pricingTable, overviewBox } = docs[0];

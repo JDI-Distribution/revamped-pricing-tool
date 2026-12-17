@@ -1,3 +1,9 @@
+import {applySequentialOverages} from "./quantityMath";
+import {assortmentActive, standardAssortment} from "./rawMaterialAssortment";
+import {addAssortmentWorksheet} from "./assortmentWorkbook";
+import type {PackagingLevel} from "./types";
+import { calculateDistributionCharges } from "./distributionCharges";
+import { addDistributionChargesWorksheet } from "./distributionWorkbook";
 import ExcelJS from "exceljs";
 import { ProjectFormData, SummaryRow } from "./types";
 import { MoqPricingRow } from "./ProjectContext";
@@ -29,19 +35,25 @@ function colByLevel(columns: Column[], level: string): Column | undefined {
 
 export interface XlsxExportArgs {
   formData:            ProjectFormData;
+  packagingLevels?: PackagingLevel[];
+  rawMaterialWasteRates?: number[];
   allMoqResults:       MoqPricingRow[];
   perMoqSummaryRows:   Map<number, SummaryRow[]>;
   columns:             Column[];           // raw (base) columns from ProjectContext
   customer:            CustomerInfo;
   selectedBrand:       BrandId;
-  moqMargins:          Record<number, string>;
+  moqMargins:          Record<number, string>; // legacy caller compatibility
+  whatIfPpus?:         Record<number, string>;
+  adjustedRevenue?:    number;
+  projectCost?:        number;
+  projectRows?:        Array<{ label: string; sellingPrice: number; ourCost: number }>;
   selectedMoq:         MoqPricingRow;     // the MOQ the user chose in the selection modal
   primaryProductName?: string;            // first packaging summary row type name
   primaryDelivQty?:    number;            // primary delivered qty (for filename)
 }
 
 export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
-  const { formData, allMoqResults, perMoqSummaryRows, columns, customer, moqMargins, selectedMoq,
+  const { formData, allMoqResults, perMoqSummaryRows, columns, customer, selectedMoq,
           primaryProductName = "", primaryDelivQty = 0 } = args;
 
   // 1. Fetch the template from /app/costing_template.xlsx
@@ -86,7 +98,7 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
   set("H7",  n(formData.unitWeight));                              // Unit size (g)
   set("H8",  moqPack > 0 ? moqPack : 24);                          // Units per inner
   set("H9",  firstMoq ? n(firstMoq.moqRow.innersPerMaster) : 0);  // Inners per master
-  set("H10", n(formData.setupFeeCustomer));                        // Setup + QA fee (customer)
+  set("H10", n(formData.setupFeeOur));                        // Setup + QA fee (customer)
   set("H12", moqQty || n(formData.ppuDenominator));               // PPU Denominator
 
   set("H27", n(formData.leadTimeBufferDays));                    // Lead time buffer (days)
@@ -100,9 +112,13 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
   }
 
   // H39: Landed price per lb - template has 4.18, not directly in our formData.
-  // We can derive it: costPerGram * 453.592 (g/lb). If zero, leave template default.
-  const landedPricePerLb = n(formData.costPerGram) * 453.592;
-  if (landedPricePerLb > 0) set("H39", landedPricePerLb);
+  // Derived from the active material mode, including an explicit zero.
+  const tierForm={...formData,...(firstMoq?.moqRow.costPerGram!==undefined&&firstMoq.moqRow.costPerGram!==''?{rawMaterialRateOverride:firstMoq.moqRow.costPerGram}:{})};
+  const assortmentBase=assortmentActive(formData.rawMaterialAssortment)?standardAssortment(tierForm,args.packagingLevels||[],undefined,n(firstMoq?.moqRow.individualUnits)||moqQty):null;
+  const assortment=assortmentBase?standardAssortment(tierForm,args.packagingLevels||[],applySequentialOverages(assortmentBase.chargeableGrams,args.rawMaterialWasteRates||[]),n(firstMoq?.moqRow.individualUnits)||moqQty):null;
+  const effectiveRawRate=(formData.rawMaterialProvider||'customer')==='customer'?0:assortment?(assortment.chargeableGrams>0?assortment.knownCost/assortment.chargeableGrams:assortment.effectiveRate):n(formData.costPerGram);
+  const landedPricePerLb = effectiveRawRate * 453.592;
+  if (landedPricePerLb >= 0) set("H39", landedPricePerLb);
 
   set("H44", moqQty || n(col1?.units || formData.ppuDenominator)); // Units (same as H5)
   set("H45", moqPack > 0 ? moqPack : 24);                         // Units per case pack
@@ -114,14 +130,15 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
   // K6 = # of Product SKUs (template uses K6, not K5 for SKUs based on inspection)
   set("K6",  n(formData.numSkus));                               // # of Product SKUs
   set("K7",  (formData.testingRows ?? []).reduce((sum, r) => sum + (r.cost ?? 0), 0)); // Total testing cost / SKU
-  set("K9",  n(formData.costPerGram));                           // Cost per gram
-  set("K10", n(formData.leftOverInventoryCost));                 // Left over inventory cost
+  if(assortment)set("J9", "Allocated raw material cost / g (includes sample mix)");
+  set("K9",  effectiveRawRate);                           // Cost per gram
+  set("K10", 0);                 // Left over inventory cost
   set("K11", n(formData.leftOverInventoryAbsorb) / 100);         // Left over inventory absorb %
 
   // Markup section (rows 17-19)
-  set("K17", n(formData.intakeFeeMarkup) / 100);                 // Intake fee markup %
-  set("K18", n(formData.testingMarkup) / 100);                   // Testing markup %
-  set("K19", n(formData.rawMaterialMarkup) / 100);               // Raw material markup %
+  set("K17", 0);                 // Intake fee markup %
+  set("K18", 0);                   // Testing markup %
+  set("K19", 0);               // Raw material markup %
 
   // -- M/N: Packaging 1 (Individual Units) inputs ---------------------------
   if (col1) {
@@ -137,8 +154,8 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
     set("N12", n(col1.rows?.["Working Days"]) || 5);
     // Markup rows
     set("N17", n(col1.efficiency) / 100);                        // Efficiency buffer %
-    set("N18", n(col1.labor) / 100);                             // Labor cost markup %
-    set("N19", n(col1.unitCost) / 100);                          // Cost per unit markup %
+    set("N18", 0);                             // Labor cost markup %
+    set("N19", 0);                          // Cost per unit markup %
   }
 
   // -- P/Q: Packaging 2 (Final Kit Units) inputs ----------------------------
@@ -155,8 +172,8 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
     set("Q12", n(col2.rows?.["Hrs / Shift"]));
     set("Q13", n(col2.rows?.["Working Days"]) || 5);
     set("Q17", n(col2.efficiency) / 100);
-    set("Q18", n(col2.labor) / 100);
-    set("Q19", n(col2.unitCost) / 100);
+    set("Q18", 0);
+    set("Q19", 0);
   }
 
   // -- S/T: Packout 1 - Inners inputs ---------------------------------------
@@ -170,8 +187,8 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
     set("T9",  n(col3.rows?.["Hrs / Shift"]));
     set("T10", n(col3.rows?.["Working Days"]) || 5);
     set("T17", n(col3.efficiency) / 100);
-    set("T18", n(col3.labor) / 100);
-    set("T19", n(col3.unitCost) / 100);
+    set("T18", 0);
+    set("T19", 0);
   }
 
   // -- V/W: Packout 2 - Shippers inputs -------------------------------------
@@ -185,8 +202,8 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
     set("W9",  n(col4.rows?.["Hrs / Shift"]));
     set("W10", n(col4.rows?.["Working Days"]) || 5);
     set("W17", n(col4.efficiency) / 100);
-    set("W18", n(col4.labor) / 100);
-    set("W19", n(col4.unitCost) / 100);
+    set("W18", 0);
+    set("W19", 0);
   }
 
   // -- Y/Z: Packout 3 - Pallets & Outbound inputs ---------------------------
@@ -195,23 +212,63 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
   const moqSRows    = perMoqSummaryRows.get(firstMoq?.moqRow.id ?? -1) ?? [];
   const palletSRow  = moqSRows.find(r => r.label === "Pallets & Fees");
   const outFeeXlsx  = n(formData.outboundFee);
+  const distributionUnits = n(firstMoq?.moqRow.individualUnits) || moqQty || n(formData.ppuDenominator);
+  const distributionCharges = calculateDistributionCharges(formData.distributionCharges, distributionUnits);
+  const includedChargeCost = distributionCharges.filter(charge => !charge.separateLineItem).reduce((sum, charge) => sum + charge.ourCost, 0);
   const palletCount = (palletSRow && outFeeXlsx > 0)
-    ? Math.round(palletSRow.ourCosts / outFeeXlsx)
+    ? Math.round((palletSRow.ourCosts - includedChargeCost) / outFeeXlsx)
     : 0;
   set("Z4",  palletCount);
-  set("Z17", n(formData.outboundFeeMarkup) / 100);               // Outbound fee markup %
+  set("Z17", 0);               // Outbound fee markup %
   set("Z18", n(formData.palletBuffer) || 1);                     // Added pallets buffer
 
   // -- C61: What If - Lowered Sale Price (customer PPU from selected MOQ) --
   if (firstMoq) {
-    const marginStr = moqMargins[firstMoq.moqRow.id] ?? "";
-    const marginVal = parseFloat(marginStr);
-    const hasMargin = marginStr !== "" && !isNaN(marginVal) && marginVal < 100;
-    const adjPPU    = hasMargin ? firstMoq.ppuCost / (1 - marginVal / 100) : firstMoq.ppu;
+    const rawPpu = args.whatIfPpus?.[firstMoq.moqRow.id] ?? args.whatIfPpus?.[0];
+    const sellPpu = Number(rawPpu);
+    const adjPPU = args.adjustedRevenue !== undefined && distributionUnits > 0
+      ? args.adjustedRevenue / distributionUnits
+      : Number.isFinite(sellPpu) && sellPpu > 0 ? sellPpu : firstMoq.ppuCost;
     if (adjPPU > 0) set("C61", adjPPU);
   }
 
+  // Keep the fixed costing template and add an auditable charge worksheet.
+  const exportedCharges = addDistributionChargesWorksheet(wb, formData.distributionCharges, distributionUnits);
+  if (exportedCharges.length) {
+    const lastChargeRow = exportedCharges.length + 1;
+    for (const [address, column] of [["C56", "G"], ["D56", "F"]] as const) {
+      const cell = ws.getCell(address);
+      const existing = cell.value;
+      const formula = existing && typeof existing === "object" && "formula" in existing ? existing.formula : String(existing || 0);
+      cell.value = { formula: `(${formula})+SUM('Distribution Charges'!${column}2:${column}${lastChargeRow})` };
+    }
+  }
+
+  // Legacy template cells stay neutral and are hidden, preserving formula references.
+  for (const address of ["K17", "K18", "K19", "N18", "N19", "Q18", "Q19", "T18", "T19", "W18", "W19", "Z17"]) set(address, 0);
+  ws.eachRow(row => row.eachCell(cell => {
+    if (typeof cell.value === "string" && /mark\s*up|\bmkp\b/i.test(cell.value)) cell.value = null;
+  }));
+  // Align the template summary to the same cost/price rows used by the app and PDF.
+  if (args.projectRows) {
+    const rows = args.projectRows.length <= 7 ? args.projectRows : [
+      ...args.projectRows.slice(0, 6),
+      args.projectRows.slice(6).reduce((total, row) => ({ label: "Other project costs", sellingPrice: total.sellingPrice + row.sellingPrice, ourCost: total.ourCost + row.ourCost }), { label: "Other project costs", sellingPrice: 0, ourCost: 0 }),
+    ];
+    for (let index = 0; index < 7; index++) {
+      const row = rows[index];
+      set(`B${50 + index}`, row?.label ?? "");
+      set(`C${50 + index}`, row?.sellingPrice ?? 0);
+      set(`D${50 + index}`, row?.ourCost ?? 0);
+    }
+  }
+  set("H22", n(formData.setupFeeOur));
+  ws.getCell("C45").value = { formula: "H22" };
+  if (args.projectCost !== undefined) set("D57", args.projectCost);
+  if (args.adjustedRevenue !== undefined) set("C57", args.adjustedRevenue);
+
   // 4. Generate and download
+  if(assortment&&(formData.rawMaterialProvider||'customer')!=='customer')addAssortmentWorksheet(wb,assortment);
   const buffer = await wb.xlsx.writeBuffer();
   const blob   = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   const url    = URL.createObjectURL(blob);
@@ -224,11 +281,13 @@ export async function generateQuoteXLSX(args: XlsxExportArgs): Promise<void> {
     : (firstMoq?.moqRow.moq || formData.ppuDenominator || "0");
   a.href         = url;
   a.download     = [
-    safeStr(customer.customer || "Customer"),
     safeStr(primaryProductName || customer.productName || "Quote"),
+    customer.productSku ? safeStr(customer.productSku) : "",
     units,
+    safeStr(`${formData.unitWeight || "0"}${formData.unitWeightUnit || "g"}`),
+    safeStr(customer.customer || "Customer"),
     dateStr,
-  ].join("_") + ".xlsx";
+  ].filter(Boolean).join("_") + ".xlsx";
   a.click();
   URL.revokeObjectURL(url);
 }

@@ -1,3 +1,4 @@
+import {WorksheetTable,TextInput,ActionButton} from "@/components/design-system/controls";
 import { useState, useEffect, useCallback } from "react";
 import { X, Check } from "lucide-react";
 import { useProject } from "@/lib/ProjectContext";
@@ -153,9 +154,9 @@ export default function MarginCalculator({ open, onClose, onApply }: Props) {
             <h2 className="text-sm font-bold text-zinc-950">Margin Calculator</h2>
             <p className="text-[0.65rem] text-zinc-600 mt-0.5">Adjust pricing across all MOQ configurations</p>
           </div>
-          <button type="button" onClick={onClose} className="text-zinc-600 hover:text-zinc-800 transition-colors mt-0.5">
+          <ActionButton type="button" onClick={onClose} className="text-zinc-600 hover:text-zinc-800 transition-colors mt-0.5">
             <X size={18} />
-          </button>
+          </ActionButton>
         </div>
 
         {/* -- Scrollable body -- */}
@@ -165,7 +166,7 @@ export default function MarginCalculator({ open, onClose, onApply }: Props) {
           <div className="px-5 pt-4 pb-2">
             <p className="text-[0.6rem] font-bold uppercase tracking-widest text-zinc-600 mb-2">MOQ Overview</p>
             <div className="border border-gray-100 rounded-lg overflow-hidden">
-              <table className="w-full text-xs border-collapse">
+              <WorksheetTable className="w-full text-xs border-collapse">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
                     <th className="py-2 px-2 text-left text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider">MOQ</th>
@@ -200,7 +201,7 @@ export default function MarginCalculator({ open, onClose, onApply }: Props) {
                     <tr><td colSpan={6} className="py-6 text-center text-xs text-zinc-600 italic">No MOQ data - fill in project details first</td></tr>
                   )}
                 </tbody>
-              </table>
+              </WorksheetTable>
             </div>
           </div>
 
@@ -210,30 +211,30 @@ export default function MarginCalculator({ open, onClose, onApply }: Props) {
             <div className="border border-gray-100 rounded-lg p-3 space-y-3">
               {/* Mode toggle */}
               <div className="flex gap-1 p-1 bg-gray-100 rounded-lg">
-                <button
+                <ActionButton
 type="button"                   onClick={() => setGlobalMode("margin")}
                   className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${globalMode === "margin" ? "bg-white text-zinc-950 shadow-sm" : "text-zinc-600 hover:text-zinc-800"}`}
                 >
                   Set by Margin %
-                </button>
-                <button
+                </ActionButton>
+                <ActionButton
 type="button"                   onClick={() => setGlobalMode("multiplier")}
                   className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${globalMode === "multiplier" ? "bg-white text-zinc-950 shadow-sm" : "text-zinc-600 hover:text-zinc-800"}`}
                 >
                   Set by PPU Multiplier
-                </button>
+                </ActionButton>
               </div>
 
               {globalMode === "margin" ? (
                 <div className="flex items-center gap-2">
-                  <input
+                  <TextInput
                     type="range" min={0} max={99} step={0.5}
                     value={parseFloat(globalMargin) || 0}
                     onChange={(e) => pushGlobalMargin(e.target.value)}
                     className="flex-1 accent-[#e8473f]"
                   />
                   <div className="flex items-center">
-                    <input
+                    <TextInput
                       type="number" value={globalMargin}
                       onChange={(e) => pushGlobalMargin(e.target.value)}
                       placeholder="66.6"
@@ -241,18 +242,18 @@ type="button"                   onClick={() => setGlobalMode("multiplier")}
                     />
                     <span className="h-8 px-2 flex items-center text-xs text-zinc-600 border border-l-0 border-amber-200 bg-amber-50/50 rounded-r">%</span>
                   </div>
-                  <button type="button" onClick={resetAll} className="h-8 px-3 text-xs font-semibold text-zinc-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap">Reset</button>
+                  <ActionButton type="button" onClick={resetAll} className="h-8 px-3 text-xs font-semibold text-zinc-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap">Reset</ActionButton>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <input
+                  <TextInput
                     type="range" min={1} max={10} step={0.1}
                     value={parseFloat(globalMult) || 1}
                     onChange={(e) => pushGlobalMult(e.target.value)}
                     className="flex-1 accent-[#e8473f]"
                   />
                   <div className="flex items-center">
-                    <input
+                    <TextInput
                       type="number" value={globalMult}
                       onChange={(e) => pushGlobalMult(e.target.value)}
                       placeholder="3.0"
@@ -260,7 +261,7 @@ type="button"                   onClick={() => setGlobalMode("multiplier")}
                     />
                     <span className="h-8 px-2 flex items-center text-xs text-zinc-600 border border-l-0 border-amber-200 bg-amber-50/50 rounded-r">x</span>
                   </div>
-                  <button type="button" onClick={resetAll} className="h-8 px-3 text-xs font-semibold text-zinc-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap">Reset</button>
+                  <ActionButton type="button" onClick={resetAll} className="h-8 px-3 text-xs font-semibold text-zinc-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap">Reset</ActionButton>
                 </div>
               )}
             </div>
@@ -365,7 +366,7 @@ type="button"                   onClick={() => setGlobalMode("multiplier")}
                             <span className="text-[0.6rem] text-zinc-600 w-14 shrink-0">Current</span>
                             <div className="flex-1 h-5 bg-gray-100 rounded overflow-hidden">
                               <div
-                                className="h-full bg-gray-400 rounded transition-all duration-300"
+                                className="h-full bg-gray-400 rounded transition-[color,background-color,border-color,box-shadow] duration-300"
                                 style={{ width: `${Math.round((origActiveRev / barMax) * 100)}%` }}
                               />
                             </div>
@@ -376,7 +377,7 @@ type="button"                   onClick={() => setGlobalMode("multiplier")}
                             <span className="text-[0.6rem] text-zinc-600 w-14 shrink-0">Adjusted</span>
                             <div className="flex-1 h-5 bg-gray-100 rounded overflow-hidden">
                               <div
-                                className="h-full bg-[#e8473f] rounded transition-all duration-300"
+                                className="h-full bg-[#e8473f] rounded transition-[color,background-color,border-color,box-shadow] duration-300"
                                 style={{ width: `${Math.round((adjActiveRev / barMax) * 100)}%` }}
                               />
                             </div>
@@ -469,7 +470,7 @@ type="button"                   onClick={() => setGlobalMode("multiplier")}
                       <p className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-1">PPU</p>
                       <div className="flex items-center">
                         <span className="h-8 px-2 flex items-center text-xs text-zinc-600 border border-r-0 border-amber-200 bg-amber-50/50 rounded-l">$</span>
-                        <input
+                        <TextInput
                           type="number"
                           value={ppuDisplay}
                           placeholder={r.ppu > 0 ? r.ppu.toFixed(2) : "0.00"}
@@ -485,7 +486,7 @@ type="button"                   onClick={() => setGlobalMode("multiplier")}
                     <div>
                       <p className="text-[0.6rem] font-semibold text-zinc-600 uppercase tracking-wider mb-1">Margin %</p>
                       <div className="flex items-center">
-                        <input
+                        <TextInput
                           type="number"
                           value={marginDisplay}
                           placeholder={r.marginPct > 0 ? r.marginPct.toFixed(1) : "0.0"}
@@ -512,7 +513,7 @@ type="button"                   onClick={() => setGlobalMode("multiplier")}
                       )}
                     </span>
                     {isActive && (
-                      <button
+                      <ActionButton
 type="button"                         onClick={() => {
                           onApply(r.moqRow.id, adjPpu);
                           showToast("Applied to quote");
@@ -520,7 +521,7 @@ type="button"                         onClick={() => {
                         className="h-6 px-2.5 text-[0.65rem] font-semibold text-white bg-[#e8473f] hover:bg-[#d43f37] rounded-lg transition-colors"
                       >
                         Apply to Quote
-                      </button>
+                      </ActionButton>
                     )}
                   </div>
                 </div>

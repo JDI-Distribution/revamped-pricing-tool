@@ -1,3 +1,4 @@
+import {ActionButton} from "@/components/design-system/controls";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
 type RequiredState = Record<string, boolean>; // sectionId -> true means "not required"
@@ -37,21 +38,23 @@ export function RequiredToggle({ sectionId }: { sectionId: string }) {
   const { notRequired, toggle } = useSectionRequired();
   const isNotRequired = !!notRequired[sectionId];
   return (
-    <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden text-[0.6rem] font-semibold ml-2 shrink-0">
-      <button
+    <div className="required-toggle inline-flex flex shrink-0 items-center gap-1 bg-zinc-100 p-0.5 text-[0.65rem] font-medium">
+      <ActionButton tone="text"
         type="button"
         onClick={() => !isNotRequired || toggle(sectionId)}
-        className={`px-3 py-1 transition-colors ${!isNotRequired ? "bg-gray-800 text-white" : "text-zinc-600 hover:text-zinc-700"}`}
+        aria-pressed={!isNotRequired}
+        className={`rounded-none border-b-2 px-3 py-1 ${!isNotRequired ? "border-[#e8473f] bg-white text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-900"}`}
       >
         Required
-      </button>
-      <button
+      </ActionButton>
+      <ActionButton tone="text"
         type="button"
         onClick={() => isNotRequired || toggle(sectionId)}
-        className={`px-3 py-1 transition-colors ${isNotRequired ? "bg-gray-400 text-white" : "text-zinc-600 hover:text-zinc-700"}`}
+        aria-pressed={isNotRequired}
+        className={`rounded-none border-b-2 px-3 py-1 ${isNotRequired ? "border-[#e8473f] bg-white text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-900"}`}
       >
         Not Required
-      </button>
+      </ActionButton>
     </div>
   );
 }

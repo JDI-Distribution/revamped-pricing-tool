@@ -1,10 +1,14 @@
+import {useUnsavedChanges} from "@/lib/UnsavedChanges";
+import {TextInput} from "@/components/design-system/controls";
+import {readQuoteNames} from "@/lib/quoteReads";
 import { useState, useEffect } from "react";
 import { Copy, Sparkles, Search, Check, AlertCircle } from "lucide-react";
 import { useProject } from "@/lib/ProjectContext";
-import { MoqRow, Column, ProjectFormData } from "@/lib/types";
+import { MoqRow, Column, PackagingLevel, ProjectFormData } from "@/lib/types";
 import { CustomerInfo, BrandId } from "@/lib/generateQuotePDF";
+import { apiUrl } from "@/lib/api";
 
-const BASE = "https://jdi-pricing-tool-914416811.development.catalystserverless.com/server/quotes-api/quotes";
+const BASE = apiUrl("/quotes");
 
 interface QuoteListItem {
   id: string;
@@ -19,6 +23,8 @@ interface QuoteDetail {
   formData: ProjectFormData;
   customer?: CustomerInfo;
   selectedBrand?: BrandId;
+  packagingLevels?: PackagingLevel[];
+  selectedPpuLevelId?: string;
 }
 
 function parseQuoteData(raw: unknown): QuoteDetail | null {
@@ -46,6 +52,8 @@ export interface CrmParams {
   phone:       string | null;
   salesRep:    string | null;
   crmDealId:   string | null;
+  crmDealName: string | null;
+  crmAccountId: string | null;
   crmContactId: string | null;
   customerId:  string | null;
 }
@@ -58,7 +66,8 @@ interface CrmStartModalProps {
 const cardCls = "flex-1 bg-white rounded-lg shadow-md border-2 border-gray-100 hover:border-amber-400 transition-colors p-6 flex flex-col items-center text-center cursor-pointer";
 
 export default function CrmStartModal({ crmParams, onComplete }: CrmStartModalProps) {
-  const { setCustomer, setCrmAccountId, setCrmContactId, loadQuoteState, clearSave, setQuoteApproval } = useProject();
+  const { setCustomer, setCrmAccountId, setCrmDealId, setCrmDealName, setCrmContactId, loadQuoteState, resetQuoteState } = useProject();
+  const {confirmLoss}=useUnsavedChanges();
   const [step, setStep] = useState<"start" | "browse">("start");
   const [quotes, setQuotes] = useState<QuoteListItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -81,9 +90,7 @@ export default function CrmStartModal({ crmParams, onComplete }: CrmStartModalPr
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(BASE);
-      if (!res.ok) throw new Error(`Server error ${res.status}`);
-      const data: QuoteListItem[] = await res.json();
+      const data=await readQuoteNames();
       const sorted = data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
       setQuotes(sorted);
     } catch (err) {
@@ -98,22 +105,19 @@ export default function CrmStartModal({ crmParams, onComplete }: CrmStartModalPr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
-  const handleStartFromScratch = () => {
-    clearSave();
-    setQuoteApproval({
-      status: "Draft",
-      decidedAt: "",
-      decidedBy: "",
-      decidedByEmail: "",
-      decidedByCrmUserId: "",
-    });
+  const handleStartFromScratch = async () => {
+    if(!await confirmLoss())return;
+    resetQuoteState();
     setCustomer(applyCrmInfo);
-    if (crmParams.crmDealId) setCrmAccountId(crmParams.crmDealId);
+    setCrmDealId(crmParams.crmDealId || "");
+    setCrmDealName(crmParams.crmDealName || "");
+    setCrmAccountId(crmParams.crmDealId || crmParams.crmAccountId || "");
     if (crmParams.crmContactId) setCrmContactId(crmParams.crmContactId);
     onComplete();
   };
 
   const handleCloneAndContinue = async () => {
+    if(!await confirmLoss())return;
     if (!selectedId) return;
     setCloneLoading(true);
     setError(null);
@@ -132,9 +136,13 @@ export default function CrmStartModal({ crmParams, onComplete }: CrmStartModalPr
         formData: detail.formData,
         customer: mergedCustomer,
         selectedBrand: detail.selectedBrand,
+        packagingLevels: detail.packagingLevels,
+        selectedPpuLevelId: detail.selectedPpuLevelId,
       });
 
-      if (crmParams.crmDealId) setCrmAccountId(crmParams.crmDealId);
+      setCrmDealId(crmParams.crmDealId || "");
+      setCrmDealName(crmParams.crmDealName || "");
+      setCrmAccountId(crmParams.crmDealId || crmParams.crmAccountId || "");
       if (crmParams.crmContactId) setCrmContactId(crmParams.crmContactId);
 
       onComplete();
@@ -185,7 +193,7 @@ export default function CrmStartModal({ crmParams, onComplete }: CrmStartModalPr
 
           <div className="relative mb-3">
             <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500" />
-            <input
+            <TextInput
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}

@@ -76,7 +76,7 @@ if (refMap.size > 0) {
 }
 
 // Pass 4: write client-package.json for Catalyst Web Client Hosting
-const clientVersion = '0.0.14';
+const clientVersion = '0.0.48';
 const assetVersion = Date.now().toString(36);
 
 const versionedAssets = [
@@ -102,7 +102,12 @@ for (const [from, to] of versionedAssets) {
 writeFileSync(indexHtml, indexContent, 'utf8');
 
 const clientPkg = join(distDir, 'client-package.json');
-writeFileSync(clientPkg, JSON.stringify({ name: 'jdi-pricing-tool', version: clientVersion, homepage: 'index.html' }, null, 4) + '\n', 'utf8');
+writeFileSync(clientPkg, JSON.stringify({
+  name: 'jdi-pricing-tool',
+  version: clientVersion,
+  homepage: '/__catalyst/auth/login',
+  login_redirect: 'index.html',
+}, null, 4) + '\n', 'utf8');
 console.log('wrote: client-package.json');
 
 console.log('Done.');

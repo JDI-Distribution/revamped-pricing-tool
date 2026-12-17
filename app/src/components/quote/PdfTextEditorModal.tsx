@@ -1,3 +1,4 @@
+import {TextArea,TextInput} from "@/components/design-system/controls";
 import { useState } from "react";
 import { X, FileText } from "lucide-react";
 import { CustomerInfo } from "@/lib/generateQuotePDF";
@@ -28,6 +29,7 @@ const SECTIONS = [
     title: "Product",
     fields: [
       { key: "productName",     label: "Product Name",     placeholder: "-" },
+      { key: "productSku",      label: "SKU",              placeholder: "-" },
       { key: "productCategory", label: "Product Category", placeholder: "e.g. Beverage, Snack" },
     ] as { key: keyof CustomerInfo; label: string; placeholder: string }[],
   },
@@ -66,7 +68,7 @@ export default function PdfTextEditorModal({ initial, onConfirm, onClose }: Prop
                 {section.fields.map(f => (
                   <div key={f.key}>
                     <label className={labelCls}>{f.label}</label>
-                    <input
+                    <TextInput
                       type="text"
                       value={draft[f.key] as string}
                       onChange={e => set(f.key, e.target.value)}
@@ -83,7 +85,7 @@ export default function PdfTextEditorModal({ initial, onConfirm, onClose }: Prop
           <div>
             <p className="text-[0.58rem] font-semibold text-zinc-600 uppercase tracking-widest mb-2">Project Overview</p>
             <label className={labelCls}>Overview Text</label>
-            <textarea
+            <TextArea
               value={draft.projectOverview}
               onChange={e => set("projectOverview", e.target.value)}
               rows={5}
